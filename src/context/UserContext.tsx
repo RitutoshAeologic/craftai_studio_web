@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { fetchWallet } from "@/lib/supabase/db";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 
@@ -28,7 +29,7 @@ const DEFAULT_PROFILE: UserProfile = {
   email: "alex@craftai.studio",
   initials: "AR",
   avatarUrl: null,
-  credits: 98,
+  credits: 500,
 };
 
 const USER_STORAGE_KEY = "craftai_user_profile_v1";
@@ -56,7 +57,7 @@ function parseUserToProfile(user: User): UserProfile {
   const email = user.email || "creator@craftai.studio";
   const handle = `@${(meta.user_name || rawName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "creator")}`;
   const avatarUrl = meta.avatar_url || meta.picture || null;
-  const credits = typeof meta.credits === "number" ? meta.credits : 98;
+  const credits = typeof meta.credits === "number" ? meta.credits : 500;
 
   return {
     name: formattedName,
@@ -109,11 +110,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
 
     // 2. Fetch authenticated Supabase user
-    supabase.auth.getUser().then((res: { data: { user: User | null } }) => {
+    supabase.auth.getUser().then(async (res: { data: { user: User | null } }) => {
       const user = res.data.user;
       if (user) {
         setUser(user);
         const derived = parseUserToProfile(user);
+        try {
+          const liveWallet = await fetchWallet(user.id);
+          derived.credits = liveWallet.credits;
+        } catch {}
         setProfile(derived);
         try {
           localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(derived));
@@ -125,10 +130,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     });
 
     // 3. Listen to live auth state changes (sign in, sign out, token refresh)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event: AuthChangeEvent, session: Session | null) => {
       if (session?.user) {
         setUser(session.user);
         const derived = parseUserToProfile(session.user);
+        try {
+          const liveWallet = await fetchWallet(session.user.id);
+          derived.credits = liveWallet.credits;
+        } catch {}
         setProfile(derived);
         try {
           localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(derived));
@@ -141,8 +150,23 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
+    // 4. Listen to wallet updates across components
+    const handleWalletUpdated = () => {
+      supabase.auth.getUser().then(async (res: { data: { user: User | null } }) => {
+        const u = res.data.user;
+        if (u) {
+          try {
+            const w = await fetchWallet(u.id);
+            setProfile((prev) => ({ ...prev, credits: w.credits }));
+          } catch {}
+        }
+      });
+    };
+    window.addEventListener("craftai_wallet_updated", handleWalletUpdated);
+
     return () => {
       subscription?.unsubscribe();
+      window.removeEventListener("craftai_wallet_updated", handleWalletUpdated);
     };
   }, []);
 

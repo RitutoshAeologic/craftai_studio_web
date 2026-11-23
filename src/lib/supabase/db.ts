@@ -334,38 +334,59 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
       }
       const { data, error } = await query.order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
-        if (!isFiltered && typeof window !== "undefined") {
-          localStorage.setItem(ARTWORKS_KEY, JSON.stringify(data));
-        }
-        return data as Artwork[];
-      }
-
-      // Fallback query to explore_prompts if artworks returned empty
+      // Cross-query explore_prompts so Mobile community creations appear seamlessly on Web
       let epQuery = supabase.from("explore_prompts").select("*");
       if (isFiltered && categoryFilter) {
         epQuery = epQuery.ilike("category", categoryFilter);
       }
       const { data: epData, error: epError } = await epQuery.order("created_at", { ascending: false });
-      if (!epError && epData && epData.length > 0) {
-        const mapped: Artwork[] = epData.map((ep: any) => ({
-          id: ep.id,
-          title: ep.title || "Community Artwork",
-          prompt: ep.prompt || ep.title || "",
-          image_url: ep.image_url || ep.preview_url || "",
-          fallback_url: ep.image_url || ep.preview_url || "",
-          model: ep.model_used || ep.model || "FLUX.1 Schnell",
-          category: ep.category || "Photorealism",
-          likes_count: ep.likes_count || 1,
-          author_name: ep.author_name || "Creator",
-          author_handle: ep.author_handle || "@creator",
-          author_avatar: ep.author_avatar || "CR",
-          seed: ep.seed || 42,
-          width: 512,
-          height: 512,
-          created_at: ep.created_at || new Date().toISOString(),
-        }));
-        return mapped;
+
+      const combined: Artwork[] = [];
+      const seenIds = new Set<string>();
+      const seenUrls = new Set<string>();
+
+      if (!error && Array.isArray(data)) {
+        for (const item of data) {
+          combined.push(item as Artwork);
+          if (item.id) seenIds.add(String(item.id));
+          if (item.image_url) seenUrls.add(String(item.image_url));
+        }
+      }
+
+      if (!epError && Array.isArray(epData)) {
+        for (const ep of epData) {
+          const epId = String(ep.id);
+          const imgUrl = ep.image_url || ep.preview_url || ep.preview_image_url || "";
+          if (seenIds.has(epId) || (imgUrl && seenUrls.has(imgUrl))) {
+            continue;
+          }
+          seenIds.add(epId);
+          if (imgUrl) seenUrls.add(imgUrl);
+          combined.push({
+            id: epId,
+            title: ep.title || "Community Artwork",
+            prompt: ep.prompt || ep.title || "",
+            image_url: imgUrl,
+            fallback_url: imgUrl,
+            model: ep.model_used || ep.model || "FLUX.1 Schnell",
+            category: ep.category || "Photorealism",
+            likes_count: Number(ep.likes_count ?? 1),
+            author_name: ep.author_name || "Creator",
+            author_handle: ep.author_handle || "@creator",
+            author_avatar: ep.author_avatar || "CR",
+            seed: ep.seed || 42,
+            width: 512,
+            height: 512,
+            created_at: ep.created_at || new Date().toISOString(),
+          });
+        }
+      }
+
+      if (combined.length > 0) {
+        if (!isFiltered && typeof window !== "undefined") {
+          localStorage.setItem(ARTWORKS_KEY, JSON.stringify(combined));
+        }
+        return combined;
       }
     } catch {
       // Table unmigrated or network fallback - seamlessly use cache/seed
@@ -398,6 +419,52 @@ async function syncArtworksFromSupabase() {
   } catch {
     // Background sync error safely ignored
   }
+}
+
+/**
+ * Toggles like status for an artwork across Supabase (artworks and explore_prompts)
+ */
+export async function toggleArtworkLike(id: string, isLiked: boolean): Promise<number> {
+  const supabase = createClient();
+  let updatedCount = 0;
+  if (!supabase) return updatedCount;
+
+  try {
+    // 1. Try atomic toggle_prompt_like RPC
+    const { data: rpcCount, error: rpcErr } = await supabase.rpc("toggle_prompt_like", {
+      prompt_id: id,
+      is_liked: isLiked,
+    });
+    if (!rpcErr && typeof rpcCount === "number") {
+      updatedCount = rpcCount;
+    }
+  } catch {}
+
+  try {
+    // 2. Update artworks table
+    const { data: art } = await supabase.from("artworks").select("likes_count").eq("id", id).maybeSingle();
+    if (art) {
+      const current = Number(art.likes_count ?? 0);
+      const next = isLiked ? current + 1 : Math.max(0, current - 1);
+      await supabase.from("artworks").update({ likes_count: next }).eq("id", id);
+      if (updatedCount === 0) updatedCount = next;
+    }
+  } catch {}
+
+  try {
+    // 3. Fallback direct update to explore_prompts if RPC was unavailable
+    if (updatedCount === 0) {
+      const { data: ep } = await supabase.from("explore_prompts").select("likes_count").eq("id", id).maybeSingle();
+      if (ep) {
+        const current = Number(ep.likes_count ?? 0);
+        const next = isLiked ? current + 1 : Math.max(0, current - 1);
+        await supabase.from("explore_prompts").update({ likes_count: next }).eq("id", id);
+        updatedCount = next;
+      }
+    }
+  } catch {}
+
+  return updatedCount;
 }
 
 /* ── User-Scoped Cache Key Helper ────────────────────────────── */
@@ -436,32 +503,46 @@ export async function fetchGenerations(userIdentifier?: string): Promise<Generat
 
   // 2. Fetch from live Supabase jobs API
   try {
-    const targetUserId =
-      userIdentifier && !userIdentifier.includes("@") && userIdentifier !== "default"
+    let targetUserId =
+      userIdentifier && !userIdentifier.includes("@") && userIdentifier !== "default" && userIdentifier !== "guest"
         ? userIdentifier
-        : "de70bc1b-7d20-4d3a-b486-09200c8f8340";
+        : undefined;
 
-    const res = await fetch(`/api/jobs?user_id=${encodeURIComponent(targetUserId)}`);
-    if (res.ok) {
-      const { jobs } = await res.json();
-      if (Array.isArray(jobs) && jobs.length > 0) {
-        const mapped: Generation[] = jobs.map((j: any) => ({
-          id: j.job_id || j.id,
-          prompt: j.prompt,
-          image_url: j.preview_url,
-          model: j.type || "FLUX.1",
-          aspect_ratio: "1:1",
-          user_id: j.user_id,
-          created_at: j.created_at,
-          is_download_unlocked: Boolean(j.is_download_unlocked),
-          credits_deducted: j.credits_deducted || 0,
-          type: j.type,
-        }));
+    if (!targetUserId) {
+      const supabase = createClient();
+      if (supabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (data?.session?.user?.id) {
+            targetUserId = data.session.user.id;
+          }
+        } catch {}
+      }
+    }
 
-        if (typeof window !== "undefined") {
-          localStorage.setItem(key, JSON.stringify(mapped));
+    if (targetUserId) {
+      const res = await fetch(`/api/jobs?user_id=${encodeURIComponent(targetUserId)}`);
+      if (res.ok) {
+        const { jobs } = await res.json();
+        if (Array.isArray(jobs)) {
+          const mapped: Generation[] = jobs.map((j: any) => ({
+            id: j.job_id || j.id,
+            prompt: j.prompt,
+            image_url: j.preview_url,
+            model: j.type || "FLUX.1",
+            aspect_ratio: "1:1",
+            user_id: j.user_id,
+            created_at: j.created_at,
+            is_download_unlocked: Boolean(j.is_download_unlocked),
+            credits_deducted: j.credits_deducted || 0,
+            type: j.type,
+          }));
+
+          if (typeof window !== "undefined") {
+            localStorage.setItem(key, JSON.stringify(mapped));
+          }
+          return mapped;
         }
-        return mapped;
       }
     }
   } catch (e) {
@@ -530,10 +611,23 @@ export async function saveGeneration(
   }
 
   const resolvedUserEmail = gen.user_email || (userIdentifier && userIdentifier.includes("@") ? userIdentifier : undefined);
-  const resolvedUserId = gen.user_id || (userIdentifier && !userIdentifier.includes("@") ? userIdentifier : "de70bc1b-7d20-4d3a-b486-09200c8f8340");
-  const key = getUserGenerationsKey(userIdentifier || resolvedUserEmail || resolvedUserId);
+  let resolvedUserId = gen.user_id || (userIdentifier && !userIdentifier.includes("@") && userIdentifier !== "default" && userIdentifier !== "guest" ? userIdentifier : undefined);
 
-  let targetId = existingId || null;
+  if (!resolvedUserId) {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.user?.id) {
+          resolvedUserId = data.session.user.id;
+        }
+      } catch {}
+    }
+  }
+
+  const key = getUserGenerationsKey(userIdentifier || resolvedUserEmail || resolvedUserId || "guest");
+
+  let targetId = (gen as any).id || existingId || null;
   let isUpdate = false;
 
   // Check if targetId exists in cache
@@ -547,7 +641,7 @@ export async function saveGeneration(
     } catch {}
   }
 
-  if (!targetId || !isUpdate) {
+  if (!targetId) {
     targetId = `gen_${Date.now()}`;
   }
 
@@ -820,13 +914,74 @@ export async function savePrivateArtwork(params: {
 
   // Cross-device sync to Supabase collection_items
   const supabase = createClient();
-  if (supabase && params.user_id && !params.user_id.includes("default") && !params.user_id.includes("@")) {
+  let effectiveUserId = params.user_id;
+  if (!effectiveUserId || effectiveUserId.includes("@") || effectiveUserId === "default") {
+    if (supabase) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.user?.id) effectiveUserId = data.session.user.id;
+      } catch {}
+    }
+  }
+
+  if (supabase && effectiveUserId && !effectiveUserId.includes("@") && effectiveUserId !== "default" && effectiveUserId !== "guest") {
     try {
-      await supabase.from("collection_items").insert({
-        user_id: params.user_id,
-        image_url: params.image_url,
-      });
-    } catch {}
+      // 1. Find or create default "All Saved" collection for this user
+      let collectionId: string | null = null;
+      const { data: defaultCols } = await supabase
+        .from("collections")
+        .select("id")
+        .eq("user_id", effectiveUserId)
+        .eq("name", "All Saved")
+        .limit(1);
+
+      if (defaultCols && defaultCols.length > 0) {
+        collectionId = defaultCols[0].id;
+      } else {
+        const { data: createdCol } = await supabase
+          .from("collections")
+          .insert({
+            user_id: effectiveUserId,
+            name: "All Saved",
+            is_default: true,
+            is_private: true,
+          })
+          .select("id")
+          .single();
+        if (createdCol) collectionId = createdCol.id;
+      }
+
+      if (collectionId) {
+        const itemId = params.id || `item_${Date.now()}`;
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(itemId);
+
+        const payload: Record<string, any> = {
+          collection_id: collectionId,
+          user_id: effectiveUserId,
+          image_url: params.image_url,
+          item_id: itemId,
+        };
+        if (isUuid) {
+          payload.job_id = itemId;
+        }
+
+        try {
+          await supabase.from("collection_items").insert(payload);
+        } catch {
+          // If duplicate or target constraint notice, fallback safe insert
+          await supabase.from("collection_items").upsert(payload);
+        }
+
+        // Update collection cover image if null
+        await supabase
+          .from("collections")
+          .update({ cover_image_url: params.image_url, updated_at: new Date().toISOString() })
+          .eq("id", collectionId)
+          .is("cover_image_url", null);
+      }
+    } catch (err) {
+      console.warn("[savePrivateArtwork] Supabase sync notice:", err);
+    }
   }
 
   return savedItem;
@@ -849,10 +1004,26 @@ export async function removePrivateArtwork(imageUrlOrId: string, userId?: string
   }
 
   const supabase = createClient();
-  if (supabase && userId && !userId.includes("default") && !userId.includes("@")) {
+  let effectiveUserId = userId;
+  if (!effectiveUserId || effectiveUserId.includes("@") || effectiveUserId === "default") {
+    if (supabase) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.user?.id) effectiveUserId = data.session.user.id;
+      } catch {}
+    }
+  }
+
+  if (supabase && effectiveUserId && !effectiveUserId.includes("@") && effectiveUserId !== "default" && effectiveUserId !== "guest") {
     try {
-      await supabase.from("collection_items").delete().eq("user_id", userId).eq("image_url", imageUrlOrId);
-    } catch {}
+      await supabase
+        .from("collection_items")
+        .delete()
+        .eq("user_id", effectiveUserId)
+        .or(`image_url.eq.${imageUrlOrId},item_id.eq.${imageUrlOrId},job_id.eq.${imageUrlOrId}`);
+    } catch (err) {
+      console.warn("[removePrivateArtwork] Supabase delete notice:", err);
+    }
   }
 }
 
@@ -877,19 +1048,30 @@ export function isArtworkBookmarked(idOrUrl?: string, secondaryUrl?: string): bo
 
 /* ── Fetch Saved Bookmarks (Synced to Supabase collection_items with local cache) ── */
 export async function fetchBookmarks(userIdentifier?: string): Promise<Generation[]> {
-  // Check Supabase collection_items for cross-device parity
   const supabase = createClient();
-  if (supabase && userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")) {
+  let effectiveUserId = userIdentifier && !userIdentifier.includes("@") && userIdentifier !== "default" && userIdentifier !== "guest"
+    ? userIdentifier
+    : undefined;
+
+  if (!effectiveUserId && supabase) {
     try {
-      const { data } = await supabase
+      const { data } = await supabase.auth.getSession();
+      if (data?.session?.user?.id) effectiveUserId = data.session.user.id;
+    } catch {}
+  }
+
+  if (supabase && effectiveUserId) {
+    try {
+      const { data, error } = await supabase
         .from("collection_items")
         .select("*")
-        .eq("user_id", userIdentifier)
+        .eq("user_id", effectiveUserId)
         .order("created_at", { ascending: false });
 
-      if (data && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         const mapped: Generation[] = data.map((item: any) => ({
-          id: item.job_id || item.explore_prompt_id || item.id,
+          id: item.item_id || item.job_id || item.explore_prompt_id || item.id,
+          original_id: item.job_id || item.explore_prompt_id || item.item_id,
           prompt: "Saved Collection Item",
           image_url: item.image_url,
           model: "Collection Bookmark",
@@ -902,16 +1084,16 @@ export async function fetchBookmarks(userIdentifier?: string): Promise<Generatio
         }
         return mapped;
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[fetchBookmarks] DB query notice:", err);
+    }
   }
 
   if (typeof window !== "undefined") {
     try {
       const existing = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]");
       if (Array.isArray(existing) && existing.length > 0) return existing;
-    } catch {
-      // Ignore
-    }
+    } catch {}
   }
   return [];
 }
@@ -943,15 +1125,15 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         if (parsed && typeof parsed === "object") {
           return {
             user_id: parsed.user_id || userIdentifier || "user_default",
-            credits: typeof parsed.credits === "number" ? parsed.credits : 100,
+            credits: typeof parsed.credits === "number" ? parsed.credits : 500,
             purchased_balance:
               typeof parsed.purchased_balance === "number"
                 ? parsed.purchased_balance
-                : 80,
+                : 0,
             earned_royalty_balance:
               typeof parsed.earned_royalty_balance === "number"
                 ? parsed.earned_royalty_balance
-                : 20,
+                : 0,
           };
         }
       }
@@ -960,20 +1142,31 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
 
   // Try Supabase wallets table if available
   const supabase = createClient();
-  if (supabase && userIdentifier && !userIdentifier.includes("default")) {
+  let effectiveUserId = userIdentifier;
+  if (!effectiveUserId && supabase) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      effectiveUserId = data.session?.user?.id;
+    } catch {}
+  }
+
+  if (supabase && effectiveUserId && !effectiveUserId.includes("default") && !effectiveUserId.includes("@")) {
     try {
       const { data } = await supabase
         .from("wallets")
         .select("*")
-        .eq("user_id", userIdentifier)
+        .eq("user_id", effectiveUserId)
         .single();
       if (data) {
+        const freeDaily = Number(data.free_daily_balance ?? 500);
+        const purchased = Number(data.purchased_balance ?? 0);
+        const royalties = Number(data.earned_royalty_balance ?? 0);
+        const totalCredits = Number(data.credits ?? (freeDaily + purchased + royalties));
         const resolved: Wallet = {
-          user_id: data.user_id || userIdentifier || "user_default",
-          credits: Number(data.credits ?? 100) || 100,
-          purchased_balance: Number(data.purchased_balance ?? 80) || 80,
-          earned_royalty_balance:
-            Number(data.earned_royalty_balance ?? 20) || 20,
+          user_id: data.user_id || effectiveUserId || "user_default",
+          credits: totalCredits,
+          purchased_balance: purchased,
+          earned_royalty_balance: royalties,
         };
         if (typeof window !== "undefined")
           localStorage.setItem(key, JSON.stringify(resolved));
@@ -984,10 +1177,10 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
 
   // Default initial wallet
   const defaultWallet: Wallet = {
-    user_id: userIdentifier || "user_default",
-    credits: 100,
-    purchased_balance: 80,
-    earned_royalty_balance: 20,
+    user_id: effectiveUserId || userIdentifier || "user_default",
+    credits: 500,
+    purchased_balance: 0,
+    earned_royalty_balance: 0,
   };
   if (typeof window !== "undefined") {
     localStorage.setItem(key, JSON.stringify(defaultWallet));
@@ -1015,9 +1208,14 @@ export async function topUpCredits(
   }
 
   const supabase = createClient();
-  if (supabase && userIdentifier && !userIdentifier.includes("default")) {
+  if (supabase && userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")) {
     try {
-      await supabase.from("wallets").upsert(updated);
+      await supabase.from("wallets").upsert({
+        user_id: userIdentifier,
+        purchased_balance: updated.purchased_balance,
+        credits: updated.credits,
+        updated_at: new Date().toISOString(),
+      });
     } catch {}
   }
 

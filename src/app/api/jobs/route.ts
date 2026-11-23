@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
 
     if (userId && userId !== "default" && userId !== "guest") {
       query = query.eq("user_id", userId);
+    } else {
+      return NextResponse.json({ jobs: [] });
     }
 
     const { data, error } = await query;
@@ -162,7 +164,7 @@ export async function POST(req: NextRequest) {
     const assignedJobId = job_id || `gen_${crypto.randomUUID().slice(0, 8)}`;
     const newJob = {
       job_id: assignedJobId,
-      user_id: user_id || "de70bc1b-7d20-4d3a-b486-09200c8f8340",
+      user_id: user_id && user_id !== "default" && user_id !== "guest" ? user_id : null,
       type: type || "IMAGE_GEN",
       status: status || "completed",
       prompt: prompt || "CraftAI Studio Creation",

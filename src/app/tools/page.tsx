@@ -645,20 +645,22 @@ function ToolsContent() {
               ? "TOOL_MARKETING_POSTER"
               : "TOOL_EDIT";
 
-          const effectiveUserId = user?.id || "de70bc1b-7d20-4d3a-b486-09200c8f8340";
-          saveGeneration(
-            {
-              prompt: promptLabel,
-              image_url: finalUrl,
-              model: "CraftAI Tool Engine",
-              aspect_ratio: "1:1",
-              user_id: effectiveUserId,
-              type: toolTypeTag,
-              credits_deducted: res.credits_deducted || 0,
-              is_download_unlocked: activeTab === "cutout" || activeTab === "upscale" || (activeTab === "ai_background" && bgMode === "pure_white"),
-            },
-            effectiveUserId
-          ).catch((err) => console.warn("Auto-save tool creation notice:", err));
+          const effectiveUserId = user?.id || undefined;
+          if (effectiveUserId) {
+            saveGeneration(
+              {
+                prompt: promptLabel,
+                image_url: finalUrl,
+                model: "CraftAI Tool Engine",
+                aspect_ratio: "1:1",
+                user_id: effectiveUserId,
+                type: toolTypeTag,
+                credits_deducted: res.credits_deducted || 0,
+                is_download_unlocked: activeTab === "cutout" || activeTab === "upscale" || (activeTab === "ai_background" && bgMode === "pure_white"),
+              },
+              effectiveUserId
+            ).catch((err) => console.warn("Auto-save tool creation notice:", err));
+          }
         }
       }
     } catch (err: any) {

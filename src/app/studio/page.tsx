@@ -826,7 +826,8 @@ function StudioContent() {
       setLastGeneratedPrompt(clean);
       setArmedMasterFormula(null); // Reset armed formula on success
 
-      // Save to Supabase jobs & local history
+      // Save to Supabase jobs & local history (pass taskId to prevent duplicate rows)
+      const effectiveJobId = taskId || activeSessionId.current || undefined;
       const saved = await saveGeneration(
         {
           prompt: clean,
@@ -836,8 +837,8 @@ function StudioContent() {
           user_id: user?.id,
           user_email: profile.email,
         },
-        userKey,
-        activeSessionId.current
+        user?.id || userKey,
+        effectiveJobId
       );
 
       activeSessionId.current = saved.id;

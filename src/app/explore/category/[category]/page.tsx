@@ -22,6 +22,7 @@ import {
   type CategoryItem,
   CANONICAL_CATEGORIES,
   type Artwork,
+  toggleArtworkLike,
 } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { useTheme } from "@/context/ThemeContext";
@@ -307,7 +308,21 @@ export default function CategoryExplorePage() {
   }, []);
 
   const handleLikeToggle = (id: string) => {
-    setLikedMap((prev) => ({ ...prev, [id]: !prev[id] }));
+    const nextIsLiked = !likedMap[id];
+    setLikedMap((prev) => ({ ...prev, [id]: nextIsLiked }));
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              likes_count: nextIsLiked
+                ? (item.likes_count || 0) + 1
+                : Math.max(0, (item.likes_count || 1) - 1),
+            }
+          : item
+      )
+    );
+    toggleArtworkLike(id, nextIsLiked);
   };
 
   const handleBookmarkToggle = (item: Artwork) => {
