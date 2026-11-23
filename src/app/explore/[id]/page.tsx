@@ -65,8 +65,8 @@ export default function ExploreDetailPage() {
                 image_url: item.image_url || item.preview_url || "/placeholder.png",
                 model: item.model_used || "FLUX.1 Schnell",
                 category: item.category || found.category,
-                likes_count: item.likes_count || 120,
-                remix_count: item.remix_count || 18,
+                likes_count: item.likes_count ?? 0,
+                remix_count: item.remix_count ?? 0,
                 author_name: item.author_name || "Creator",
                 author_handle: item.author_handle?.replace(/^@/, "") || "creator",
                 author_avatar: item.author_avatar || "CR",
@@ -434,7 +434,7 @@ export default function ExploreDetailPage() {
             }}
           >
             <Heart size={15} style={{ fill: liked ? "#ef4444" : "none" }} />
-            <span>{(artwork.likes_count || 100) + (liked ? 1 : 0)}</span>
+            <span>{(artwork.likes_count ?? 0) + (liked ? 1 : 0)}</span>
           </button>
         </div>
 
@@ -517,7 +517,7 @@ export default function ExploreDetailPage() {
 
             {/* Stats Row */}
             <div style={{ display: "flex", gap: "16px", fontSize: "12.5px", color: S.textMuted, marginBottom: "20px", flexWrap: "wrap" }}>
-              <span>⚡ {artwork.remix_count || 32} Community remixes</span>
+              <span>⚡ {artwork.remix_count ?? 0} Community remixes</span>
               <span>•</span>
               <span>Model: {artwork.model}</span>
               {artwork.aspect_ratio && (
@@ -783,7 +783,7 @@ export default function ExploreDetailPage() {
                 }}
               >
                 <Heart size={11} style={{ fill: "#ef4444", color: "#ef4444" }} />
-                <span>{item.likes_count || 100}</span>
+                <span>{item.likes_count ?? 0}</span>
               </div>
 
               {/* Bottom Info Bar */}
@@ -804,7 +804,7 @@ export default function ExploreDetailPage() {
                   @{item.author_handle}
                 </span>
                 <span style={{ fontSize: "10.5px", color: S.cyan }}>
-                  ⚡ {item.remix_count || 24}
+                  ⚡ {item.remix_count ?? 0}
                 </span>
               </div>
             </div>

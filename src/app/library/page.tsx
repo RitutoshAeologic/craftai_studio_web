@@ -212,7 +212,7 @@ export default function LibraryPage() {
             }}
           >
             <Coins size={14} />
-            <span>{wallet?.credits ?? 100} Credits</span>
+            <span>{wallet?.credits !== undefined && wallet?.credits !== null ? `${wallet.credits} Credits` : "— Credits"}</span>
           </Link>
 
           <Link

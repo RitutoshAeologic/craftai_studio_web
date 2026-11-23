@@ -24,18 +24,18 @@ interface UserContextType {
 }
 
 const DEFAULT_PROFILE: UserProfile = {
-  name: "Alex Rivera",
-  handle: "@alexrivera_ai",
-  email: "alex@craftai.studio",
-  initials: "AR",
+  name: "",
+  handle: "",
+  email: "",
+  initials: "",
   avatarUrl: null,
-  credits: 500,
+  credits: 0,
 };
 
 const USER_STORAGE_KEY = "craftai_user_profile_v1";
 
 function computeInitials(name: string): string {
-  if (!name || !name.trim()) return "AR";
+  if (!name || !name.trim()) return "";
   const clean = name.trim();
   const parts = clean.split(/\s+/);
   if (parts.length >= 2) {
@@ -57,7 +57,7 @@ function parseUserToProfile(user: User): UserProfile {
   const email = user.email || "creator@craftai.studio";
   const handle = `@${(meta.user_name || rawName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "creator")}`;
   const avatarUrl = meta.avatar_url || meta.picture || null;
-  const credits = typeof meta.credits === "number" ? meta.credits : 500;
+  const credits = typeof meta.credits === "number" ? meta.credits : 0;
 
   return {
     name: formattedName,

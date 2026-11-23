@@ -804,9 +804,9 @@ export async function publishArtwork(params: {
     model: params.model || "FLUX.1 Schnell",
     category: chosenCategory,
     likes_count: 1,
-    author_name: params.author_name || "Alex Rivera",
-    author_handle: params.author_handle || "@alexrivera_ai",
-    author_avatar: params.author_avatar || "AR",
+    author_name: params.author_name || "Creator",
+    author_handle: params.author_handle || "@creator",
+    author_avatar: params.author_avatar || "CR",
     seed: Math.floor(Math.random() * 9000) + 1000,
     width: 512,
     height: 512,
@@ -854,9 +854,9 @@ export async function publishArtwork(params: {
           image_url: params.image_url,
           model_used: params.model || "FLUX.1 Schnell",
           category: chosenCategory,
-          author_name: params.author_name || "Alex Rivera",
-          author_handle: params.author_handle || "@alexrivera_ai",
-          author_avatar: params.author_avatar || "AR",
+          author_name: params.author_name || "Creator",
+          author_handle: params.author_handle || "@creator",
+          author_avatar: params.author_avatar || "CR",
           user_id: creatorId,
           author_id: creatorId,
           is_marketplace_public: true,
@@ -1125,7 +1125,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         if (parsed && typeof parsed === "object") {
           return {
             user_id: parsed.user_id || userIdentifier || "user_default",
-            credits: typeof parsed.credits === "number" ? parsed.credits : 500,
+            credits: typeof parsed.credits === "number" ? parsed.credits : 0,
             purchased_balance:
               typeof parsed.purchased_balance === "number"
                 ? parsed.purchased_balance
@@ -1158,7 +1158,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         .eq("user_id", effectiveUserId)
         .single();
       if (data) {
-        const freeDaily = Number(data.free_daily_balance ?? 500);
+        const freeDaily = Number(data.free_daily_balance ?? 0);
         const purchased = Number(data.purchased_balance ?? 0);
         const royalties = Number(data.earned_royalty_balance ?? 0);
         const totalCredits = Number(data.credits ?? (freeDaily + purchased + royalties));
@@ -1178,7 +1178,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
   // Default initial wallet
   const defaultWallet: Wallet = {
     user_id: effectiveUserId || userIdentifier || "user_default",
-    credits: 500,
+    credits: 0,
     purchased_balance: 0,
     earned_royalty_balance: 0,
   };

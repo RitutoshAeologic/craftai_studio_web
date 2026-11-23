@@ -20,7 +20,7 @@ import {
   Cpu,
   LogOut,
 } from "lucide-react";
-import { fetchGenerations, fetchArtworks, deleteGeneration, type Generation, type Artwork } from "@/lib/supabase/db";
+import { fetchGenerations, fetchArtworks, deleteGeneration, fetchWallet, type Generation, type Artwork } from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -32,6 +32,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<"creations" | "favorites" | "settings">("creations");
   const [generations, setGenerations] = useState<Generation[]>([]);
   const [favorites, setFavorites] = useState<Artwork[]>([]);
+  const [walletCredits, setWalletCredits] = useState<number | null>(null);
   const [preferredEngine, setPreferredEngine] = useState("Flux Schnell");
   const [defaultRatio, setDefaultRatio] = useState("1:1");
   const [safeMode, setSafeMode] = useState(true);
@@ -45,12 +46,21 @@ export default function ProfilePage() {
   useEffect(() => {
     fetchGenerations(userKey).then(setGenerations);
     fetchArtworks().then((arts) => setFavorites(arts.slice(0, 6)));
+    fetchWallet(userKey).then((w) => setWalletCredits(w.credits));
 
     const handleUpdate = () => {
       fetchGenerations(userKey).then(setGenerations);
     };
+    const handleWalletUpdate = () => {
+      fetchWallet(userKey).then((w) => setWalletCredits(w.credits));
+    };
+
     window.addEventListener("craftai_generations_updated", handleUpdate);
-    return () => window.removeEventListener("craftai_generations_updated", handleUpdate);
+    window.addEventListener("craftai_wallet_updated", handleWalletUpdate);
+    return () => {
+      window.removeEventListener("craftai_generations_updated", handleUpdate);
+      window.removeEventListener("craftai_wallet_updated", handleWalletUpdate);
+    };
   }, [userKey]);
 
   const handleDeleteGen = async (id: string, e: React.MouseEvent) => {
@@ -144,7 +154,7 @@ export default function ProfilePage() {
               </p>
               <div style={{ display: "flex", alignItems: "center", gap: "14px", fontSize: "12px", color: S.textMuted }}>
                 <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <Clock size={13} /> Joined Jan 2024
+                  <Clock size={13} /> {user?.created_at ? `Joined ${new Date(user.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : "Active Creator"}
                 </span>
                 <span>•</span>
                 <span style={{ display: "flex", alignItems: "center", gap: "4px", color: "#34d399" }}>
@@ -237,7 +247,7 @@ export default function ProfilePage() {
               Generations Run
             </p>
             <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: S.textPrimary }}>
-              {generations.length + 120}
+              {generations.length}
             </p>
           </div>
 
@@ -246,7 +256,7 @@ export default function ProfilePage() {
               Total Remixes
             </p>
             <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#a5b4fc" }}>
-              89
+              {generations.filter((g) => (g.prompt || "").toLowerCase().includes("remix") || (g.model || "").toLowerCase().includes("remix")).length}
             </p>
           </div>
 
@@ -255,7 +265,7 @@ export default function ProfilePage() {
               Community Likes
             </p>
             <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#f43f5e" }}>
-              1,248
+              {favorites.reduce((acc, a) => acc + (a.likes_count || 0), 0)}
             </p>
           </div>
 
@@ -264,7 +274,7 @@ export default function ProfilePage() {
               Available Credits
             </p>
             <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#00d4ff" }}>
-              98 <span style={{ fontSize: "12px", fontWeight: 500, color: S.textMuted }}>/ 100 Free</span>
+              {walletCredits !== null ? walletCredits : "—"} <span style={{ fontSize: "12px", fontWeight: 500, color: S.textMuted }}>Credits</span>
             </p>
           </div>
         </div>

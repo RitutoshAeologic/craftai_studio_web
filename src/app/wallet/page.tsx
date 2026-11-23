@@ -51,10 +51,11 @@ export default function WalletPage() {
 
   const [wallet, setWallet] = useState<Wallet>({
     user_id: userKey,
-    credits: 100,
-    purchased_balance: 80,
-    earned_royalty_balance: 20,
+    credits: 0,
+    purchased_balance: 0,
+    earned_royalty_balance: 0,
   });
+  const [loadingWallet, setLoadingWallet] = useState(true);
   const [packages, setPackages] = useState<CreditPackage[]>(CANONICAL_CREDIT_PACKAGES);
   const [ledgerItems, setLedgerItems] = useState<WalletLedgerItem[]>([]);
   const [loadingPackages, setLoadingPackages] = useState(true);
@@ -74,6 +75,7 @@ export default function WalletPage() {
       if (Array.isArray(ledger)) setLedgerItems(ledger);
     } finally {
       setLoadingPackages(false);
+      setLoadingWallet(false);
     }
   };
 
@@ -143,11 +145,11 @@ export default function WalletPage() {
               Total Usable Credits
             </span>
             <div style={{ fontSize: "40px", fontWeight: 800, color: S.cyan, marginTop: "4px", display: "flex", alignItems: "baseline", gap: "8px" }}>
-              <span>{Number(wallet?.credits ?? 100).toFixed(1)}</span>
+              <span>{loadingWallet ? "—" : Number(wallet?.credits ?? 0).toFixed(1)}</span>
               <span style={{ fontSize: "16px", color: S.textMuted, fontWeight: 500 }}>Credits</span>
             </div>
             <p style={{ margin: "6px 0 0", fontSize: "12px", color: S.textMuted }}>
-              ≈ ${(Number(wallet?.credits ?? 100) * 0.1).toFixed(2)} USD value
+              ≈ ${loadingWallet ? "0.00" : (Number(wallet?.credits ?? 0) * 0.1).toFixed(2)} USD value
             </p>
           </div>
 
@@ -165,7 +167,7 @@ export default function WalletPage() {
               <span>Purchased Balance</span>
             </div>
             <div style={{ fontSize: "22px", fontWeight: 700, color: S.textPrimary, marginTop: "4px" }}>
-              {Number(wallet?.purchased_balance ?? 80).toFixed(1)} Cr
+              {loadingWallet ? "— Cr" : `${Number(wallet?.purchased_balance ?? 0).toFixed(1)} Cr`}
             </div>
             <span style={{ fontSize: "11px", color: S.textMuted, display: "block", marginTop: "2px" }}>
               Bought via Razorpay Gateway
@@ -186,7 +188,7 @@ export default function WalletPage() {
               <span>Earned Royalty Balance</span>
             </div>
             <div style={{ fontSize: "22px", fontWeight: 700, color: S.success, marginTop: "4px" }}>
-              +{Number(wallet?.earned_royalty_balance ?? 20).toFixed(1)} Cr
+              {loadingWallet ? "— Cr" : `+${Number(wallet?.earned_royalty_balance ?? 0).toFixed(1)} Cr`}
             </div>
             <span style={{ fontSize: "11px", color: S.textMuted, display: "block", marginTop: "2px" }}>
               Community prompt remix earnings

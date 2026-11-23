@@ -200,7 +200,7 @@ function CategoryArtworkCard({
           }}
         >
           <Heart size={12} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-          <span>{(item.likes_count || 100) + (isLiked ? 1 : 0)}</span>
+          <span>{(item.likes_count ?? 0) + (isLiked ? 1 : 0)}</span>
         </button>
       </div>
 
@@ -245,7 +245,7 @@ function CategoryArtworkCard({
         </div>
 
         <span style={{ fontSize: "11px", color: S.cyan, fontWeight: 600 }}>
-          ⚡ {item.remix_count || 24}
+          ⚡ {item.remix_count ?? 0}
         </span>
       </div>
     </div>

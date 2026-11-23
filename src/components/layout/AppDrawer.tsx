@@ -21,12 +21,12 @@ import { fetchWallet } from "@/lib/supabase/db";
 import { useTheme } from "@/context/ThemeContext";
 
 export default function AppDrawer() {
-  const { profile, user, signOut } = useUser();
+  const { profile, user, loading, signOut } = useUser();
   const { colors } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [walletCredits, setWalletCredits] = useState(100);
+  const [walletCredits, setWalletCredits] = useState<number | null>(null);
 
   const userKey = user?.id || profile.email || "default";
 
@@ -48,7 +48,7 @@ export default function AppDrawer() {
     { href: "/library", label: "Generation History & Library", icon: FolderHeart },
     { href: "/saved", label: "Saved Gallery", icon: Bookmark },
     { href: "/tools", label: "Creative Tools", icon: Sliders },
-    { href: "/wallet", label: `Credits & Wallet (${walletCredits} Cr)`, icon: Coins },
+    { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: Coins },
     { href: "/remix", label: "Remix Lab", icon: Wand2 },
   ];
 
@@ -225,7 +225,7 @@ export default function AppDrawer() {
       >
         <button
           onClick={() => setUserMenuOpen(!userMenuOpen)}
-          title={`${profile.name} · ${walletCredits} Credits`}
+          title={`${profile.name || (loading ? "Loading account..." : "Guest Creator")} · ${walletCredits !== null ? `${walletCredits} Credits` : "— Credits"}`}
           style={{
             width: "36px",
             height: "36px",
@@ -244,7 +244,7 @@ export default function AppDrawer() {
           onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = "scale(1.06)")}
           onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = "scale(1)")}
         >
-          {profile.initials}
+          {profile.initials || (loading ? "—" : "C")}
         </button>
 
         {/* User Popover Menu */}
@@ -264,8 +264,10 @@ export default function AppDrawer() {
             }}
           >
             <div style={{ padding: "6px 10px 8px", borderBottom: `1px solid ${colors.borderLight}`, marginBottom: "4px" }}>
-              <div style={{ fontSize: "13px", fontWeight: 700, color: colors.textPrimary }}>{profile.name}</div>
-              <div style={{ fontSize: "11px", color: colors.primary, fontWeight: 600 }}>{walletCredits} Credits</div>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: colors.textPrimary }}>
+                {profile.name || (loading ? "Loading..." : "Guest Creator")}
+              </div>
+              <div style={{ fontSize: "11px", color: colors.primary, fontWeight: 600 }}>{walletCredits !== null ? `${walletCredits} Credits` : "— Credits"}</div>
             </div>
 
             <Link

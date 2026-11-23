@@ -247,7 +247,7 @@ function CardDetailModal({
               }}
             >
               <Heart size={14} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-              {(item.likes_count || 100) + (isLiked ? 1 : 0)}
+              {(item.likes_count ?? 0) + (isLiked ? 1 : 0)}
             </button>
           </div>
 
@@ -330,7 +330,7 @@ function CardDetailModal({
 
               {/* Remix stats */}
               <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: S.textMuted }}>
-                <span>⚡ {item.remix_count || 32} Community remixes</span>
+                <span>⚡ {item.remix_count ?? 0} Community remixes</span>
                 <span>•</span>
                 <span>Model: {item.model}</span>
               </div>
@@ -736,7 +736,7 @@ function GalleryCard({
           }}
         >
           <Heart size={12} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-          {(item.likes_count || 100) + (isLiked ? 1 : 0)}
+          {(item.likes_count ?? 0) + (isLiked ? 1 : 0)}
         </button>
       </div>
 
@@ -791,7 +791,7 @@ function GalleryCard({
         </div>
 
         <div style={{ fontSize: "11px", color: S.cyan, fontWeight: 600 }}>
-          ⚡ {item.remix_count || 24} remixes
+          ⚡ {item.remix_count ?? 0} remixes
         </div>
       </div>
     </div>
