@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Search, Heart, ChevronDown, Wand2, X, ShieldCheck, Sparkles, Image as ImageIcon, Camera, Lock, Bookmark, Cpu, ZoomIn } from "lucide-react";
+import { Search, Heart, ChevronDown, Wand2, X, ShieldCheck, Sparkles, Image as ImageIcon, Camera, Lock, Bookmark, Cpu, ZoomIn, Check, Copy, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   fetchArtworks,
@@ -65,13 +65,21 @@ function CardDetailModal({
 }) {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const [isCopied, setIsCopied] = useState(false);
+  const [showNegative, setShowNegative] = useState(false);
+
   const royaltyPercent = item.remix_fee && item.creator_royalty_cut
     ? Math.round((item.creator_royalty_cut / item.remix_fee) * 100)
     : 40;
 
-  const displayMasked =
-    item.masked_summary ||
-    `${item.category} • High Fidelity • Masterpiece • [Secret Formula Encrypted]`;
+  const effectivePrompt = item.prompt || item.masked_summary || item.title || "";
+
+  const handleCopyPrompt = () => {
+    if (!effectivePrompt) return;
+    navigator.clipboard.writeText(effectivePrompt);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
 
   return (
     <div
@@ -304,28 +312,99 @@ function CardDetailModal({
                 </div>
               </div>
 
-              {/* Secret Formula DRM Box (Anti-Theft Protected) */}
+              {/* Inspiration Prompt Recipe Card (Unmasked & 1-Click Copy) */}
               <div
                 style={{
-                  background: "#181822",
+                  background: S.isDark ? "#14141e" : "#f8fafc",
                   border: `1px solid ${S.borderLight}`,
-                  borderRadius: "12px",
-                  padding: "14px",
+                  borderRadius: "14px",
+                  padding: "16px",
                   marginBottom: "16px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", color: S.cyan, fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    <Lock size={12} />
-                    <span>Public Style Tags (Secret Formula DRM)</span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", color: S.cyan, fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                    <Sparkles size={14} />
+                    <span>Prompt Recipe</span>
                   </div>
-                  <span style={{ fontSize: "10px", color: S.textMuted }}>
-                    Encrypted Master Recipe
-                  </span>
+                  <button
+                    onClick={handleCopyPrompt}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      padding: "5px 10px",
+                      borderRadius: "8px",
+                      background: isCopied ? "rgba(16, 185, 129, 0.15)" : "rgba(255, 255, 255, 0.08)",
+                      border: isCopied ? "1px solid rgba(16, 185, 129, 0.4)" : `1px solid ${S.borderLight}`,
+                      color: isCopied ? S.success : S.textPrimary,
+                      fontSize: "11px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{isCopied ? "Copied!" : "Copy Prompt"}</span>
+                  </button>
                 </div>
-                <p style={{ margin: 0, fontSize: "13px", color: "#e2e8f0", lineHeight: 1.5, fontFamily: "monospace" }}>
-                  {displayMasked}
+
+                <p style={{ margin: 0, fontSize: "13px", color: S.isDark ? "#e2e8f0" : "#1e293b", lineHeight: 1.6 }}>
+                  {effectivePrompt}
                 </p>
+
+                {/* Tag Pills */}
+                {Array.isArray(item.tags) && item.tags.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "4px" }}>
+                    {item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        style={{
+                          fontSize: "11px",
+                          padding: "2px 8px",
+                          borderRadius: "6px",
+                          background: "rgba(0, 212, 255, 0.08)",
+                          border: "1px solid rgba(0, 212, 255, 0.2)",
+                          color: S.cyan,
+                          fontWeight: 500,
+                        }}
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Negative Prompt Collapsible (if available) */}
+                {item.negative_prompt && (
+                  <div style={{ marginTop: "4px", borderTop: `1px solid ${S.borderLight}`, paddingTop: "8px" }}>
+                    <button
+                      onClick={() => setShowNegative(!showNegative)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        padding: 0,
+                        color: S.textMuted,
+                        fontSize: "11px",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <ChevronDown size={12} style={{ transform: showNegative ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
+                      <span>{showNegative ? "Hide Negative Prompt" : "Show Negative Prompt"}</span>
+                    </button>
+                    {showNegative && (
+                      <p style={{ margin: "6px 0 0", fontSize: "11px", color: S.textSecondary, fontStyle: "italic", lineHeight: 1.4 }}>
+                        {item.negative_prompt}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Remix stats */}
@@ -333,10 +412,16 @@ function CardDetailModal({
                 <span>⚡ {item.remix_count ?? 0} Community remixes</span>
                 <span>•</span>
                 <span>Model: {item.model}</span>
+                {item.aspect_ratio && (
+                  <>
+                    <span>•</span>
+                    <span>Ratio: {item.aspect_ratio}</span>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Tri-Action Buttons (MeiGen Parity) */}
+            {/* Tri-Action Buttons (MeiGen Parity with Direct Studio Handover) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               {/* 1. Use as Prompt */}
               <button
@@ -344,7 +429,7 @@ function CardDetailModal({
                 onClick={() => {
                   onClose();
                   router.push(
-                    `/studio?prompt=${encodeURIComponent(displayMasked)}&remixPromptId=${item.id}`
+                    `/studio?prompt=${encodeURIComponent(effectivePrompt)}&remixPromptId=${item.id}&aspectRatio=${encodeURIComponent(item.aspect_ratio || '1:1')}`
                   );
                 }}
                 style={{
@@ -367,7 +452,7 @@ function CardDetailModal({
                 onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primary)}
               >
                 <Wand2 size={16} />
-                Use as Prompt (Credit Author)
+                Use as Prompt in Studio
               </button>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
@@ -377,7 +462,7 @@ function CardDetailModal({
                   onClick={() => {
                     onClose();
                     router.push(
-                      `/studio?imageUrl=${encodeURIComponent(item.image_url)}&remixPromptId=${item.id}&prompt=${encodeURIComponent(displayMasked)}`
+                      `/studio?imageUrl=${encodeURIComponent(item.image_url)}&remixPromptId=${item.id}&prompt=${encodeURIComponent(effectivePrompt)}`
                     );
                   }}
                   style={{
@@ -414,7 +499,7 @@ function CardDetailModal({
                   onClick={() => {
                     onClose();
                     router.push(
-                      `/studio?faceLock=true&remixPromptId=${item.id}&prompt=${encodeURIComponent(displayMasked)}`
+                      `/studio?faceLock=true&remixPromptId=${item.id}&prompt=${encodeURIComponent(effectivePrompt)}&imageUrl=${encodeURIComponent(item.image_url)}`
                     );
                   }}
                   style={{
@@ -582,43 +667,71 @@ function GalleryCard({
         }}
       />
 
-      {/* Category Pill Top-Left (Clickable to Category Screen, Hover-Only Reveal) */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          router.push(`/explore/category/${encodeURIComponent(item.category.toLowerCase())}`);
-        }}
-        title={`Explore all ${item.category} creations`}
+      {/* Category Pill & Trending Badge Top-Left */}
+      <div
         style={{
           position: "absolute",
           top: "10px",
           left: "10px",
-          padding: "3px 8px",
-          borderRadius: "6px",
-          background: "rgba(0,0,0,0.75)",
-          backdropFilter: "blur(6px)",
-          fontSize: "11px",
-          fontWeight: 700,
-          color: S.cyan,
-          border: "1px solid rgba(0,212,255,0.3)",
-          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
           zIndex: 3,
-          opacity: hovered ? 1 : 0,
-          transform: hovered ? "translateY(0)" : "translateY(-4px)",
-          pointerEvents: hovered ? "auto" : "none",
-          transition: "opacity 0.2s ease, transform 0.2s ease, border-color 0.15s",
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.06)";
-          (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.transform = hovered ? "translateY(0)" : "translateY(-4px)";
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
         }}
       >
-        {item.category}
-      </button>
+        {item.is_trending && (
+          <div
+            style={{
+              padding: "3px 8px",
+              borderRadius: "6px",
+              background: "rgba(239, 68, 68, 0.85)",
+              backdropFilter: "blur(6px)",
+              fontSize: "11px",
+              fontWeight: 700,
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              gap: "3px",
+              boxShadow: "0 2px 8px rgba(239, 68, 68, 0.4)",
+            }}
+          >
+            <Flame size={12} />
+            <span>Trending</span>
+          </div>
+        )}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push(`/explore/category/${encodeURIComponent(item.category.toLowerCase())}`);
+          }}
+          title={`Explore all ${item.category} creations`}
+          style={{
+            padding: "3px 8px",
+            borderRadius: "6px",
+            background: "rgba(0,0,0,0.75)",
+            backdropFilter: "blur(6px)",
+            fontSize: "11px",
+            fontWeight: 700,
+            color: S.cyan,
+            border: "1px solid rgba(0,212,255,0.3)",
+            cursor: "pointer",
+            opacity: hovered ? 1 : 0,
+            transform: hovered ? "translateY(0)" : "translateY(-4px)",
+            pointerEvents: hovered ? "auto" : "none",
+            transition: "opacity 0.2s ease, transform 0.2s ease, border-color 0.15s",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.06)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.transform = hovered ? "translateY(0)" : "translateY(-4px)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+          }}
+        >
+          {item.category}
+        </button>
+      </div>
 
       {/* Top-Right Action Controls (Magnifier Zoom, Bookmark & Like - Hover-Only Reveal) */}
       <div
