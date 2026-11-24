@@ -6,16 +6,29 @@ interface DrawerContextType {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   toggleDrawer: () => void;
+  isTrendingOpen: boolean;
+  openTrending: () => void;
+  closeTrending: () => void;
+  toggleTrending: () => void;
 }
 
 const DrawerContext = createContext<DrawerContextType>({
   isOpen: true,
   setIsOpen: () => {},
   toggleDrawer: () => {},
+  isTrendingOpen: false,
+  openTrending: () => {},
+  closeTrending: () => {},
+  toggleTrending: () => {},
 });
 
 export function DrawerProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(true);
+  const [isTrendingOpen, setIsTrendingOpen] = useState(false);
+
+  const openTrending = () => setIsTrendingOpen(true);
+  const closeTrending = () => setIsTrendingOpen(false);
+  const toggleTrending = () => setIsTrendingOpen((prev) => !prev);
 
   // Restore drawer state preference from localStorage on mount
   useEffect(() => {
@@ -46,7 +59,17 @@ export function DrawerProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <DrawerContext.Provider value={{ isOpen, setIsOpen, toggleDrawer: handleToggle }}>
+    <DrawerContext.Provider
+      value={{
+        isOpen,
+        setIsOpen,
+        toggleDrawer: handleToggle,
+        isTrendingOpen,
+        openTrending,
+        closeTrending,
+        toggleTrending,
+      }}
+    >
       {children}
     </DrawerContext.Provider>
   );

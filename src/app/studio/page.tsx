@@ -264,11 +264,46 @@ function StudioContent() {
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
 
   // Reference photos & Face Lock
-  const [refImage, setRefImage] = useState<string | null>(queryImage || null);
-  const [refName, setRefName] = useState<string>("");
+  const [refImage, setRefImage] = useState<string | null>(() => {
+    if (queryImage) return queryImage;
+    if (typeof window !== "undefined") {
+      try {
+        const stored = sessionStorage.getItem("craftai_pending_remix_photo");
+        if (stored) {
+          sessionStorage.removeItem("craftai_pending_remix_photo");
+          return stored;
+        }
+      } catch {}
+    }
+    return null;
+  });
+  const [refName, setRefName] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const t = sessionStorage.getItem("craftai_pending_template_title");
+        if (t) {
+          sessionStorage.removeItem("craftai_pending_template_title");
+          return t;
+        }
+      } catch {}
+    }
+    return "";
+  });
   const [anchorMode, setAnchorMode] = useState<AnchorMode>("character");
   const [anchorSubject, setAnchorSubject] = useState<string>("");
-  const [isFaceLockActive, setIsFaceLockActive] = useState<boolean>(queryFaceLock);
+  const [isFaceLockActive, setIsFaceLockActive] = useState<boolean>(() => {
+    if (queryFaceLock) return true;
+    if (typeof window !== "undefined") {
+      try {
+        const fl = sessionStorage.getItem("craftai_pending_facelock");
+        if (fl === "true") {
+          sessionStorage.removeItem("craftai_pending_facelock");
+          return true;
+        }
+      } catch {}
+    }
+    return false;
+  });
   const [faceAngleSlots, setFaceAngleSlots] = useState<{ front?: string; angle45?: string; profile?: string }>({});
 
   // Image & Feedback Notice States
@@ -715,13 +750,17 @@ function StudioContent() {
     // Determine prompt to send
     let promptToSend = armedMasterFormula || clean;
     if (refImage && !armedMasterFormula) {
-      const subject = anchorSubject.trim() || refName.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ") || "character likeness";
-      if (anchorMode === "character") {
-        promptToSend = `Featuring character likeness: (${subject}), seamless integration into: ${clean}, detailed face, 8k masterpiece`;
-      } else if (anchorMode === "style") {
-        promptToSend = `In the visual aesthetic and art style of reference: (${subject}), applied to: ${clean}, 8k render`;
+      if (clean.includes("DO NOT CHANGE THE HUMAN SUBJECT") || clean.includes("HUMAN SUBJECT — ABSOLUTE LOCK")) {
+        promptToSend = clean;
       } else {
-        promptToSend = `Atmosphere inspired by reference: (${subject}), scene: ${clean}`;
+        const subject = anchorSubject.trim() || refName.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ") || "character likeness";
+        if (anchorMode === "character") {
+          promptToSend = `Featuring character likeness: (${subject}), seamless integration into: ${clean}, detailed face, 8k masterpiece`;
+        } else if (anchorMode === "style") {
+          promptToSend = `In the visual aesthetic and art style of reference: (${subject}), applied to: ${clean}, 8k render`;
+        } else {
+          promptToSend = `Atmosphere inspired by reference: (${subject}), scene: ${clean}`;
+        }
       }
     } else if (options?.isModification && !armedMasterFormula) {
       if (isIdentityOrGenderChange) {

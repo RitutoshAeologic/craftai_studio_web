@@ -10,6 +10,7 @@ import AppDrawer from "./AppDrawer";
 import TopBar from "./TopBar";
 import GlobalGenerationToast from "./GlobalGenerationToast";
 import BottomNavDock from "./BottomNavDock";
+import { TrendingTemplatesDrawer } from "@/components/trending/TrendingTemplatesDrawer";
 
 import { useTheme } from "@/context/ThemeContext";
 
@@ -44,6 +45,9 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
 
       {/* Global Safeguard Generation Toast */}
       <GlobalGenerationToast />
+
+      {/* ChatGPT-Style Trending Templates & Photo Remix Drawer */}
+      <TrendingTemplatesDrawer />
     </div>
   );
 }

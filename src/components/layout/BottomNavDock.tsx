@@ -10,8 +10,10 @@ import {
   Sliders,
   Sparkles,
   History,
+  Flame,
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useDrawer } from '@/context/DrawerContext';
 
 interface NavDockItem {
   id: string;
@@ -35,8 +37,10 @@ const MAIN_NAV_ITEMS: NavDockItem[] = [
 export default function BottomNavDock() {
   const pathname = usePathname();
   const { colors } = useTheme();
+  const { openTrending } = useDrawer();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [generateHovered, setGenerateHovered] = useState(false);
+  const [trendingHovered, setTrendingHovered] = useState(false);
 
   // Hide on auth pages
   if (pathname.startsWith('/auth')) {
@@ -174,6 +178,84 @@ export default function BottomNavDock() {
           );
         })}
       </nav>
+
+      {/* ── Trending & Templates Quick Button (ChatGPT Parity) ── */}
+      <div
+        style={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+        onMouseEnter={() => setTrendingHovered(true)}
+        onMouseLeave={() => setTrendingHovered(false)}
+      >
+        {trendingHovered && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 'calc(100% + 10px)',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              background: '#ef4444',
+              color: '#ffffff',
+              padding: '5px 12px',
+              borderRadius: '8px',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+              boxShadow: '0 6px 20px rgba(239, 68, 68, 0.4)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              pointerEvents: 'none',
+              zIndex: 60,
+            }}
+          >
+            🔥 Trending Templates
+            <div
+              style={{
+                position: 'absolute',
+                top: '100%',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 0,
+                height: 0,
+                borderLeft: '5px solid transparent',
+                borderRight: '5px solid transparent',
+                borderTop: '5px solid #ef4444',
+              }}
+            />
+          </div>
+        )}
+
+        <button
+          id="bottom-dock-btn-trending"
+          onClick={openTrending}
+          title="Trending Styles & Templates"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            background: 'rgba(239, 68, 68, 0.15)',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            color: '#ef4444',
+            cursor: 'pointer',
+            boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25)',
+            transition: 'all 0.15s ease',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.08)';
+            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239, 68, 68, 0.25)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)';
+            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239, 68, 68, 0.15)';
+          }}
+        >
+          <Flame size={19} />
+        </button>
+      </div>
 
       {/* ── 2. Separated Generate Image Action Container ────────────── */}
       <div

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Search, Heart, ChevronDown, Wand2, X, ShieldCheck, Sparkles, Image as ImageIcon, Camera, Lock, Bookmark, Cpu, ZoomIn, Check, Copy, Flame } from "lucide-react";
+import { Search, Heart, ChevronDown, Wand2, X, ShieldCheck, Sparkles, Image as ImageIcon, Camera, Lock, Bookmark, Cpu, ZoomIn, Check, Copy, Flame, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   fetchArtworks,
@@ -18,6 +18,8 @@ import { theme } from "@/lib/theme/themeGuard";
 import { ExploreFilterBar } from "@/components/explore/ExploreFilterBar";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { useTheme } from "@/context/ThemeContext";
+import { useDrawer } from "@/context/DrawerContext";
+import { TemplatePhotoRemixModal } from "@/components/trending/TemplatePhotoRemixModal";
 
 /* ── Design tokens linked directly to Central Theme Guard ────── */
 const S = theme.colors;
@@ -54,6 +56,7 @@ function CardDetailModal({
   onBookmarkToggle,
   isBookmarked,
   onZoom,
+  onRemixPhoto,
 }: {
   item: Artwork;
   onClose: () => void;
@@ -62,6 +65,7 @@ function CardDetailModal({
   onBookmarkToggle: (item: Artwork) => void;
   isBookmarked: boolean;
   onZoom?: (item: Artwork) => void;
+  onRemixPhoto?: (item: Artwork) => void;
 }) {
   const router = useRouter();
   const { colors: S } = useTheme();
@@ -498,9 +502,13 @@ function CardDetailModal({
                   id="btn-remix-my-photo"
                   onClick={() => {
                     onClose();
-                    router.push(
-                      `/studio?faceLock=true&remixPromptId=${item.id}&prompt=${encodeURIComponent(effectivePrompt)}&imageUrl=${encodeURIComponent(item.image_url)}`
-                    );
+                    if (onRemixPhoto) {
+                      onRemixPhoto(item);
+                    } else {
+                      router.push(
+                        `/studio?faceLock=true&remixPromptId=${item.id}&prompt=${encodeURIComponent(effectivePrompt)}&imageUrl=${encodeURIComponent(item.image_url)}`
+                      );
+                    }
                   }}
                   style={{
                     display: "flex",
@@ -917,6 +925,7 @@ function GalleryCard({
 export default function ExplorePage() {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { openTrending } = useDrawer();
   const [items, setItems] = useState<Artwork[]>([]);
   const [category, setCategory] = useState("All");
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>(CANONICAL_CATEGORIES);
@@ -924,6 +933,7 @@ export default function ExplorePage() {
   const [selectedRatio, setSelectedRatio] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+  const [selectedTemplateForRemix, setSelectedTemplateForRemix] = useState<Artwork | null>(null);
   const [lightboxArtwork, setLightboxArtwork] = useState<Artwork | null>(null);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [bookmarkedMap, setBookmarkedMap] = useState<Record<string, boolean>>({});
@@ -1099,6 +1109,73 @@ export default function ExplorePage() {
           }}
         />
 
+        {/* ── Trending Templates Quick Banner (ChatGPT Flow) ── */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 16px",
+            borderRadius: "12px",
+            background: "linear-gradient(135deg, rgba(239, 68, 68, 0.10) 0%, rgba(99, 102, 241, 0.10) 100%)",
+            border: "1px solid rgba(239, 68, 68, 0.3)",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "8px",
+                background: "linear-gradient(135deg, #ef4444 0%, #f59e0b 100%)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 0 10px rgba(239, 68, 68, 0.4)",
+                flexShrink: 0,
+              }}
+            >
+              <Flame size={18} />
+            </div>
+            <div>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: S.textPrimary }}>
+                ChatGPT-Style Trending Templates &amp; Photo Remix
+              </div>
+              <div style={{ fontSize: "11px", color: S.textSecondary }}>
+                Pick any viral AI style, snap a selfie or upload your photo, and auto-generate with Subject-Lock!
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="explore-open-trending-drawer-btn"
+            onClick={openTrending}
+            style={{
+              padding: "7px 16px",
+              borderRadius: "9999px",
+              background: "linear-gradient(135deg, #ef4444 0%, #6366f1 100%)",
+              border: "none",
+              color: "#ffffff",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 0 14px rgba(239, 68, 68, 0.35)",
+              transition: "all 0.15s ease",
+            }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = "scale(1)")}
+          >
+            <Zap size={14} />
+            <span>Browse 12 Trending Templates</span>
+          </button>
+        </div>
+
 
 
       </div>
@@ -1142,6 +1219,15 @@ export default function ExplorePage() {
           onBookmarkToggle={handleBookmarkToggle}
           isBookmarked={Boolean(bookmarkedMap[selectedArtwork.id])}
           onZoom={(it) => setLightboxArtwork(it)}
+          onRemixPhoto={(it) => setSelectedTemplateForRemix(it)}
+        />
+      )}
+
+      {/* ── ChatGPT-Style Template Photo Remix Modal ───────────── */}
+      {selectedTemplateForRemix && (
+        <TemplatePhotoRemixModal
+          template={selectedTemplateForRemix}
+          onClose={() => setSelectedTemplateForRemix(null)}
         />
       )}
 

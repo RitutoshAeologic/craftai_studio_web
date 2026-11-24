@@ -16,6 +16,7 @@ import {
   Bookmark,
   LogOut,
   User,
+  Flame,
 } from "lucide-react";
 import { fetchWallet } from "@/lib/supabase/db";
 import { useTheme } from "@/context/ThemeContext";
@@ -23,6 +24,7 @@ import { useTheme } from "@/context/ThemeContext";
 export default function AppDrawer() {
   const { profile, user, loading, signOut } = useUser();
   const { colors } = useTheme();
+  const { openTrending, isTrendingOpen } = useDrawer();
   const pathname = usePathname();
   const router = useRouter();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -165,6 +167,45 @@ export default function AppDrawer() {
           flex: 1,
         }}
       >
+        {/* ── Trending Templates Drawer Trigger (ChatGPT Flow) ── */}
+        <button
+          id="drawer-trending-templates-btn"
+          onClick={openTrending}
+          title="🔥 Trending Styles & Templates (Remix Photo)"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "42px",
+            height: "42px",
+            borderRadius: "10px",
+            border: isTrendingOpen ? "1px solid #ef4444" : "1px solid rgba(239, 68, 68, 0.25)",
+            background: isTrendingOpen
+              ? "rgba(239, 68, 68, 0.22)"
+              : "rgba(239, 68, 68, 0.08)",
+            color: "#ef4444",
+            cursor: "pointer",
+            transition: "all 0.15s ease",
+            marginBottom: "4px",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.2)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "#ef4444";
+            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.06)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = isTrendingOpen
+              ? "rgba(239, 68, 68, 0.22)"
+              : "rgba(239, 68, 68, 0.08)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = isTrendingOpen
+              ? "#ef4444"
+              : "rgba(239, 68, 68, 0.25)";
+            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
+          }}
+        >
+          <Flame size={20} />
+        </button>
+
         {navItems.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
