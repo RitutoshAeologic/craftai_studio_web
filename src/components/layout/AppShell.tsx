@@ -15,6 +15,7 @@ import { TrendingTemplatesDrawer } from "@/components/trending/TrendingTemplates
 import { useTheme } from "@/context/ThemeContext";
 
 function AppShellContent({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { colors } = useTheme();
 
   return (
@@ -40,8 +41,8 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Floating Bottom Navigation Dock (MeiGen Style) */}
-      <BottomNavDock />
+      {/* Floating Bottom Navigation Dock (MeiGen Style) - Hidden on /studio and /auth */}
+      {!pathname.startsWith("/studio") && <BottomNavDock />}
 
       {/* Global Safeguard Generation Toast */}
       <GlobalGenerationToast />

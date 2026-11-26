@@ -39,6 +39,26 @@ const nextConfig: NextConfig = {
         hostname: "*.supabase.co",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "fal.media",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.fal.media",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "oaidalleapiprodscus.blob.core.windows.net",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.blob.core.windows.net",
+        pathname: "/**",
+      },
     ],
   },
   async redirects() {

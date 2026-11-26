@@ -53,11 +53,11 @@ export default function ArtisticPresetDropdown({
           gap: "6px",
           padding: "6px 12px",
           borderRadius: "9999px",
-          background: selectedPresetId !== "none" ? (S.isDark ? "rgba(0, 212, 255, 0.12)" : "rgba(6, 182, 212, 0.12)") : S.surface,
-          border: selectedPresetId !== "none" ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
-          color: selectedPresetId !== "none" ? S.cyan : S.textSecondary,
+          background: selectedPresetId !== "none" ? (S.isDark ? "rgba(0, 212, 255, 0.12)" : "rgba(99, 102, 241, 0.12)") : S.surface,
+          border: selectedPresetId !== "none" ? `1px solid ${S.isDark ? S.cyan : S.primary}` : `1px solid ${S.borderLight}`,
+          color: selectedPresetId !== "none" ? (S.isDark ? S.cyan : S.primaryDark) : S.textSecondary,
           fontSize: "12px",
-          fontWeight: 600,
+          fontWeight: selectedPresetId !== "none" ? 700 : 600,
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.6 : 1,
           transition: "all 0.15s",
@@ -65,17 +65,17 @@ export default function ArtisticPresetDropdown({
         }}
         onMouseEnter={(e) => {
           if (!disabled) {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
+            (e.currentTarget as HTMLButtonElement).style.borderColor = S.isDark ? S.cyan : S.primary;
           }
         }}
         onMouseLeave={(e) => {
           if (!disabled) {
             (e.currentTarget as HTMLButtonElement).style.borderColor =
-              selectedPresetId !== "none" ? S.cyan : S.borderLight;
+              selectedPresetId !== "none" ? (S.isDark ? S.cyan : S.primary) : S.borderLight;
           }
         }}
       >
-        <Sparkles size={13} style={{ color: selectedPresetId !== "none" ? S.cyan : S.textMuted }} />
+        <Sparkles size={13} style={{ color: selectedPresetId !== "none" ? (S.isDark ? S.cyan : S.primaryDark) : S.textMuted }} />
         <span>{activePreset.name}</span>
         <ChevronDown size={13} style={{ color: S.textSecondary, transition: "transform 0.2s", transform: isOpen ? "rotate(180deg)" : "none" }} />
       </button>
@@ -124,7 +124,7 @@ export default function ArtisticPresetDropdown({
                     border: "none",
                     cursor: "pointer",
                     textAlign: "left",
-                    color: isSelected ? S.primary : S.textPrimary,
+                    color: isSelected ? (S.isDark ? S.cyan : S.primaryDark) : S.textPrimary,
                     transition: "all 0.15s",
                     width: "100%",
                   }}
@@ -163,8 +163,9 @@ export default function ArtisticPresetDropdown({
                               fontSize: "10px",
                               padding: "1px 5px",
                               borderRadius: "4px",
-                              background: "rgba(255, 255, 255, 0.15)",
-                              color: "#f1f5f9",
+                              background: S.isDark ? "rgba(255, 255, 255, 0.15)" : "rgba(0, 0, 0, 0.08)",
+                              color: S.isDark ? "#f1f5f9" : S.textPrimary,
+                              fontWeight: 600,
                             }}
                           >
                             {preset.badge}
@@ -177,7 +178,7 @@ export default function ArtisticPresetDropdown({
                     </div>
                   </div>
 
-                  {isSelected && <Check size={14} style={{ color: S.cyan, flexShrink: 0 }} />}
+                  {isSelected && <Check size={14} style={{ color: S.isDark ? S.cyan : S.primaryDark, flexShrink: 0 }} />}
                 </button>
               );
             })}

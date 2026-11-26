@@ -42,8 +42,8 @@ export default function BottomNavDock() {
   const [generateHovered, setGenerateHovered] = useState(false);
   const [trendingHovered, setTrendingHovered] = useState(false);
 
-  // Hide on auth pages
-  if (pathname.startsWith('/auth')) {
+  // Hide on auth pages and on studio workspace (studio has its own dedicated bottom action toolbar)
+  if (pathname.startsWith('/auth') || pathname.startsWith('/studio')) {
     return null;
   }
 

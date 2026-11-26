@@ -18,6 +18,11 @@ import {
   cleanupReferencePhoto,
   scanAestheticVision,
   editPresetTool,
+  fetchAIModels,
+  FALLBACK_AI_MODELS,
+  InsufficientCreditsError,
+  ModelUnavailableError,
+  type AIModel,
   type StructuredPromptMetadata,
 } from "@/lib/api/backend-client";
 import { PromptInspectorModal } from "@/components/studio/PromptInspectorModal";
@@ -35,17 +40,11 @@ import { theme } from "@/lib/theme/themeGuard";
 import { safeUUID } from "@/lib/utils/uuid";
 
 /* ── Types & Constants ──────────────────────────────────────── */
-type Model = { id: ImageModel; label: string; version: string };
+type Model = AIModel;
 type Ratio = { id: AspectRatio; label: string };
 type AnchorMode = "character" | "style" | "scene";
 
-const MODELS: Model[] = [
-  { id: "flux",    label: "FLUX.1 Schnell", version: "v1.2" },
-  { id: "sdxl",    label: "SDXL-Lightning (RealVisXL v4.0)", version: "v4.0" },
-  { id: "turbo",   label: "SDXL Turbo",     version: "v2.0" },
-  { id: "gemini",  label: "Gemini Imagen 3", version: "v3.0" },
-  { id: "chatgpt", label: "ChatGPT DALL-E 3", version: "v3.0" },
-];
+const MODELS: AIModel[] = FALLBACK_AI_MODELS;
 
 const RATIOS: Ratio[] = [
   { id: "1:1",  label: "1:1 Square"   },
@@ -183,13 +182,41 @@ function StudioContent() {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // Model & Engine settings
-  const [model, setModel] = useState<Model>(() => {
+  const [availableModels, setAvailableModels] = useState<AIModel[]>(FALLBACK_AI_MODELS);
+  const [model, setModel] = useState<AIModel>(() => {
     if (queryEngine) {
-      const found = MODELS.find((m) => m.id === queryEngine);
+      const found = FALLBACK_AI_MODELS.find((m) => m.id === queryEngine);
       if (found) return found;
     }
-    return MODELS[0];
+    return FALLBACK_AI_MODELS[0];
   });
+  const [enhancePromptToggle, setEnhancePromptToggle] = useState<boolean>(false);
+
+  // Sync dynamic model catalog with Supabase for zero-redeploy key auto-adoption
+  useEffect(() => {
+    let mounted = true;
+    const syncModels = async () => {
+      try {
+        const liveList = await fetchAIModels();
+        if (mounted && liveList && liveList.length > 0) {
+          setAvailableModels(liveList);
+          setModel((prev) => {
+            const match = liveList.find((m) => m.id === prev.id);
+            return match || prev;
+          });
+        }
+      } catch (err) {
+        console.warn("[Studio] Error syncing live model catalog:", err);
+      }
+    };
+
+    syncModels();
+    const interval = setInterval(syncModels, 60000);
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   // selectedEngine is initialized from the backend's active_provider.
   // Once llmConfig loads, it stays in sync via the useEffect below.
@@ -777,8 +804,10 @@ function StudioContent() {
     }
 
     try {
-      // Optimistic wallet deduction for instant UI feedback (2 Cr standard, 3 Cr Face-Lock)
-      const creditsCost = faceUrls.length > 0 ? 3 : 2;
+      // Optimistic wallet deduction for instant UI feedback based on model cost / face-lock
+      const hasFaceReference = faceUrls.length > 0;
+      const baseCost = model.credit_cost || 2;
+      const creditsCost = hasFaceReference && baseCost < 3 ? 3 : baseCost;
       try {
         const stored = localStorage.getItem(`craftai_wallet_${userKey}`);
         if (stored) {
@@ -790,6 +819,12 @@ function StudioContent() {
           }
         }
       } catch {}
+
+      // Unique client-side idempotency key to prevent double charging on retry/double-click
+      const idempotencyKey = safeUUID();
+
+      // Conditional prompt enhancement: skip on curated trending templates, use toggle for custom prompts
+      const shouldEnhancePrompt = remixedFromPromptId.current ? false : enhancePromptToggle;
 
       // Step A: Dispatch task to FastAPI backend with locked seed
       const dispatchRes = await dispatchGeneration({
@@ -803,6 +838,9 @@ function StudioContent() {
         model: model.id,
         remixed_from_prompt_id: remixedFromPromptId.current,
         edit_instruction: options?.instruction ?? null,
+        idempotency_key: idempotencyKey,
+        enhance_prompt: shouldEnhancePrompt,
+        quality: model.tier === "premium" ? "premium" : "standard",
       });
 
       const taskId = dispatchRes.task_id;
@@ -904,7 +942,15 @@ function StudioContent() {
       }
     } catch (err: any) {
       console.error("Studio Generation Error:", err);
-      setGenerationError(err?.message || "Generation pipeline timed out. Please try again.");
+      if (err instanceof InsufficientCreditsError) {
+        setGenerationError("Insufficient credits! Please top up your wallet to continue generating.");
+      } else if (err instanceof ModelUnavailableError) {
+        setGenerationError(`Model '${model.label}' is currently unavailable. Automatically switched to Auto (Recommended).`);
+        const autoModel = availableModels.find((m) => m.id === "auto") || FALLBACK_AI_MODELS[0];
+        setModel(autoModel);
+      } else {
+        setGenerationError(err?.message || "Generation pipeline timed out. Please try again.");
+      }
       setChatMessages((prev) =>
         prev.map((msg) =>
           msg.id === aiMsgId
@@ -1111,6 +1157,19 @@ function StudioContent() {
                 }}
               >
                 <span>{model.label}</span>
+                <span
+                  style={{
+                    fontSize: "10px",
+                    padding: "1px 6px",
+                    borderRadius: "4px",
+                    background: model.active_mode === "paid_api" ? (S.isDark ? "rgba(16, 185, 129, 0.2)" : "rgba(5, 150, 105, 0.15)") : (S.isDark ? "rgba(99, 102, 241, 0.2)" : "rgba(79, 70, 229, 0.12)"),
+                    color: model.active_mode === "paid_api" ? (S.isDark ? "#34d399" : "#047857") : (S.isDark ? S.cyan : S.primaryDark),
+                    fontWeight: 700,
+                  }}
+                >
+                  {model.active_mode === "paid_api" ? "HD Cloud" : "Local"}
+                </span>
+                <span style={{ fontSize: "11px", color: S.textMuted }}>{model.credit_cost || 2} Cr</span>
                 <ChevronDown size={13} style={{ color: S.textSecondary }} />
               </button>
 
@@ -1119,25 +1178,66 @@ function StudioContent() {
                   position: "absolute", top: "calc(100% + 6px)", left: 0,
                   background: S.panel, border: `1px solid ${S.cardBorder}`,
                   borderRadius: "10px", padding: "6px", zIndex: 100,
-                  minWidth: "200px", boxShadow: "0 12px 32px rgba(0,0,0,0.7)",
+                  minWidth: "260px", boxShadow: S.isDark ? "0 12px 32px rgba(0,0,0,0.7)" : "0 12px 32px rgba(15,23,42,0.15)",
                 }}>
-                  {MODELS.map((m) => (
-                    <button
-                      key={m.id}
-                      onClick={() => { setModel(m); setModelOpen(false); }}
-                      style={{
-                        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
-                        padding: "8px 12px", borderRadius: "6px",
-                        background: model.id === m.id ? "rgba(99,102,241,0.15)" : "transparent",
-                        border: "none", color: model.id === m.id ? S.cyan : S.textPrimary,
-                        fontSize: "12px", fontWeight: model.id === m.id ? 700 : 400,
-                        cursor: "pointer", textAlign: "left",
-                      }}
-                    >
-                      <span>{m.label}</span>
-                      <span style={{ fontSize: "11px", color: S.textMuted }}>{m.version}</span>
-                    </button>
-                  ))}
+                  {availableModels.map((m) => {
+                    const hasFaceLockActive = Boolean(refImage || Object.values(faceAngleSlots).some(Boolean));
+                    const isFacelockSupported = m.id === "auto" || m.capabilities?.supports_facelock || m.tasks?.includes("face_lock_remix");
+                    const isTaskCompatible = !hasFaceLockActive || isFacelockSupported;
+                    const isSelectable = m.is_available && isTaskCompatible;
+
+                    return (
+                      <button
+                        key={m.id}
+                        disabled={!isSelectable}
+                        onClick={() => {
+                          if (!isSelectable) return;
+                          setModel(m);
+                          setModelOpen(false);
+                        }}
+                        style={{
+                          width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+                          padding: "8px 12px", borderRadius: "6px",
+                          background: model.id === m.id ? (S.isDark ? "rgba(99,102,241,0.15)" : "rgba(99,102,241,0.1)") : "transparent",
+                          border: model.id === m.id ? `1px solid ${S.isDark ? "rgba(99,102,241,0.3)" : "rgba(99,102,241,0.2)"}` : "1px solid transparent",
+                          color: model.id === m.id ? (S.isDark ? S.cyan : S.primaryDark) : isSelectable ? S.textPrimary : S.textMuted,
+                          fontSize: "12px", fontWeight: model.id === m.id ? 700 : 500,
+                          cursor: isSelectable ? "pointer" : "not-allowed", textAlign: "left",
+                          opacity: isSelectable ? 1 : 0.5,
+                          marginBottom: "2px",
+                        }}
+                      >
+                        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <span>{m.label}</span>
+                            {m.id === "auto" && (
+                              <span style={{ fontSize: "9px", background: S.isDark ? "rgba(245, 158, 11, 0.2)" : "rgba(217, 119, 6, 0.15)", color: S.isDark ? "#fbbf24" : "#b45309", padding: "1px 4px", borderRadius: "3px", fontWeight: 700 }}>Auto</span>
+                            )}
+                          </div>
+                          {!isSelectable && (
+                            <span style={{ fontSize: "10px", color: S.isDark ? "#f87171" : "#dc2626", fontWeight: 600 }}>
+                              {!m.is_available ? "Key not active in Supabase" : "No Face-Lock support"}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <span
+                            style={{
+                              fontSize: "9.5px",
+                              padding: "1px 5px",
+                              borderRadius: "4px",
+                              background: m.active_mode === "paid_api" ? (S.isDark ? "rgba(16, 185, 129, 0.15)" : "rgba(5, 150, 105, 0.12)") : (S.isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.1)"),
+                              color: m.active_mode === "paid_api" ? (S.isDark ? "#34d399" : "#047857") : (S.isDark ? S.textMuted : S.textSecondary),
+                              fontWeight: 700,
+                            }}
+                          >
+                            {m.active_mode === "paid_api" ? "HD Cloud" : "Local Engine"}
+                          </span>
+                          <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary }}>{m.credit_cost || 2} Cr</span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1317,7 +1417,7 @@ function StudioContent() {
               </div>
             )}
 
-            {/* Error Card with Retry Button */}
+            {/* Error Card with Actionable Recovery */}
             {generationError && !generating && (
               <div style={{
                 position: "absolute",
@@ -1326,34 +1426,77 @@ function StudioContent() {
                 right: "20px",
                 padding: "12px 16px",
                 borderRadius: "10px",
-                background: "rgba(239, 68, 68, 0.12)",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
-                color: "#f87171",
+                background: "rgba(239, 68, 68, 0.15)",
+                border: "1px solid rgba(239, 68, 68, 0.4)",
+                color: "#fca5a5",
                 fontSize: "12px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: "12px",
                 zIndex: 15,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
               }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <AlertCircle size={16} />
+                  <AlertCircle size={16} style={{ color: "#ef4444", flexShrink: 0 }} />
                   <span>{generationError}</span>
                 </div>
-                <button
-                  onClick={() => executeGenerate(lastGeneratedPrompt || promptRecipe)}
-                  style={{
-                    padding: "4px 10px",
-                    borderRadius: "6px",
-                    background: "#ef4444",
-                    color: "#fff",
-                    border: "none",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    fontSize: "11px",
-                  }}
-                >
-                  Retry
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                  {generationError.toLowerCase().includes("credit") ? (
+                    <button
+                      onClick={() => router.push("/wallet")}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: "6px",
+                        background: S.primary,
+                        color: "#fff",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        fontSize: "11px",
+                      }}
+                    >
+                      Top Up Wallet
+                    </button>
+                  ) : generationError.toLowerCase().includes("unavailable") ? (
+                    <button
+                      onClick={() => {
+                        const autoModel = availableModels.find((m) => m.id === "auto") || FALLBACK_AI_MODELS[0];
+                        setModel(autoModel);
+                        setGenerationError(null);
+                        executeGenerate(lastGeneratedPrompt || promptRecipe);
+                      }}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: "6px",
+                        background: S.primary,
+                        color: "#fff",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        fontSize: "11px",
+                      }}
+                    >
+                      Switch to Auto &amp; Retry
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => executeGenerate(lastGeneratedPrompt || promptRecipe)}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: "6px",
+                        background: "#ef4444",
+                        color: "#fff",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        fontSize: "11px",
+                      }}
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
@@ -1442,7 +1585,7 @@ function StudioContent() {
                   gap: "6px",
                   padding: "7px 12px",
                   borderRadius: "8px",
-                  background: "rgba(255,255,255,0.05)",
+                  background: S.isDark ? "rgba(255,255,255,0.05)" : S.surfaceLight,
                   border: `1px solid ${S.cardBorder}`,
                   color: S.textPrimary,
                   fontSize: "12px",
@@ -1462,10 +1605,11 @@ function StudioContent() {
                   gap: "6px",
                   padding: "7px 12px",
                   borderRadius: "8px",
-                  background: "transparent",
+                  background: S.isDark ? "transparent" : S.surfaceLight,
                   border: `1px solid ${S.cardBorder}`,
-                  color: S.textSecondary,
+                  color: S.textPrimary,
                   fontSize: "12px",
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -1483,7 +1627,7 @@ function StudioContent() {
                   gap: "6px",
                   padding: "7px 14px",
                   borderRadius: "8px",
-                  background: saveNotice ? "rgba(16,185,129,0.15)" : "transparent",
+                  background: saveNotice ? (S.isDark ? "rgba(16,185,129,0.15)" : "rgba(5,150,105,0.12)") : (S.isDark ? "transparent" : S.surfaceLight),
                   border: `1px solid ${saveNotice ? S.success : S.cardBorder}`,
                   color: saveNotice ? S.success : S.textPrimary,
                   fontSize: "12px",
@@ -1687,17 +1831,17 @@ function StudioContent() {
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                         {msg.structuredMetadata.subject && (
-                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: "rgba(99,102,241,0.12)", color: "#c7d2fe" }}>
+                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: S.isDark ? "rgba(99,102,241,0.12)" : "rgba(99,102,241,0.1)", color: S.isDark ? "#c7d2fe" : "#3730a3", fontWeight: 700 }}>
                             👤 {msg.structuredMetadata.subject.length > 28 ? msg.structuredMetadata.subject.slice(0, 28) + "..." : msg.structuredMetadata.subject}
                           </span>
                         )}
                         {msg.structuredMetadata.lighting && (
-                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: "rgba(245,158,11,0.12)", color: "#fde68a" }}>
+                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: S.isDark ? "rgba(245,158,11,0.12)" : "rgba(217,119,6,0.12)", color: S.isDark ? "#fde68a" : "#92400e", fontWeight: 700 }}>
                             💡 {msg.structuredMetadata.lighting.length > 22 ? msg.structuredMetadata.lighting.slice(0, 22) + "..." : msg.structuredMetadata.lighting}
                           </span>
                         )}
                         {msg.structuredMetadata.camera_optics && (
-                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: "rgba(16,185,129,0.12)", color: "#a7f3d0" }}>
+                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: S.isDark ? "rgba(16,185,129,0.12)" : "rgba(5,150,105,0.12)", color: S.isDark ? "#a7f3d0" : "#065f46", fontWeight: 700 }}>
                             📷 {msg.structuredMetadata.camera_optics.length > 20 ? msg.structuredMetadata.camera_optics.slice(0, 20) + "..." : msg.structuredMetadata.camera_optics}
                           </span>
                         )}
@@ -1709,12 +1853,12 @@ function StudioContent() {
                   {msg.diff && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "6px" }}>
                       {msg.diff.added?.map((tag, idx) => (
-                        <span key={idx} style={{ fontSize: "10px", background: "rgba(16,185,129,0.18)", color: S.success, padding: "2px 6px", borderRadius: "4px" }}>
+                        <span key={idx} style={{ fontSize: "10px", background: "rgba(16,185,129,0.18)", color: S.success, padding: "2px 6px", borderRadius: "4px", fontWeight: 700 }}>
                           + {tag}
                         </span>
                       ))}
                       {msg.diff.removed?.map((tag, idx) => (
-                        <span key={idx} style={{ fontSize: "10px", background: "rgba(239,68,68,0.18)", color: S.error, padding: "2px 6px", borderRadius: "4px" }}>
+                        <span key={idx} style={{ fontSize: "10px", background: "rgba(239,68,68,0.18)", color: S.error, padding: "2px 6px", borderRadius: "4px", fontWeight: 700 }}>
                           - {tag}
                         </span>
                       ))}
@@ -1733,11 +1877,11 @@ function StudioContent() {
                             fontSize: "10px",
                             padding: "3px 8px",
                             borderRadius: "9999px",
-                            background: "rgba(99,102,241,0.18)",
-                            border: "1px solid rgba(99,102,241,0.35)",
-                            color: "#c7d2fe",
+                            background: S.isDark ? "rgba(99,102,241,0.18)" : "rgba(99,102,241,0.1)",
+                            border: S.isDark ? "1px solid rgba(99,102,241,0.35)" : "1px solid rgba(99,102,241,0.25)",
+                            color: S.isDark ? "#c7d2fe" : S.primaryDark,
                             cursor: isBusy ? "not-allowed" : "pointer",
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           + {chip}
@@ -1852,12 +1996,12 @@ function StudioContent() {
                     justifyContent: "space-between",
                     padding: "6px 12px",
                     borderRadius: "8px",
-                    background: "rgba(99, 102, 241, 0.15)",
+                    background: S.isDark ? "rgba(99, 102, 241, 0.15)" : "rgba(99, 102, 241, 0.08)",
                     border: `1px solid ${S.primary}`,
                     marginTop: "6px",
                     fontSize: "11px",
-                    color: "#c7d2fe",
-                    fontWeight: 600,
+                    color: S.isDark ? "#c7d2fe" : S.primaryDark,
+                    fontWeight: 700,
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
@@ -1868,14 +2012,14 @@ function StudioContent() {
                     <button
                       onClick={() => setIsInspectorOpen(true)}
                       style={{
-                        background: "rgba(99, 102, 241, 0.3)",
+                        background: S.isDark ? "rgba(99, 102, 241, 0.3)" : "rgba(99, 102, 241, 0.18)",
                         border: "none",
                         borderRadius: "4px",
                         padding: "2px 6px",
-                        color: "#ffffff",
+                        color: S.isDark ? "#ffffff" : S.primaryDark,
                         cursor: "pointer",
                         fontSize: "10.5px",
-                        fontWeight: 600,
+                        fontWeight: 700,
                         display: "flex",
                         alignItems: "center",
                         gap: "3px",
@@ -1893,7 +2037,7 @@ function StudioContent() {
                       style={{
                         background: "transparent",
                         border: "none",
-                        color: "#94a3b8",
+                        color: S.textMuted,
                         cursor: "pointer",
                         fontSize: "12px",
                       }}
@@ -1927,9 +2071,9 @@ function StudioContent() {
                       style={{
                         background: "none",
                         border: "none",
-                        color: "#818cf8",
+                        color: S.isDark ? "#818cf8" : S.primaryDark,
                         fontSize: "10px",
-                        fontWeight: 600,
+                        fontWeight: 700,
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -1947,10 +2091,11 @@ function StudioContent() {
                         style={{
                           padding: "2px 7px",
                           borderRadius: "4px",
-                          background: "rgba(245, 158, 11, 0.1)",
-                          border: "1px solid rgba(245, 158, 11, 0.25)",
-                          color: "#fde68a",
+                          background: S.isDark ? "rgba(245, 158, 11, 0.1)" : "rgba(217, 119, 6, 0.1)",
+                          border: S.isDark ? "1px solid rgba(245, 158, 11, 0.25)" : "1px solid rgba(217, 119, 6, 0.2)",
+                          color: S.isDark ? "#fde68a" : "#92400e",
                           fontSize: "10px",
+                          fontWeight: 700,
                         }}
                         title={structuredMetadata.lighting}
                       >
@@ -1962,10 +2107,11 @@ function StudioContent() {
                         style={{
                           padding: "2px 7px",
                           borderRadius: "4px",
-                          background: "rgba(0, 212, 255, 0.1)",
-                          border: "1px solid rgba(0, 212, 255, 0.25)",
-                          color: "#7dd3fc",
+                          background: S.isDark ? "rgba(0, 212, 255, 0.1)" : "rgba(2, 132, 199, 0.1)",
+                          border: S.isDark ? "1px solid rgba(0, 212, 255, 0.25)" : "1px solid rgba(2, 132, 199, 0.2)",
+                          color: S.isDark ? "#7dd3fc" : "#0369a1",
                           fontSize: "10px",
+                          fontWeight: 700,
                         }}
                         title={structuredMetadata.camera_optics}
                       >
@@ -1977,10 +2123,11 @@ function StudioContent() {
                         style={{
                           padding: "2px 7px",
                           borderRadius: "4px",
-                          background: "rgba(244, 114, 182, 0.1)",
-                          border: "1px solid rgba(244, 114, 182, 0.25)",
-                          color: "#f472b6",
+                          background: S.isDark ? "rgba(244, 114, 182, 0.1)" : "rgba(190, 24, 93, 0.1)",
+                          border: S.isDark ? "1px solid rgba(244, 114, 182, 0.25)" : "1px solid rgba(190, 24, 93, 0.2)",
+                          color: S.isDark ? "#f472b6" : "#9d174d",
                           fontSize: "10px",
+                          fontWeight: 700,
                         }}
                         title={structuredMetadata.art_style}
                       >
@@ -2005,9 +2152,9 @@ function StudioContent() {
                       gap: "5px",
                       padding: "6px 12px",
                       borderRadius: "8px",
-                      background: "rgba(16, 185, 129, 0.15)",
-                      border: "1px solid rgba(16, 185, 129, 0.35)",
-                      color: "#6ee7b7",
+                      background: S.isDark ? "rgba(16, 185, 129, 0.15)" : "rgba(5, 150, 105, 0.12)",
+                      border: S.isDark ? "1px solid rgba(16, 185, 129, 0.35)" : "1px solid rgba(5, 150, 105, 0.3)",
+                      color: S.isDark ? "#6ee7b7" : "#047857",
                       fontSize: "11px",
                       fontWeight: 700,
                       cursor: isBusy ? "not-allowed" : "pointer",
@@ -2017,6 +2164,32 @@ function StudioContent() {
                     <Sparkles size={12} />
                     <span>Copilot ✨</span>
                   </button>
+
+                  {/* Conditional Prompt Enhancement Toggle */}
+                  {!remixedFromPromptId.current && (
+                    <button
+                      id="btn-toggle-auto-enhance"
+                      disabled={isBusy}
+                      onClick={() => setEnhancePromptToggle(!enhancePromptToggle)}
+                      title="Automatically enhance custom prompt with text LLM during generation"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        padding: "6px 10px",
+                        borderRadius: "8px",
+                        background: enhancePromptToggle ? (S.isDark ? "rgba(99, 102, 241, 0.25)" : "rgba(99, 102, 241, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.05)" : S.surface),
+                        border: enhancePromptToggle ? `1px solid ${S.primary}` : `1px solid ${S.cardBorder}`,
+                        color: enhancePromptToggle ? (S.isDark ? "#ffffff" : S.primaryDark) : S.textPrimary,
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        cursor: isBusy ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      <Sparkles size={11} style={{ color: enhancePromptToggle ? S.cyan : S.textMuted }} />
+                      <span>{enhancePromptToggle ? "Auto-Enhance: ON" : "Auto-Enhance: OFF"}</span>
+                    </button>
+                  )}
 
                   <button
                     id="btn-enhance-prompt"
@@ -2028,9 +2201,9 @@ function StudioContent() {
                       gap: "6px",
                       padding: "6px 12px",
                       borderRadius: "8px",
-                      background: "rgba(0, 212, 255, 0.1)",
-                      border: "1px solid rgba(0, 212, 255, 0.3)",
-                      color: S.cyan,
+                      background: S.isDark ? "rgba(0, 212, 255, 0.1)" : "rgba(2, 132, 199, 0.1)",
+                      border: S.isDark ? "1px solid rgba(0, 212, 255, 0.3)" : "1px solid rgba(2, 132, 199, 0.3)",
+                      color: S.isDark ? S.cyan : S.cyanDark,
                       fontSize: "11px",
                       fontWeight: 700,
                       cursor: isBusy ? "not-allowed" : "pointer",
@@ -2050,11 +2223,11 @@ function StudioContent() {
                       gap: "4px",
                       padding: "6px 10px",
                       borderRadius: "8px",
-                      background: "rgba(99, 102, 241, 0.12)",
-                      border: "1px solid rgba(99, 102, 241, 0.3)",
-                      color: "#a5b4fc",
+                      background: S.isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)",
+                      border: S.isDark ? "1px solid rgba(99, 102, 241, 0.3)" : `1px solid ${S.borderLight}`,
+                      color: S.isDark ? "#a5b4fc" : S.primaryDark,
                       fontSize: "11px",
-                      fontWeight: 600,
+                      fontWeight: 700,
                       cursor: "pointer",
                     }}
                   >
@@ -2074,11 +2247,11 @@ function StudioContent() {
                     gap: "5px",
                     padding: "6px 12px",
                     borderRadius: "8px",
-                    background: "rgba(99,102,241,0.22)",
-                    border: "1px solid rgba(99,102,241,0.45)",
-                    color: "#c7d2fe",
+                    background: S.isDark ? "rgba(99,102,241,0.22)" : "rgba(99,102,241,0.12)",
+                    border: S.isDark ? "1px solid rgba(99,102,241,0.45)" : "1px solid rgba(99,102,241,0.3)",
+                    color: S.isDark ? "#c7d2fe" : S.primaryDark,
                     fontSize: "11px",
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: isBusy || !promptRecipe.trim() ? "not-allowed" : "pointer",
                   }}
                 >

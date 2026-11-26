@@ -58,6 +58,189 @@ export async function parseErrorResponse(res: Response): Promise<string> {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   0. Multi-Provider AI Model Catalog & Typed Errors
+   GET /api/v1/models
+───────────────────────────────────────────────────────────── */
+export class InsufficientCreditsError extends Error {
+  statusCode: number = 402;
+  constructor(message: string = "Insufficient credits for generation") {
+    super(message);
+    this.name = "InsufficientCreditsError";
+  }
+}
+
+export class ModelUnavailableError extends Error {
+  statusCode: number = 400;
+  constructor(message: string = "Selected model is currently unavailable") {
+    super(message);
+    this.name = "ModelUnavailableError";
+  }
+}
+
+export interface ModelCapabilities {
+  supports_facelock?: boolean;
+  supports_negative_prompt?: boolean;
+  supports_transparency?: boolean;
+  aspect_ratio_map?: Record<string, string>;
+}
+
+export interface AIModel {
+  id: string; // model_key (e.g. 'auto', 'flux_schnell', 'flux_pulid_facelock', 'gpt_image_1', 'gemini_flash_image', 'local_sdxl')
+  label: string; // display_name
+  provider?: string;
+  tasks: string[]; // ['text_to_image', 'image_edit', 'face_lock_remix']
+  tier: "economy" | "standard" | "premium" | "editing";
+  credit_cost: number;
+  is_available: boolean;
+  active_mode: "paid_api" | "local_fallback";
+  capabilities?: ModelCapabilities;
+  description?: string;
+  version?: string;
+}
+
+export const FALLBACK_AI_MODELS: AIModel[] = [
+  {
+    id: "auto",
+    label: "Auto (Recommended)",
+    provider: "craftai",
+    tasks: ["text_to_image", "image_edit", "face_lock_remix"],
+    tier: "standard",
+    credit_cost: 2,
+    is_available: true,
+    active_mode: "local_fallback",
+    description: "Intelligent router with instant zero-friction local fallback",
+    version: "v1.0",
+    capabilities: {
+      supports_facelock: true,
+      supports_negative_prompt: true,
+    },
+  },
+  {
+    id: "flux_schnell",
+    label: "FLUX.1 Schnell",
+    provider: "fal",
+    tasks: ["text_to_image"],
+    tier: "economy",
+    credit_cost: 2,
+    is_available: true,
+    active_mode: "local_fallback",
+    description: "Fast generation via Cloudflare Workers AI / Local Engine",
+    version: "v1.2",
+    capabilities: {
+      supports_facelock: false,
+      supports_negative_prompt: false,
+    },
+  },
+  {
+    id: "flux_pulid_facelock",
+    label: "FLUX PuLID (Face-Lock)",
+    provider: "fal",
+    tasks: ["face_lock_remix", "text_to_image"],
+    tier: "standard",
+    credit_cost: 3,
+    is_available: true,
+    active_mode: "local_fallback",
+    description: "Exact facial identity preservation for selfie remix",
+    version: "v1.0",
+    capabilities: {
+      supports_facelock: true,
+      supports_negative_prompt: true,
+    },
+  },
+  {
+    id: "gpt_image_1",
+    label: "GPT Image 1 (HD)",
+    provider: "openai",
+    tasks: ["text_to_image", "image_edit"],
+    tier: "premium",
+    credit_cost: 4,
+    is_available: false,
+    active_mode: "paid_api",
+    description: "OpenAI high-fidelity prompt compliance & editing",
+    version: "v3.0",
+    capabilities: {
+      supports_facelock: false,
+      supports_negative_prompt: false,
+      supports_transparency: true,
+    },
+  },
+  {
+    id: "gemini_flash_image",
+    label: "Gemini Flash Image",
+    provider: "google",
+    tasks: ["text_to_image", "image_edit"],
+    tier: "editing",
+    credit_cost: 3,
+    is_available: false,
+    active_mode: "paid_api",
+    description: "Natural language image editing & object manipulation",
+    version: "v2.5",
+    capabilities: {
+      supports_facelock: false,
+      supports_negative_prompt: false,
+    },
+  },
+  {
+    id: "local_sdxl",
+    label: "SDXL-Lightning RealVisXL",
+    provider: "local",
+    tasks: ["text_to_image"],
+    tier: "economy",
+    credit_cost: 2,
+    is_available: true,
+    active_mode: "local_fallback",
+    description: "Photorealistic local diffusion on GPU / Apple Silicon Metal",
+    version: "v4.0",
+    capabilities: {
+      supports_facelock: true,
+      supports_negative_prompt: true,
+    },
+  },
+];
+
+export async function fetchAIModels(): Promise<AIModel[]> {
+  const authHeader = await getAuthHeader();
+  try {
+    const url = `${BACKEND_URL}/api/v1/models`;
+    const res = await fetch(url, {
+      headers: {
+        ...authHeader,
+        "ngrok-skip-browser-warning": "true",
+      },
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const rawList = Array.isArray(data)
+        ? data
+        : data?.models || data?.image_models || data?.items || [];
+      if (rawList.length > 0) {
+        return rawList.map((m: any) => ({
+          id: m.model_key || m.id || m.key,
+          label: m.display_name || m.label || m.name || m.model_key,
+          provider: m.provider_key || m.provider || "craftai",
+          tasks: Array.isArray(m.tasks) ? m.tasks : ["text_to_image"],
+          tier: m.tier || "standard",
+          credit_cost: typeof m.credit_cost === "number" ? m.credit_cost : 2,
+          is_available: m.is_available !== false,
+          active_mode:
+            m.active_mode || (m.is_available ? "paid_api" : "local_fallback"),
+          capabilities: m.capabilities || {},
+          description: m.description,
+          version: m.version,
+        }));
+      }
+    }
+  } catch (err) {
+    console.warn(
+      "[fetchAIModels] Backend offline or unreachable, using fallback seed catalog:",
+      err
+    );
+  }
+  return FALLBACK_AI_MODELS;
+}
+
+/* ─────────────────────────────────────────────────────────────
    1. Visual Generation Dispatch
    POST /api/v1/prompt-engineering/generation/dispatch
 ───────────────────────────────────────────────────────────── */
@@ -70,9 +253,12 @@ export interface DispatchGenerationParams {
   width?: number;
   height?: number;
   seed?: number;
-  model?: "flux" | "gemini" | "chatgpt" | string;
+  model?: "auto" | "flux" | "flux_schnell" | "flux_pulid_facelock" | "gpt_image_1" | "gemini_flash_image" | "local_sdxl" | string;
   remixed_from_prompt_id?: string | null;
   edit_instruction?: string | null;
+  idempotency_key?: string | null;
+  enhance_prompt?: boolean;
+  quality?: "economy" | "standard" | "premium" | string;
 }
 
 export interface DispatchGenerationResponse {
@@ -105,9 +291,12 @@ export async function dispatchGeneration(
           width: params.width ?? 1024,
           height: params.height ?? 1024,
           seed: params.seed ?? Math.floor(Math.random() * 1_000_000),
-          model: params.model ?? "flux",
+          model: params.model ?? "auto",
           remixed_from_prompt_id: params.remixed_from_prompt_id ?? null,
           edit_instruction: params.edit_instruction ?? null,
+          idempotency_key: params.idempotency_key ?? null,
+          enhance_prompt: params.enhance_prompt ?? false,
+          quality: params.quality ?? "standard",
         }),
       }
     );
@@ -115,9 +304,26 @@ export async function dispatchGeneration(
     if (res.ok) {
       return (await res.json()) as DispatchGenerationResponse;
     }
+
+    // Intercept specific business status codes
+    if (res.status === 402) {
+      const err = await parseErrorResponse(res);
+      throw new InsufficientCreditsError(err);
+    }
+
+    if (res.status === 400) {
+      const err = await parseErrorResponse(res);
+      if (err.toLowerCase().includes("unavailable") || err.toLowerCase().includes("model")) {
+        throw new ModelUnavailableError(err);
+      }
+    }
+
     const err = await parseErrorResponse(res);
     console.warn("[dispatchGeneration] Backend returned error:", err);
-  } catch (err) {
+  } catch (err: any) {
+    if (err instanceof InsufficientCreditsError || err instanceof ModelUnavailableError) {
+      throw err;
+    }
     console.warn("[dispatchGeneration] Network / Offline fallback:", err);
   }
 

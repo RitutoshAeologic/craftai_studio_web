@@ -173,9 +173,9 @@ export default function TopBar() {
               borderRadius: "8px",
               background: "rgba(239, 68, 68, 0.08)",
               border: "1px solid rgba(239, 68, 68, 0.25)",
-              color: "#f87171",
+              color: colors.isDark ? "#f87171" : "#dc2626",
               fontSize: "12px",
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
@@ -187,7 +187,7 @@ export default function TopBar() {
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.08)";
               (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(239, 68, 68, 0.25)";
-              (e.currentTarget as HTMLButtonElement).style.color = "#f87171";
+              (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#f87171" : "#dc2626";
             }}
           >
             <LogOut size={14} />

@@ -384,9 +384,9 @@ export default function PromptCopilotModal({
                     maxWidth: "88%",
                     padding: "10px 14px",
                     borderRadius: isUser ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-                    background: isUser ? "#1e293b" : "rgba(0, 212, 255, 0.06)",
-                    border: isUser ? "1px solid #334155" : `1px solid rgba(0, 212, 255, 0.25)`,
-                    color: isUser ? "#ffffff" : "#e2e8f0",
+                    background: isUser ? (S.isDark ? "#1e293b" : S.surfaceLight) : (S.isDark ? "rgba(0, 212, 255, 0.06)" : "rgba(99, 102, 241, 0.08)"),
+                    border: isUser ? `1px solid ${S.borderLight}` : `1px solid ${S.isDark ? "rgba(0, 212, 255, 0.25)" : S.borderLight}`,
+                    color: isUser ? (S.isDark ? "#ffffff" : S.textPrimary) : S.textPrimary,
                     fontSize: "13px",
                     lineHeight: 1.5,
                   }}
@@ -405,7 +405,7 @@ export default function PromptCopilotModal({
                             borderRadius: "4px",
                             background: "rgba(16, 185, 129, 0.18)",
                             color: S.success,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           + {tag}
@@ -420,7 +420,7 @@ export default function PromptCopilotModal({
                             borderRadius: "4px",
                             background: "rgba(239, 68, 68, 0.18)",
                             color: S.error,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           - {tag}
@@ -440,11 +440,11 @@ export default function PromptCopilotModal({
                           style={{
                             padding: "3px 8px",
                             borderRadius: "9999px",
-                            background: "rgba(99, 102, 241, 0.18)",
-                            border: "1px solid rgba(99, 102, 241, 0.35)",
-                            color: "#c7d2fe",
+                            background: S.isDark ? "rgba(99, 102, 241, 0.18)" : "rgba(99, 102, 241, 0.1)",
+                            border: S.isDark ? "1px solid rgba(99, 102, 241, 0.35)" : "1px solid rgba(99, 102, 241, 0.25)",
+                            color: S.isDark ? "#c7d2fe" : S.primaryDark,
                             fontSize: "10.5px",
-                            fontWeight: 600,
+                            fontWeight: 700,
                             cursor: isLoading ? "not-allowed" : "pointer",
                           }}
                         >

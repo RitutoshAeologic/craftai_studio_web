@@ -63,11 +63,11 @@ export default function StyleBoostersDropdown({
           gap: "6px",
           padding: "6px 12px",
           borderRadius: "9999px",
-          background: activeCount > 0 ? "rgba(234, 179, 8, 0.12)" : S.surface,
-          border: activeCount > 0 ? "1px solid rgba(234, 179, 8, 0.4)" : `1px solid ${S.borderLight}`,
-          color: activeCount > 0 ? "#facc15" : S.textSecondary,
+          background: activeCount > 0 ? (S.isDark ? "rgba(234, 179, 8, 0.12)" : "rgba(217, 119, 6, 0.12)") : S.surface,
+          border: activeCount > 0 ? (S.isDark ? "1px solid rgba(234, 179, 8, 0.4)" : "1px solid rgba(217, 119, 6, 0.4)") : `1px solid ${S.borderLight}`,
+          color: activeCount > 0 ? (S.isDark ? "#facc15" : "#b45309") : S.textSecondary,
           fontSize: "12px",
-          fontWeight: 600,
+          fontWeight: activeCount > 0 ? 700 : 600,
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.6 : 1,
           transition: "all 0.15s",
@@ -75,17 +75,17 @@ export default function StyleBoostersDropdown({
         }}
         onMouseEnter={(e) => {
           if (!disabled) {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#facc15";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = S.isDark ? "#facc15" : "#b45309";
           }
         }}
         onMouseLeave={(e) => {
           if (!disabled) {
             (e.currentTarget as HTMLButtonElement).style.borderColor =
-              activeCount > 0 ? "rgba(234, 179, 8, 0.4)" : S.borderLight;
+              activeCount > 0 ? (S.isDark ? "rgba(234, 179, 8, 0.4)" : "rgba(217, 119, 6, 0.4)") : S.borderLight;
           }
         }}
       >
-        <Zap size={13} style={{ color: activeCount > 0 ? "#facc15" : S.textMuted }} />
+        <Zap size={13} style={{ color: activeCount > 0 ? (S.isDark ? "#facc15" : "#b45309") : S.textMuted }} />
         <span>Boosters{activeCount > 0 ? ` (${activeCount})` : ""}</span>
         <ChevronDown
           size={13}

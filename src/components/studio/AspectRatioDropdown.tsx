@@ -148,7 +148,8 @@ export default function AspectRatioDropdown({
                     border: "none",
                     cursor: "pointer",
                     textAlign: "left",
-                    color: isSelected ? S.primary : S.textPrimary,
+                    color: isSelected ? (S.isDark ? S.cyan : S.primaryDark) : S.textPrimary,
+                    fontWeight: isSelected ? 700 : 500,
                     transition: "all 0.15s",
                     width: "100%",
                   }}
@@ -169,7 +170,7 @@ export default function AspectRatioDropdown({
                         width: "28px",
                         height: "28px",
                         borderRadius: "6px",
-                        background: "rgba(255, 255, 255, 0.06)",
+                        background: isSelected ? (S.isDark ? "rgba(0, 212, 255, 0.2)" : "rgba(99, 102, 241, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)"),
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -180,13 +181,13 @@ export default function AspectRatioDropdown({
                         style={{
                           width: `${Math.min(18, (option.iconWidth / 26) * 18)}px`,
                           height: `${Math.min(18, (option.iconHeight / 26) * 18)}px`,
-                          border: isSelected ? `2px solid ${S.cyan}` : "1.5px solid #94a3b8",
+                          border: isSelected ? `2px solid ${S.isDark ? S.cyan : S.primaryDark}` : `1.5px solid ${S.textMuted}`,
                           borderRadius: "2px",
                         }}
                       />
                     </div>
                     <div>
-                      <div style={{ fontSize: "12.5px", fontWeight: isSelected ? 700 : 500 }}>
+                      <div style={{ fontSize: "12.5px", fontWeight: isSelected ? 700 : 500, color: isSelected ? (S.isDark ? S.cyan : S.primaryDark) : S.textPrimary }}>
                         {option.ratioLabel}
                       </div>
                       <div style={{ fontSize: "11px", color: S.textMuted }}>
@@ -195,7 +196,7 @@ export default function AspectRatioDropdown({
                     </div>
                   </div>
 
-                  {isSelected && <Check size={14} style={{ color: S.cyan, flexShrink: 0 }} />}
+                  {isSelected && <Check size={14} style={{ color: S.isDark ? S.cyan : S.primaryDark, flexShrink: 0 }} />}
                 </button>
               );
             })}

@@ -17,6 +17,7 @@ import { generateFreeImage, stripWatermark } from "@/lib/api/generate";
 import { initRemixSession, sendRemixChat, dispatchGeneration } from "@/lib/api/backend-client";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
+import { safeUUID } from "@/lib/utils/uuid";
 
 interface ChatMsg {
   role: "ai" | "user";
@@ -206,6 +207,8 @@ export default function RemixWorkspace({
           model: "flux",
           width: 1024,
           height: 1024,
+          idempotency_key: safeUUID(),
+          enhance_prompt: false,
         });
         if (dispatchRes.direct_image_url) {
           finalUrl = dispatchRes.direct_image_url;
