@@ -199,9 +199,14 @@ function StudioContent() {
       try {
         const liveList = await fetchAIModels();
         if (mounted && liveList && liveList.length > 0) {
-          setAvailableModels(liveList);
+          // Always ensure "Auto (Recommended)" is preserved in the available models catalog
+          const autoModel = FALLBACK_AI_MODELS[0];
+          const fullList = liveList.some((m) => m.id === "auto")
+            ? liveList
+            : [autoModel, ...liveList];
+          setAvailableModels(fullList);
           setModel((prev) => {
-            const match = liveList.find((m) => m.id === prev.id);
+            const match = fullList.find((m) => m.id === prev.id);
             return match || prev;
           });
         }
@@ -760,7 +765,7 @@ function StudioContent() {
 
     // Prepare dispatch payload
     const { width, height } = ASPECT_DIMENSIONS[activeRatio.id];
-    const faceUrls = Object.values(faceAngleSlots).filter(Boolean) as string[];
+    let faceUrls = Object.values(faceAngleSlots).filter(Boolean) as string[];
     if (refImage && !faceUrls.includes(refImage)) {
       faceUrls.push(refImage);
     }
@@ -773,6 +778,33 @@ function StudioContent() {
         faceUrls.push(currentImage);
       }
     }
+
+    // Resolve any data: base64 URIs by uploading to Supabase storage to satisfy backend SSRF validation
+    faceUrls = await Promise.all(
+      faceUrls.map(async (url) => {
+        if (url.startsWith("data:")) {
+          try {
+            const upRes = await fetch("/api/storage/upload", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: url, folder: "face_references" }),
+            });
+            if (upRes.ok) {
+              const upData = await upRes.json();
+              if (upData.public_url) {
+                if (url === refImage) {
+                  setRefImage(upData.public_url);
+                }
+                return upData.public_url;
+              }
+            }
+          } catch (e) {
+            console.warn("[Studio] Could not convert data URI face reference to storage URL:", e);
+          }
+        }
+        return url;
+      })
+    );
 
     // Determine prompt to send
     let promptToSend = armedMasterFormula || clean;
@@ -804,21 +836,9 @@ function StudioContent() {
     }
 
     try {
-      // Optimistic wallet deduction for instant UI feedback based on model cost / face-lock
       const hasFaceReference = faceUrls.length > 0;
       const baseCost = model.credit_cost || 2;
       const creditsCost = hasFaceReference && baseCost < 3 ? 3 : baseCost;
-      try {
-        const stored = localStorage.getItem(`craftai_wallet_${userKey}`);
-        if (stored) {
-          const w = JSON.parse(stored);
-          if (w && typeof w.credits === "number") {
-            const updated = { ...w, credits: Math.max(0, w.credits - creditsCost) };
-            localStorage.setItem(`craftai_wallet_${userKey}`, JSON.stringify(updated));
-            window.dispatchEvent(new Event("craftai_wallet_updated"));
-          }
-        }
-      } catch {}
 
       // Unique client-side idempotency key to prevent double charging on retry/double-click
       const idempotencyKey = safeUUID();
@@ -842,6 +862,19 @@ function StudioContent() {
         enhance_prompt: shouldEnhancePrompt,
         quality: model.tier === "premium" ? "premium" : "standard",
       });
+
+      // Deduct wallet credits optimistically only AFTER dispatch successfully resolves
+      try {
+        const stored = localStorage.getItem(`craftai_wallet_${userKey}`);
+        if (stored) {
+          const w = JSON.parse(stored);
+          if (w && typeof w.credits === "number") {
+            const updated = { ...w, credits: Math.max(0, w.credits - creditsCost) };
+            localStorage.setItem(`craftai_wallet_${userKey}`, JSON.stringify(updated));
+            window.dispatchEvent(new Event("craftai_wallet_updated"));
+          }
+        }
+      } catch {}
 
       const taskId = dispatchRes.task_id;
       let finalUrl = dispatchRes.direct_image_url;
@@ -944,6 +977,8 @@ function StudioContent() {
       console.error("Studio Generation Error:", err);
       if (err instanceof InsufficientCreditsError) {
         setGenerationError("Insufficient credits! Please top up your wallet to continue generating.");
+        // Redirect user to wallet top-up modal / screen
+        router.push("/wallet");
       } else if (err instanceof ModelUnavailableError) {
         setGenerationError(`Model '${model.label}' is currently unavailable. Automatically switched to Auto (Recommended).`);
         const autoModel = availableModels.find((m) => m.id === "auto") || FALLBACK_AI_MODELS[0];

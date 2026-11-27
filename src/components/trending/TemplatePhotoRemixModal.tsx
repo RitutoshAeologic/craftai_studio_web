@@ -134,13 +134,34 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
       : (template.masked_summary || template.title || '').replace(' • [Secret Recipe Encrypted]', '');
 
   // Proceed to Studio with Subject-Lock
-  const handleStartRemix = () => {
+  const handleStartRemix = async () => {
     if (!userPhoto || isSubmitting) return;
     setIsSubmitting(true);
 
     try {
+      let photoUrlToStore = userPhoto;
+
+      // If user photo is a base64 / webcam data: URI, upload to Supabase storage to bypass SSRF filter
+      if (userPhoto.startsWith('data:')) {
+        try {
+          const upRes = await fetch('/api/storage/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: userPhoto, folder: 'face_references' }),
+          });
+          if (upRes.ok) {
+            const upData = await upRes.json();
+            if (upData.public_url) {
+              photoUrlToStore = upData.public_url;
+            }
+          }
+        } catch (upErr) {
+          console.warn('[RemixModal] Pre-upload failed, Studio will upload before dispatch:', upErr);
+        }
+      }
+
       // 1. Persist photo in sessionStorage for Studio consumption
-      sessionStorage.setItem('craftai_pending_remix_photo', userPhoto);
+      sessionStorage.setItem('craftai_pending_remix_photo', photoUrlToStore);
       sessionStorage.setItem('craftai_pending_facelock', 'true');
       sessionStorage.setItem('craftai_pending_template_title', template.title);
       sessionStorage.setItem('craftai_pending_remix_prompt_id', template.id);
