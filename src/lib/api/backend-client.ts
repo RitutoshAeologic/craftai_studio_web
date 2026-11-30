@@ -320,8 +320,15 @@ export async function dispatchGeneration(
 
     const err = await parseErrorResponse(res);
     console.warn("[dispatchGeneration] Backend returned error:", err);
+    if (res.status >= 500) {
+      throw new Error("Our AI servers are temporarily busy or under maintenance. Please try again in a few moments.");
+    }
   } catch (err: any) {
-    if (err instanceof InsufficientCreditsError || err instanceof ModelUnavailableError) {
+    if (
+      err instanceof InsufficientCreditsError ||
+      err instanceof ModelUnavailableError ||
+      (typeof err?.message === "string" && err.message.includes("temporarily busy or under maintenance"))
+    ) {
       throw err;
     }
     console.warn("[dispatchGeneration] Network / Offline fallback:", err);
