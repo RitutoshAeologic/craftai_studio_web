@@ -60,6 +60,7 @@ export default function WalletPage() {
   const [ledgerItems, setLedgerItems] = useState<WalletLedgerItem[]>([]);
   const [loadingPackages, setLoadingPackages] = useState(true);
   const [purchaseSuccess, setPurchaseSuccess] = useState<string | null>(null);
+  const [purchaseError, setPurchaseError] = useState<string | null>(null);
 
   const { startCheckout, isProcessing } = useRazorpayCheckout();
 
@@ -90,6 +91,7 @@ export default function WalletPage() {
   }, [userKey]);
 
   const handlePurchase = (pkg: CreditPackage) => {
+    setPurchaseError(null);
     const totalCredits = pkg.credits + (pkg.bonus_credits || 0);
     startCheckout(
       pkg,
@@ -103,8 +105,9 @@ export default function WalletPage() {
         setTimeout(() => setPurchaseSuccess(null), 5000);
         loadAllData();
       },
-      (err) => {
-        console.warn("[Razorpay Checkout Failed]", err);
+      (err: any) => {
+        const msg = err?.message || "Payment checkout failed or was cancelled. Please try again.";
+        setPurchaseError(msg);
       }
     );
   };
@@ -122,6 +125,23 @@ export default function WalletPage() {
             Manage your usable studio credits, track creator remix earnings, and top up via Razorpay.
           </p>
         </div>
+
+        {purchaseError && (
+          <div
+            style={{
+              marginBottom: "16px",
+              padding: "12px 16px",
+              borderRadius: "12px",
+              background: "rgba(239, 68, 68, 0.12)",
+              border: "1px solid rgba(239, 68, 68, 0.35)",
+              color: "#f87171",
+              fontSize: "13px",
+              fontWeight: 600,
+            }}
+          >
+            {purchaseError}
+          </div>
+        )}
 
         {/* ── Balance Card with Dual Breakdown (Purchased vs Earned Royalty) ── */}
         <div

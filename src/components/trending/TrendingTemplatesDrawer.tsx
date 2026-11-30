@@ -445,7 +445,7 @@ export function TrendingTemplatesDrawer() {
                     }}
                   >
                     <Zap size={10} />
-                    <span>{item.remix_count ?? 120}</span>
+                    <span>{item.remix_count ?? 0}</span>
                   </div>
 
                   {/* Bottom Image Title & Info */}

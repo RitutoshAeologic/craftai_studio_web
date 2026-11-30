@@ -1,8 +1,9 @@
 'use client'
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, LogOut, Palette } from "lucide-react";
+import { Bell, LogOut, Palette, CheckCircle2 } from "lucide-react";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -10,14 +11,20 @@ export default function TopBar() {
   const pathname = usePathname();
   const { profile, signOut } = useUser();
   const { colors, preset, setPreset } = useTheme();
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const getPageTitle = () => {
     if (pathname === "/") return "AI Chat Workspace";
-    if (pathname.startsWith("/studio")) return "Studio · Prompt Master";
+    if (pathname.startsWith("/studio")) return "Creation Studio";
     if (pathname.startsWith("/explore")) return "Explore Gallery";
     if (pathname.startsWith("/remix")) return "Remix Lab";
+    if (pathname.startsWith("/library")) return "Cloud Library";
+    if (pathname.startsWith("/saved")) return "Saved Artworks";
+    if (pathname.startsWith("/tools")) return "AI Tools";
+    if (pathname.startsWith("/wallet")) return "Credits & Wallet";
     if (pathname.startsWith("/profile")) return "Creator Profile";
-    return "";
+    if (pathname.startsWith("/landing")) return "CraftAI Studio";
+    return "CraftAI Studio";
   };
 
   return (
@@ -34,12 +41,13 @@ export default function TopBar() {
       <div
         style={{
           width: "100%",
-          padding: "0 20px",
-          height: "56px",
+          padding: "8px 16px",
+          minHeight: "56px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "16px",
+          flexWrap: "wrap",
+          gap: "10px",
         }}
       >
         {/* Left section: Page Title / Breadcrumb */}
@@ -58,15 +66,15 @@ export default function TopBar() {
           </div>
         </div>
 
-        {/* Right Section — Bell + Avatar */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        {/* Right Section — Theme + Bell + Avatar */}
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           {/* Theme Guard Preset Selector */}
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <Palette size={14} style={{ color: colors.primary }} />
             <select
               value={preset}
               onChange={(e) => setPreset(e.target.value as any)}
-              title="Theme Guard: Change system-wide theme palette"
+              title="Change color theme"
               style={{
                 background: colors.surfaceLight,
                 border: `1px solid ${colors.border}`,
@@ -77,41 +85,73 @@ export default function TopBar() {
                 borderRadius: "8px",
                 cursor: "pointer",
                 outline: "none",
+                maxWidth: "150px",
               }}
             >
-              <option value="obsidian">Theme: Deep Obsidian (Dark)</option>
-              <option value="aurora">Theme: Luminous Aurora (Light)</option>
-              <option value="defaultDark">Theme: Cosmic Indigo (Default)</option>
-              <option value="cyberpunk">Theme: Cyberpunk Neon</option>
+              <option value="obsidian">Deep Obsidian (Dark)</option>
+              <option value="aurora">Luminous Aurora (Light)</option>
+              <option value="defaultDark">Cosmic Indigo (Dark)</option>
+              <option value="cyberpunk">Cyberpunk Neon</option>
             </select>
           </div>
 
-          <button
-            title="Notifications"
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "8px",
-              background: "transparent",
-              border: `1px solid ${colors.borderLight}`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              color: colors.textMuted,
-              transition: "all 0.15s",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
-              (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.color = colors.textMuted;
-              (e.currentTarget as HTMLButtonElement).style.borderColor = colors.borderLight;
-            }}
-          >
-            <Bell size={15} />
-          </button>
+          <div style={{ position: "relative" }}>
+            <button
+              type="button"
+              onClick={() => setNotifOpen((prev) => !prev)}
+              title="Notifications"
+              aria-expanded={notifOpen}
+              style={{
+                width: "34px",
+                height: "34px",
+                borderRadius: "8px",
+                background: notifOpen ? colors.surfaceLight : "transparent",
+                border: `1px solid ${notifOpen ? colors.primary : colors.borderLight}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: notifOpen ? colors.primary : colors.textMuted,
+                transition: "all 0.15s",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
+                (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.color = notifOpen ? colors.primary : colors.textMuted;
+                (e.currentTarget as HTMLButtonElement).style.borderColor = notifOpen ? colors.primary : colors.borderLight;
+              }}
+            >
+              <Bell size={15} />
+            </button>
+            {notifOpen && (
+              <div
+                style={{
+                  position: "absolute",
+                  right: 0,
+                  top: "42px",
+                  width: "250px",
+                  padding: "12px 14px",
+                  borderRadius: "12px",
+                  background: colors.surface,
+                  border: `1px solid ${colors.border}`,
+                  boxShadow: "0 12px 32px rgba(0,0,0,0.25)",
+                  zIndex: 60,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+                  <CheckCircle2 size={14} style={{ color: colors.success }} />
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: colors.textPrimary }}>
+                    Notifications
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: "11.5px", color: colors.textSecondary, lineHeight: 1.4 }}>
+                  All caught up! Generation updates appear automatically when tasks finish.
+                </p>
+              </div>
+            )}
+          </div>
 
           <Link
             href="/profile"

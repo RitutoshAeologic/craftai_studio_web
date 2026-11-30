@@ -243,7 +243,15 @@ export default function RemixWorkspace({
       };
       setMessages((p) => [...p, aiReply]);
     } catch {
-      // Keep reference as fallback
+      setPromptMod(userInput);
+      setMessages((p) => [
+        ...p,
+        {
+          role: "ai",
+          content: "Could not generate this remix variation right now. Your prompt was restored so you can retry.",
+          time: "Just now",
+        },
+      ]);
     } finally {
       setGenerating(false);
     }
@@ -588,7 +596,7 @@ export default function RemixWorkspace({
               </p>
             </div>
             <span style={{ fontSize: "11px", color: "#00d4ff", background: "rgba(0,212,255,0.08)", padding: "2px 8px", borderRadius: "10px" }}>
-              98 Credits
+              Remix Active
             </span>
           </div>
 
@@ -723,7 +731,7 @@ export default function RemixWorkspace({
               }}
             >
               <Wand2 size={14} />
-              <span>{generating ? "Generating Variation..." : "Generate Remix (1 Credit)"}</span>
+              <span>{generating ? "Generating Variation..." : "Generate Remix"}</span>
             </button>
           </div>
         </div>

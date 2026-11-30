@@ -301,7 +301,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
             overflowY: 'auto',
             padding: '20px',
             display: 'grid',
-            gridTemplateColumns: 'minmax(280px, 340px) 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
             gap: '24px',
           }}
         >
@@ -830,7 +830,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                 ) : userPhoto ? (
                   <>
                     <Zap size={16} />
-                    <span>Start Remix Generation (3 Credits)</span>
+                    <span>Start Remix Generation</span>
                     <ArrowRight size={16} />
                   </>
                 ) : (

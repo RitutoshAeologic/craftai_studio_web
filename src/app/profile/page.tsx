@@ -20,7 +20,7 @@ import {
   Cpu,
   LogOut,
 } from "lucide-react";
-import { fetchGenerations, fetchArtworks, deleteGeneration, fetchWallet, type Generation, type Artwork } from "@/lib/supabase/db";
+import { fetchGenerations, fetchArtworks, deleteGeneration, fetchWallet, isArtworkBookmarked, type Generation, type Artwork } from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -44,12 +44,29 @@ export default function ProfilePage() {
   }, [profile.name]);
 
   useEffect(() => {
+    try {
+      const savedPrefs = localStorage.getItem("craftai_profile_prefs");
+      if (savedPrefs) {
+        const parsed = JSON.parse(savedPrefs);
+        if (parsed.preferredEngine) setPreferredEngine(parsed.preferredEngine);
+        if (parsed.defaultRatio) setDefaultRatio(parsed.defaultRatio);
+        if (typeof parsed.safeMode === "boolean") setSafeMode(parsed.safeMode);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     fetchGenerations(userKey).then(setGenerations);
-    fetchArtworks().then((arts) => setFavorites(arts.slice(0, 6)));
+    fetchArtworks().then((arts) =>
+      setFavorites(arts.filter((a) => isArtworkBookmarked(a.id, a.image_url)).slice(0, 6))
+    );
     fetchWallet(userKey).then((w) => setWalletCredits(w.credits));
 
     const handleUpdate = () => {
       fetchGenerations(userKey).then(setGenerations);
+      fetchArtworks().then((arts) =>
+        setFavorites(arts.filter((a) => isArtworkBookmarked(a.id, a.image_url)).slice(0, 6))
+      );
     };
     const handleWalletUpdate = () => {
       fetchWallet(userKey).then((w) => setWalletCredits(w.credits));
@@ -70,6 +87,12 @@ export default function ProfilePage() {
   };
 
   const handleSaveSettings = () => {
+    try {
+      localStorage.setItem(
+        "craftai_profile_prefs",
+        JSON.stringify({ preferredEngine, defaultRatio, safeMode })
+      );
+    } catch {}
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
   };
@@ -589,7 +612,7 @@ export default function ProfilePage() {
                   outline: "none",
                 }}
               >
-                <option value="Flux Schnell">FLUX.1 Schnell (Recommended · Unlimited Free)</option>
+                <option value="Flux Schnell">FLUX.1 Schnell (Recommended · Fast)</option>
                 <option value="SDXL Turbo">SDXL Turbo (Fast 1-step Diffusion)</option>
                 <option value="Stable XL">Stable Diffusion XL (v1.0)</option>
               </select>

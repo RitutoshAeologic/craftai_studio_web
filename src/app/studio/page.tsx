@@ -1025,29 +1025,37 @@ function StudioContent() {
   /* ── Save & Publish Handlers ──────────────────────────────── */
   async function handleSavePrivate() {
     if (!currentImage) return;
-    await savePrivateArtwork({
-      prompt: lastGeneratedPrompt || promptRecipe,
-      image_url: currentImage,
-      model: model.label,
-      aspect_ratio: ratio.id,
-    });
-    setSaveNotice(true);
-    setTimeout(() => setSaveNotice(false), 2500);
+    try {
+      await savePrivateArtwork({
+        prompt: lastGeneratedPrompt || promptRecipe,
+        image_url: currentImage,
+        model: model.label,
+        aspect_ratio: ratio.id,
+      });
+      setSaveNotice(true);
+      setTimeout(() => setSaveNotice(false), 2500);
+    } catch (err) {
+      console.warn("[Studio] Save to Cloud failed:", err);
+    }
   }
 
   async function handlePublishPublic() {
     if (!currentImage) return;
-    await publishArtwork({
-      prompt: lastGeneratedPrompt || promptRecipe,
-      image_url: currentImage,
-      model: model.label,
-      aspect_ratio: ratio.id,
-      author_name: profile.name,
-      author_handle: profile.handle,
-      author_avatar: profile.initials,
-    });
-    setPublishNotice(true);
-    setTimeout(() => setPublishNotice(false), 3500);
+    try {
+      await publishArtwork({
+        prompt: lastGeneratedPrompt || promptRecipe,
+        image_url: currentImage,
+        model: model.label,
+        aspect_ratio: ratio.id,
+        author_name: profile.name,
+        author_handle: profile.handle,
+        author_avatar: profile.initials,
+      });
+      setPublishNotice(true);
+      setTimeout(() => setPublishNotice(false), 3500);
+    } catch (err) {
+      console.warn("[Studio] Publish to Explore failed:", err);
+    }
   }
 
   const handleCopyPrompt = () => {
@@ -1076,7 +1084,7 @@ function StudioContent() {
               borderRadius: "8px",
               border: activeMobileTab === "canvas" ? `1px solid ${S.primary}` : "1px solid transparent",
               background: activeMobileTab === "canvas" ? "rgba(99,102,241,0.18)" : "transparent",
-              color: activeMobileTab === "canvas" ? "#ffffff" : S.textSecondary,
+              color: activeMobileTab === "canvas" ? S.textPrimary : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
               cursor: "pointer",
@@ -1097,7 +1105,7 @@ function StudioContent() {
               borderRadius: "8px",
               border: activeMobileTab === "assistant" ? `1px solid ${S.primary}` : "1px solid transparent",
               background: activeMobileTab === "assistant" ? "rgba(99,102,241,0.18)" : "transparent",
-              color: activeMobileTab === "assistant" ? "#ffffff" : S.textSecondary,
+              color: activeMobileTab === "assistant" ? S.textPrimary : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
               cursor: "pointer",
@@ -2332,7 +2340,7 @@ function StudioContent() {
                 ) : (
                   <>
                     <Sparkles size={15} />
-                    <span>Generate Artwork (1 Credit)</span>
+                    <span>Generate Artwork ({model.credit_cost || 2} Credits)</span>
                   </>
                 )}
               </button>

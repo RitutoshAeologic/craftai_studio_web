@@ -530,10 +530,10 @@ export default function JobDetailPage() {
       <div
         style={{
           position: "fixed",
-          bottom: "24px",
+          bottom: "92px",
           left: "50%",
           transform: "translateX(-50%)",
-          zIndex: 50,
+          zIndex: 55,
         }}
       >
         <button
@@ -692,12 +692,11 @@ export default function JobDetailPage() {
               </div>
             </button>
 
-            {/* 4. 🎬 Make Video */}
+            {/* 4. 🎨 Style Relight */}
             <button
               onClick={() => {
                 setEditSheetOpen(false);
-                alert("🎬 Image-to-Video synthesis is available in the Creative Skills Toolbox!");
-                router.push(`/tools?image=${encodeURIComponent(job.image_url)}&action=video`);
+                router.push(`/tools?image=${encodeURIComponent(job.image_url)}&action=relight`);
               }}
               style={{
                 display: "flex",
@@ -714,11 +713,11 @@ export default function JobDetailPage() {
                 textAlign: "left",
               }}
             >
-              <Film size={18} style={{ color: "#f59e0b" }} />
+              <Sparkles size={18} style={{ color: S.cyan }} />
               <div>
-                <div style={{ fontWeight: 700 }}>🎬 Make Video</div>
+                <div style={{ fontWeight: 700 }}>🎨 Cinematic Style Relight</div>
                 <div style={{ fontSize: "11px", color: S.textSecondary }}>
-                  Animate image with camera motion and video diffusion
+                  Apply dramatic lighting and color grading presets
                 </div>
               </div>
             </button>

@@ -751,9 +751,9 @@ function GalleryCard({
           alignItems: "center",
           gap: "6px",
           zIndex: 3,
-          opacity: hovered ? 1 : 0,
-          transform: hovered ? "translateY(0)" : "translateY(-4px)",
-          pointerEvents: hovered ? "auto" : "none",
+          opacity: hovered ? 1 : 0.85,
+          transform: "translateY(0)",
+          pointerEvents: "auto",
           transition: "opacity 0.2s ease, transform 0.2s ease",
         }}
       >
@@ -1017,12 +1017,14 @@ export default function ExplorePage() {
         const target = selectedModel.toLowerCase();
         if (target.includes("flux")) return itemModel.includes("flux");
         if (target.includes("turbo")) return itemModel.includes("turbo");
+        if (target.includes("realvis")) return itemModel.includes("realvis");
+        if (target.includes("gemini") || target.includes("imagen")) return itemModel.includes("gemini") || itemModel.includes("imagen");
         if (target.includes("sdxl") || target.includes("stable diffusion")) return itemModel.includes("sdxl") || itemModel.includes("stable");
-        return true;
+        return itemModel.includes(target);
       });
     }
 
-    if (selectedRatio !== "All Ratios") {
+    if (selectedRatio !== "All" && selectedRatio !== "All Ratios") {
       result = result.filter((i) => {
         const r = (i.aspect_ratio || "").toLowerCase();
         if (selectedRatio.includes("1:1")) {
@@ -1172,7 +1174,7 @@ export default function ExplorePage() {
             onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = "scale(1)")}
           >
             <Zap size={14} />
-            <span>Browse 12 Trending Templates</span>
+            <span>Browse Trending Templates</span>
           </button>
         </div>
 

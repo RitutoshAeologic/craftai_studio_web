@@ -888,7 +888,7 @@ function ToolsContent() {
             }}
           >
             <Sparkles size={15} style={{ color: S.cyan }} />
-            <span>AI Backgrounds (0-10 Cr)</span>
+            <span>AI Backgrounds (Free)</span>
           </button>
 
           <button
@@ -901,7 +901,7 @@ function ToolsContent() {
               borderRadius: "10px",
               background: activeTab === "ai_expand" ? "rgba(99, 102, 241, 0.18)" : S.card,
               border: activeTab === "ai_expand" ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "ai_expand" ? "#ffffff" : S.textSecondary,
+              color: activeTab === "ai_expand" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
               fontWeight: activeTab === "ai_expand" ? 700 : 500,
               cursor: "pointer",
@@ -909,7 +909,7 @@ function ToolsContent() {
             }}
           >
             <Layers size={15} style={{ color: "#a5b4fc" }} />
-            <span>AI Expand (10 Cr)</span>
+            <span>AI Expand (Free)</span>
           </button>
 
           <button
@@ -922,7 +922,7 @@ function ToolsContent() {
               borderRadius: "10px",
               background: activeTab === "upscale" ? "rgba(16, 185, 129, 0.18)" : S.card,
               border: activeTab === "upscale" ? `1px solid ${S.success}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "upscale" ? "#ffffff" : S.textSecondary,
+              color: activeTab === "upscale" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
               fontWeight: activeTab === "upscale" ? 700 : 500,
               cursor: "pointer",
@@ -943,7 +943,7 @@ function ToolsContent() {
               borderRadius: "10px",
               background: activeTab === "product_detail" ? "rgba(244, 114, 182, 0.18)" : S.card,
               border: activeTab === "product_detail" ? "1px solid #f472b6" : `1px solid ${S.borderLight}`,
-              color: activeTab === "product_detail" ? "#ffffff" : S.textSecondary,
+              color: activeTab === "product_detail" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
               fontWeight: activeTab === "product_detail" ? 700 : 500,
               cursor: "pointer",
@@ -951,7 +951,7 @@ function ToolsContent() {
             }}
           >
             <Box size={15} style={{ color: "#f472b6" }} />
-            <span>Product Detail (10 Cr)</span>
+            <span>Product Detail (Free)</span>
           </button>
 
           <button
@@ -964,7 +964,7 @@ function ToolsContent() {
               borderRadius: "10px",
               background: activeTab === "marketing_poster" ? "rgba(251, 146, 60, 0.18)" : S.card,
               border: activeTab === "marketing_poster" ? "1px solid #fb923c" : `1px solid ${S.borderLight}`,
-              color: activeTab === "marketing_poster" ? "#ffffff" : S.textSecondary,
+              color: activeTab === "marketing_poster" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
               fontWeight: activeTab === "marketing_poster" ? 700 : 500,
               cursor: "pointer",
@@ -972,7 +972,7 @@ function ToolsContent() {
             }}
           >
             <FileText size={15} style={{ color: "#fb923c" }} />
-            <span>Marketing Poster (10 Cr)</span>
+            <span>Marketing Poster (Free)</span>
           </button>
 
           <button
@@ -1061,7 +1061,7 @@ function ToolsContent() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))",
               gap: "24px",
               alignItems: "start",
             }}

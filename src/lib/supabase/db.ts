@@ -1328,37 +1328,10 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
 }
 
 export async function topUpCredits(
-  amount: number,
-  userIdentifier?: string
+  _amount: number,
+  _userIdentifier?: string
 ): Promise<Wallet> {
-  const current = await fetchWallet(userIdentifier);
-  const cleanKey = getUserGenerationsKey(userIdentifier);
-  const key = `${WALLET_KEY_PREFIX}${cleanKey}`;
-
-  const updated: Wallet = {
-    ...current,
-    credits: current.credits + amount,
-    purchased_balance: current.purchased_balance + amount,
-  };
-
-  if (typeof window !== "undefined") {
-    localStorage.setItem(key, JSON.stringify(updated));
-    window.dispatchEvent(new Event("craftai_wallet_updated"));
-  }
-
-  const supabase = createClient();
-  if (supabase && userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")) {
-    try {
-      await supabase.from("wallets").upsert({
-        user_id: userIdentifier,
-        purchased_balance: updated.purchased_balance,
-        credits: updated.credits,
-        updated_at: new Date().toISOString(),
-      });
-    } catch {}
-  }
-
-  return updated;
+  throw new Error("Client-side wallet top-up is disabled. Use verified Razorpay checkout.");
 }
 
 /**

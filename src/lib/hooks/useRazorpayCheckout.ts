@@ -70,6 +70,7 @@ export function useRazorpayCheckout() {
 
             if (error) {
               console.warn('[useRazorpayCheckout] RPC fulfill_credit_purchase error:', error);
+              throw new Error(error.message || 'Credit fulfillment failed. Please contact support.');
             }
           }
 

@@ -5,17 +5,17 @@ import { Sparkles, Play, ArrowRight, Zap, Shuffle, ShieldCheck, Globe } from "lu
 import { useTheme } from "@/context/ThemeContext";
 
 const STATS = [
-  { value: "100%", label: "Free — Forever" },
-  { value: "3", label: "AI Models" },
-  { value: "∞", label: "Generations" },
-  { value: "0", label: "API Keys Needed" },
+  { value: "9+", label: "AI Tools" },
+  { value: "4K", label: "Master Exports" },
+  { value: "Multi", label: "Studio Engines" },
+  { value: "Live", label: "Cloud Library" },
 ];
 
 const FEATURES = [
-  { icon: Zap, title: "Instant Generation", desc: "FLUX.1 Schnell, SDXL Turbo & Stable Diffusion XL — all free, no API key required.", color: "#00d4ff" },
+  { icon: Zap, title: "Fast AI Generation", desc: "FLUX.1 Schnell, SDXL Turbo & Photorealism engines tuned for rapid creative iteration.", color: "#00d4ff" },
   { icon: Shuffle, title: "One-Tap Remix", desc: "Discover community artwork and remix anything with a single prompt modification.", color: "#818cf8" },
-  { icon: ShieldCheck, title: "Prompt Intelligence", desc: "Auto-enhance your ideas with Gemini 1.5 Flash for studio-quality outputs.", color: "#10b981" },
-  { icon: Globe, title: "Public Gallery", desc: "Publish your best work to the community showcase and get discovered worldwide.", color: "#f59e0b" },
+  { icon: ShieldCheck, title: "Prompt Intelligence", desc: "Auto-enhance your ideas with smart prompt refinement for studio-quality outputs.", color: "#10b981" },
+  { icon: Globe, title: "Public Gallery", desc: "Publish your best work to the community showcase and earn creator royalties.", color: "#f59e0b" },
 ];
 
 export default function LandingPage() {
@@ -42,7 +42,7 @@ export default function LandingPage() {
           }}>
             <Sparkles size={13} style={{ color: S.cyan }} />
             <span style={{ fontSize: "13px", fontWeight: 600, color: S.cyan }}>
-              100% Free · No API Keys · Unlimited Generations
+              AI Creation Studio · Pro Image Tools &amp; Community Gallery
             </span>
           </div>
 
@@ -54,16 +54,15 @@ export default function LandingPage() {
             fontFamily: "var(--font-outfit, Outfit, sans-serif)",
           }}>
             Create &amp; Remix<br />
-            <span style={{ color: S.cyan }}>AI Artwork</span> for Free
+            <span style={{ color: S.cyan }}>AI Artwork</span> in Seconds
           </h1>
 
           <p style={{
             fontSize: "17px", color: S.textSecondary, lineHeight: 1.7,
             maxWidth: "560px", margin: "0 auto 40px",
           }}>
-            Generate stunning images with FLUX.1, SDXL &amp; Turbo. Remix community
-            creations. Publish to the gallery. All powered by free AI — zero subscriptions,
-            zero credit cards.
+            Generate stunning images with Studio engines, edit effortlessly with AI Tools,
+            and remix community creations directly in one unified creative suite.
           </p>
 
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginBottom: "60px" }}>
@@ -78,7 +77,7 @@ export default function LandingPage() {
               }}
             >
               <Sparkles size={16} />
-              Open Studio — It&apos;s Free
+              Open Studio
             </Link>
 
             <Link
@@ -98,7 +97,7 @@ export default function LandingPage() {
 
           {/* Stats */}
           <div style={{
-            display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
+            display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
             gap: "16px", maxWidth: "600px", margin: "0 auto",
           }}>
             {STATS.map((s) => (

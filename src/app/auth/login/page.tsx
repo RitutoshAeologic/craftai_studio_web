@@ -352,7 +352,7 @@ export default function LoginPage() {
                   {oauthNoticeProvider === "google" ? "Google" : "GitHub"} OAuth Setup Notice
                 </h3>
                 <p style={{ margin: 0, fontSize: "12px", color: "#94a3b8" }}>
-                  Supabase Project: txiuwtrmfvceddqsjvhk
+                  External OAuth Provider Notice
                 </p>
               </div>
             </div>

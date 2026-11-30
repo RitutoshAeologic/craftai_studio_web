@@ -396,11 +396,11 @@ export default function RegisterPage() {
             />
             <label htmlFor="reg-terms" className="text-xs leading-relaxed" style={{ color: colors.textSecondary }}>
               I agree to the{" "}
-              <Link href="#" className="underline" style={{ color: colors.primary }}>
+              <Link href="/landing" className="underline" style={{ color: colors.primary }}>
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="#" className="underline" style={{ color: colors.primary }}>
+              <Link href="/landing" className="underline" style={{ color: colors.primary }}>
                 Privacy Policy
               </Link>
             </label>
@@ -489,7 +489,7 @@ export default function RegisterPage() {
                   {oauthNoticeProvider === "google" ? "Google" : "GitHub"} OAuth Setup Notice
                 </h3>
                 <p style={{ margin: 0, fontSize: "12px", color: "#94a3b8" }}>
-                  Supabase Project: txiuwtrmfvceddqsjvhk
+                  External OAuth Provider Notice
                 </p>
               </div>
             </div>

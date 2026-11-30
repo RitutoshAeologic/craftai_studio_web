@@ -343,10 +343,14 @@ export default function CategoryExplorePage() {
     }
   };
 
+  const normalizeCat = (val: string) =>
+    val.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
   const filtered = useMemo(() => {
     let result = items.filter((item) => {
       if (activeCategory === "all") return true;
-      return (item.category || "").toLowerCase() === activeCategory;
+      const itemCat = (item.category || "").toLowerCase();
+      return itemCat === activeCategory || normalizeCat(itemCat) === normalizeCat(activeCategory);
     });
 
     if (searchQuery) {
@@ -359,8 +363,17 @@ export default function CategoryExplorePage() {
       );
     }
 
-    if (sortBy === "Most Liked") result = [...result].sort((a, b) => b.likes_count - a.likes_count);
-    if (sortBy === "Most Remixed") result = [...result].sort((a, b) => (b.remix_count || 0) - (a.remix_count || 0));
+    if (sortBy === "Trending Now") {
+      result = [...result].sort((a, b) => (b.remix_count || 0) - (a.remix_count || 0));
+    } else if (sortBy === "Newest First") {
+      result = [...result].sort(
+        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+      );
+    } else if (sortBy === "Most Liked") {
+      result = [...result].sort((a, b) => b.likes_count - a.likes_count);
+    } else if (sortBy === "Most Remixed") {
+      result = [...result].sort((a, b) => (b.remix_count || 0) - (a.remix_count || 0));
+    }
     return result;
   }, [items, activeCategory, searchQuery, sortBy]);
 
