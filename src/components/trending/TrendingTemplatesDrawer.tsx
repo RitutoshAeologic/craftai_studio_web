@@ -34,19 +34,16 @@ export function TrendingTemplatesDrawer() {
 
   const [templates, setTemplates] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<'trending' | 'templates'>('trending');
   const [selectedTemplateForRemix, setSelectedTemplateForRemix] = useState<Artwork | null>(null);
 
-  // Load trending artworks
+  // Load artworks for both Trending and Templates tabs
   useEffect(() => {
     if (!isTrendingOpen) return;
     setLoading(true);
     fetchArtworks()
       .then((items) => {
-        // Prefer is_trending, or items from explore
-        const trending = items.filter((item) => item.is_trending || item.id.startsWith('10000000-'));
-        setTemplates(trending.length > 0 ? trending : items.slice(0, 12));
+        setTemplates(items);
       })
       .catch((err) => {
         console.warn('Failed to load trending templates:', err);
@@ -56,20 +53,19 @@ export function TrendingTemplatesDrawer() {
       });
   }, [isTrendingOpen]);
 
-  // Filter templates by category and search
+  // Separate Trending vs Templates so both tabs show distinct items
   const filteredTemplates = useMemo(() => {
-    return templates.filter((item) => {
-      const matchCat =
-        selectedCategory === 'All' ||
-        item.category?.toLowerCase() === selectedCategory.toLowerCase();
-      const matchSearch =
-        !searchQuery ||
-        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.prompt?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
-      return matchCat && matchSearch;
-    });
-  }, [templates, selectedCategory, searchQuery]);
+    if (activeTab === 'trending') {
+      const trending = templates
+        .filter((item) => item.is_trending || item.id.startsWith('10000000-'))
+        .sort((a, b) => (b.remix_count || 0) - (a.remix_count || 0));
+      return trending.length > 0 ? trending : templates;
+    }
+    const nonTrending = templates.filter(
+      (item) => !item.is_trending && !item.id.startsWith('10000000-')
+    );
+    return nonTrending.length > 0 ? nonTrending : templates;
+  }, [templates, activeTab]);
 
   if (!isTrendingOpen) return null;
 
@@ -215,72 +211,40 @@ export function TrendingTemplatesDrawer() {
             gap: '12px',
           }}
         >
-          {/* Search Input */}
+          {/* Minimal ChatGPT-style Pill Tabs: Trending | Templates */}
           <div
-            style={{
-              position: 'relative',
-              width: '100%',
-            }}
-          >
-            <Search
-              size={15}
-              style={{
-                position: 'absolute',
-                left: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: S.textMuted,
-              }}
-            />
-            <input
-              type="text"
-              placeholder="Search trending styles (e.g. Cyberpunk, Editorial, Fox, Shinkai)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '9px 12px 9px 36px',
-                borderRadius: '10px',
-                background: S.surfaceLight,
-                border: `1px solid ${S.borderLight}`,
-                color: S.textPrimary,
-                fontSize: '13px',
-                outline: 'none',
-              }}
-            />
-          </div>
-
-          {/* Category Chips Bar */}
-          <div
+            role="tablist"
+            aria-label="Discovery Mode"
             style={{
               display: 'flex',
+              alignItems: 'center',
               gap: '6px',
-              overflowX: 'auto',
-              paddingBottom: '4px',
             }}
           >
-            {CATEGORIES.map((cat) => {
-              const active = selectedCategory.toLowerCase() === cat.toLowerCase();
+            {(['trending', 'templates'] as const).map((tabKey) => {
+              const selected = activeTab === tabKey;
               return (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
+                  key={tabKey}
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tabKey)}
                   style={{
-                    padding: '5px 12px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 14px',
                     borderRadius: '9999px',
-                    background: active
-                      ? 'linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)'
-                      : S.surfaceLight,
-                    border: active ? '1px solid transparent' : `1px solid ${S.borderLight}`,
-                    color: active ? '#ffffff' : S.textSecondary,
-                    fontSize: '12px',
-                    fontWeight: active ? 700 : 500,
+                    border: selected ? `1px solid ${S.borderLight}` : '1px solid transparent',
                     cursor: 'pointer',
-                    whiteSpace: 'nowrap',
+                    fontSize: '13px',
+                    fontWeight: selected ? 700 : 500,
+                    background: selected ? S.surfaceLight : 'transparent',
+                    color: selected ? S.textPrimary : S.textSecondary,
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  {cat}
+                  <span>{tabKey === 'trending' ? 'Trending' : 'Templates'}</span>
                 </button>
               );
             })}
@@ -331,24 +295,7 @@ export function TrendingTemplatesDrawer() {
                 color: S.textSecondary,
               }}
             >
-              <p style={{ margin: 0, fontSize: '14px' }}>No templates matched your filter.</p>
-              <button
-                onClick={() => {
-                  setSelectedCategory('All');
-                  setSearchQuery('');
-                }}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  background: S.surfaceLight,
-                  border: `1px solid ${S.borderLight}`,
-                  color: S.primary,
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                }}
-              >
-                Clear Filters
-              </button>
+              <p style={{ margin: 0, fontSize: '14px' }}>No items available right now.</p>
             </div>
           ) : (
             <div
