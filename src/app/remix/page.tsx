@@ -106,13 +106,13 @@ function RemixLaunchpadContent() {
             gap: "8px",
             padding: "6px 16px",
             borderRadius: "9999px",
-            background: "rgba(99, 102, 241, 0.12)",
-            border: "1px solid rgba(99, 102, 241, 0.3)",
+            background: "rgba(148, 109, 240, 0.12)",
+            border: "1px solid rgba(148, 109, 240, 0.3)",
             marginBottom: "16px",
           }}
         >
-          <Wand2 size={14} style={{ color: "#a5b4fc" }} />
-          <span style={{ fontSize: "12px", fontWeight: 700, color: "#a5b4fc", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+          <Wand2 size={14} style={{ color: "#946DF0" }} />
+          <span style={{ fontSize: "12px", fontWeight: 700, color: "#946DF0", letterSpacing: "0.04em", textTransform: "uppercase" }}>
             Remix Lab
           </span>
         </div>
@@ -147,16 +147,16 @@ function RemixLaunchpadContent() {
         style={{
           padding: "36px 24px",
           borderRadius: "16px",
-          background: isDragging ? "rgba(0, 212, 255, 0.08)" : S.isDark ? "rgba(22, 29, 43, 0.5)" : S.surface,
-          border: isDragging ? "2px dashed #00d4ff" : `1.5px dashed ${S.borderLight}`,
+          background: isDragging ? "rgba(232, 125, 179, 0.08)" : S.isDark ? "rgba(22, 29, 43, 0.5)" : S.surface,
+          border: isDragging ? "2px dashed #E87DB3" : `1.5px dashed ${S.borderLight}`,
           cursor: "pointer",
           textAlign: "center",
           transition: "all 0.2s ease",
-          boxShadow: isDragging ? "0 0 30px rgba(0, 212, 255, 0.15)" : "none",
+          boxShadow: isDragging ? "0 0 30px rgba(232, 125, 179, 0.15)" : "none",
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLDivElement).style.borderColor = "#00d4ff";
-          (e.currentTarget as HTMLDivElement).style.background = "rgba(0, 212, 255, 0.04)";
+          (e.currentTarget as HTMLDivElement).style.borderColor = "#E87DB3";
+          (e.currentTarget as HTMLDivElement).style.background = "rgba(232, 125, 179, 0.04)";
         }}
         onMouseLeave={(e) => {
           if (!isDragging) {
@@ -170,14 +170,14 @@ function RemixLaunchpadContent() {
             width: "56px",
             height: "56px",
             borderRadius: "16px",
-            background: "linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(99, 102, 241, 0.2))",
+            background: "linear-gradient(135deg, rgba(232, 125, 179, 0.15), rgba(148, 109, 240, 0.2))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             margin: "0 auto 16px",
           }}
         >
-          <Upload size={24} style={{ color: "#00d4ff" }} />
+          <Upload size={24} style={{ color: "#E87DB3" }} />
         </div>
         <h3 style={{ fontSize: "16px", fontWeight: 700, color: S.textPrimary, margin: "0 0 6px" }}>
           Drop any image here to remix
@@ -189,8 +189,8 @@ function RemixLaunchpadContent() {
           type="button"
           style={{
             padding: "8px 20px",
-            borderRadius: "8px",
-            background: "#00d4ff",
+            borderRadius: "38px",
+            background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
             border: "none",
             color: "#000000",
             fontSize: "13px",
@@ -215,7 +215,7 @@ function RemixLaunchpadContent() {
       {recentGens.length > 0 && (
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
-            <History size={16} style={{ color: "#00d4ff" }} />
+            <History size={16} style={{ color: "#E87DB3" }} />
             <h2 style={{ fontSize: "16px", fontWeight: 700, color: S.textPrimary, margin: 0 }}>
               Remix from Your Recent Generations
             </h2>
@@ -244,7 +244,7 @@ function RemixLaunchpadContent() {
                   transition: "all 0.15s ease",
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.borderColor = "#00d4ff";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "#E87DB3";
                   (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)";
                 }}
                 onMouseLeave={(e) => {
@@ -252,7 +252,7 @@ function RemixLaunchpadContent() {
                   (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
                 }}
               >
-                <div style={{ height: "160px", width: "100%", background: S.isDark ? "#0b0f19" : S.surfaceLight, position: "relative" }}>
+                <div style={{ height: "160px", width: "100%", background: S.isDark ? "#000000" : S.surfaceLight, position: "relative" }}>
                   <img
                     src={gen.image_url}
                     alt={gen.prompt}
@@ -268,7 +268,7 @@ function RemixLaunchpadContent() {
                       background: "rgba(0,0,0,0.75)",
                       fontSize: "10px",
                       fontWeight: 700,
-                      color: "#00d4ff",
+                      color: "#E87DB3",
                     }}
                   >
                     {gen.model}
@@ -297,9 +297,9 @@ function RemixLaunchpadContent() {
                       width: "100%",
                       padding: "6px 12px",
                       borderRadius: "6px",
-                      background: "rgba(99, 102, 241, 0.15)",
-                      border: "1px solid rgba(99, 102, 241, 0.35)",
-                      color: "#a5b4fc",
+                      background: "rgba(148, 109, 240, 0.15)",
+                      border: "1px solid rgba(148, 109, 240, 0.35)",
+                      color: "#946DF0",
                       fontSize: "12px",
                       fontWeight: 600,
                       cursor: "pointer",
@@ -323,14 +323,14 @@ function RemixLaunchpadContent() {
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <LayoutGrid size={16} style={{ color: "#6366f1" }} />
+            <LayoutGrid size={16} style={{ color: "#946DF0" }} />
             <h2 style={{ fontSize: "16px", fontWeight: 700, color: S.textPrimary, margin: 0 }}>
               Or Choose from Community Showcase
             </h2>
           </div>
           <Link
             href="/explore"
-            style={{ fontSize: "12px", color: "#00d4ff", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px" }}
+            style={{ fontSize: "12px", color: "#E87DB3", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px" }}
           >
             <span>Explore All</span>
             <ArrowRight size={12} />
@@ -359,7 +359,7 @@ function RemixLaunchpadContent() {
                 transition: "all 0.15s ease",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "#6366f1";
+                (e.currentTarget as HTMLDivElement).style.borderColor = "#946DF0";
                 (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)";
               }}
               onMouseLeave={(e) => {
@@ -367,7 +367,7 @@ function RemixLaunchpadContent() {
                 (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
               }}
             >
-              <div style={{ height: "160px", width: "100%", background: S.isDark ? "#0b0f19" : S.surfaceLight, position: "relative" }}>
+              <div style={{ height: "160px", width: "100%", background: S.isDark ? "#000000" : S.surfaceLight, position: "relative" }}>
                 <img
                   src={art.image_url || art.fallback_url}
                   alt={art.title}
@@ -383,7 +383,7 @@ function RemixLaunchpadContent() {
                     background: "rgba(0,0,0,0.75)",
                     fontSize: "10px",
                     fontWeight: 700,
-                    color: "#818cf8",
+                    color: "#E87DB3",
                   }}
                 >
                   {art.category}
@@ -412,9 +412,9 @@ function RemixLaunchpadContent() {
                     width: "100%",
                     padding: "6px 12px",
                     borderRadius: "6px",
-                    background: "rgba(0, 212, 255, 0.08)",
-                    border: "1px solid rgba(0, 212, 255, 0.25)",
-                    color: "#00d4ff",
+                    background: "rgba(232, 125, 179, 0.08)",
+                    border: "1px solid rgba(232, 125, 179, 0.25)",
+                    color: "#E87DB3",
                     fontSize: "12px",
                     fontWeight: 600,
                     cursor: "pointer",

@@ -110,7 +110,7 @@ export function MagicGrabTool({
       if (stroke.points.length === 0) return;
       ctx.beginPath();
       // Glowing cyan-violet mask for Magic Grab
-      ctx.strokeStyle = 'rgba(0, 212, 255, 0.65)';
+      ctx.strokeStyle = 'rgba(232, 125, 179, 0.65)';
       ctx.lineWidth = stroke.size;
       ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
       for (let i = 1; i < stroke.points.length; i++) {
@@ -332,8 +332,8 @@ export function MagicGrabTool({
       {/* Hero Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%)',
-          border: '1px solid rgba(0, 212, 255, 0.25)',
+          background: 'linear-gradient(135deg, rgba(232, 125, 179, 0.12) 0%, rgba(148, 109, 240, 0.12) 100%)',
+          border: '1px solid rgba(232, 125, 179, 0.25)',
           borderRadius: '16px',
           padding: '18px 24px',
           display: 'flex',
@@ -349,11 +349,11 @@ export function MagicGrabTool({
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)',
+              background: 'linear-gradient(135deg, #E87DB3 0%, #946DF0 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 16px rgba(0, 212, 255, 0.4)',
+              boxShadow: '0 0 16px rgba(232, 125, 179, 0.4)',
             }}
           >
             <Scissors size={20} color="#ffffff" />
@@ -370,9 +370,9 @@ export function MagicGrabTool({
                   textTransform: 'uppercase',
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: 'rgba(0, 212, 255, 0.2)',
-                  color: '#00d4ff',
-                  border: '1px solid rgba(0, 212, 255, 0.4)',
+                  background: 'rgba(232, 125, 179, 0.2)',
+                  color: '#E87DB3',
+                  border: '1px solid rgba(232, 125, 179, 0.4)',
                 }}
               >
                 100% Free / 0 Cr
@@ -385,7 +385,7 @@ export function MagicGrabTool({
         </div>
 
         {latency && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#00d4ff', background: 'rgba(0, 212, 255, 0.1)', padding: '6px 12px', borderRadius: '8px', border: '1px solid rgba(0, 212, 255, 0.25)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#E87DB3', background: 'rgba(232, 125, 179, 0.1)', padding: '6px 12px', borderRadius: '8px', border: '1px solid rgba(232, 125, 179, 0.25)' }}>
             <Zap size={13} />
             <span>Grabbed in {latency}ms</span>
           </div>
@@ -439,7 +439,7 @@ export function MagicGrabTool({
                       padding: '6px 12px',
                       borderRadius: '8px',
                       border: 'none',
-                      background: isActive ? 'linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)' : 'transparent',
+                      background: isActive ? 'linear-gradient(135deg, #E87DB3 0%, #946DF0 100%)' : 'transparent',
                       color: isActive ? '#ffffff' : S.textSecondary,
                       fontSize: '11.5px',
                       fontWeight: isActive ? 700 : 500,
@@ -508,7 +508,7 @@ export function MagicGrabTool({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '5px', background: 'rgba(0, 212, 255, 0.2)', color: '#00d4ff', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '5px', background: 'rgba(232, 125, 179, 0.2)', color: '#E87DB3', textTransform: 'uppercase' }}>
                 Brush Subject to Grab
               </span>
               <span style={{ fontSize: '11.5px', color: S.textMuted }}>
@@ -531,7 +531,7 @@ export function MagicGrabTool({
                 cursor: 'pointer',
               }}
             >
-              <Upload size={12} style={{ color: '#00d4ff' }} />
+              <Upload size={12} style={{ color: '#E87DB3' }} />
               <span>Upload Different Photo</span>
             </button>
           </div>
@@ -584,7 +584,7 @@ export function MagicGrabTool({
                     <div
                       style={{
                         position: 'relative',
-                        border: '2px dashed rgba(0, 212, 255, 0.8)',
+                        border: '2px dashed rgba(232, 125, 179, 0.8)',
                         borderRadius: '8px',
                         padding: '4px',
                       }}
@@ -599,7 +599,7 @@ export function MagicGrabTool({
                           position: 'absolute',
                           top: '-10px',
                           right: '-10px',
-                          background: '#00d4ff',
+                          background: '#E87DB3',
                           color: '#000000',
                           borderRadius: '50%',
                           width: '20px',
@@ -607,7 +607,7 @@ export function MagicGrabTool({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          boxShadow: '0 0 10px #00d4ff',
+                          boxShadow: '0 0 10px #E87DB3',
                         }}
                       >
                         <Move size={12} />
@@ -626,7 +626,7 @@ export function MagicGrabTool({
                       padding: '6px 14px',
                       borderRadius: '20px',
                       fontSize: '11px',
-                      color: '#00d4ff',
+                      color: '#E87DB3',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px',
@@ -710,8 +710,8 @@ export function MagicGrabTool({
                       bottom: 0,
                       left: `${sliderPosition}%`,
                       width: '2px',
-                      background: '#00d4ff',
-                      boxShadow: '0 0 12px #00d4ff',
+                      background: '#E87DB3',
+                      boxShadow: '0 0 12px #E87DB3',
                       pointerEvents: 'none',
                     }}
                   />
@@ -759,8 +759,8 @@ export function MagicGrabTool({
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  border: '3px solid rgba(0, 212, 255, 0.2)',
-                  borderTopColor: '#00d4ff',
+                  border: '3px solid rgba(232, 125, 179, 0.2)',
+                  borderTopColor: '#E87DB3',
                   animation: 'spin 0.8s linear infinite',
                 }}
               />
@@ -799,7 +799,7 @@ export function MagicGrabTool({
                 max="90"
                 value={brushSize}
                 onChange={(e) => setBrushSize(Number(e.target.value))}
-                style={{ accentColor: '#00d4ff', cursor: 'pointer', width: '130px' }}
+                style={{ accentColor: '#E87DB3', cursor: 'pointer', width: '130px' }}
               />
             </div>
 
@@ -870,7 +870,7 @@ export function MagicGrabTool({
                 onClick={handleExecuteGrab}
                 disabled={isGrabbing}
                 style={{
-                  background: 'linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)',
+                  background: 'linear-gradient(135deg, #E87DB3 0%, #946DF0 100%)',
                   color: '#ffffff',
                   fontWeight: 700,
                   padding: '8px 22px',
@@ -881,7 +881,7 @@ export function MagicGrabTool({
                   alignItems: 'center',
                   gap: '8px',
                   fontSize: '13px',
-                  boxShadow: '0 0 18px rgba(0, 212, 255, 0.4)',
+                  boxShadow: '0 0 18px rgba(232, 125, 179, 0.4)',
                 }}
               >
                 <Scissors size={15} />
@@ -907,7 +907,7 @@ export function MagicGrabTool({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Check size={16} color="#00d4ff" />
+              <Check size={16} color="#E87DB3" />
               <span style={{ fontSize: '12px', fontWeight: 600, color: S.textPrimary }}>
                 Subject extracted into transparent cutout &amp; plate infilled!
               </span>
@@ -925,9 +925,9 @@ export function MagicGrabTool({
                   gap: '6px',
                   padding: '8px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(0, 212, 255, 0.15)',
-                  border: '1px solid rgba(0, 212, 255, 0.35)',
-                  color: '#00d4ff',
+                  background: 'rgba(232, 125, 179, 0.15)',
+                  border: '1px solid rgba(232, 125, 179, 0.35)',
+                  color: '#E87DB3',
                   fontSize: '12px',
                   fontWeight: 600,
                   textDecoration: 'none',
@@ -948,9 +948,9 @@ export function MagicGrabTool({
                   gap: '6px',
                   padding: '8px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  border: '1px solid rgba(99, 102, 241, 0.35)',
-                  color: '#a5b4fc',
+                  background: 'rgba(148, 109, 240, 0.15)',
+                  border: '1px solid rgba(148, 109, 240, 0.35)',
+                  color: '#946DF0',
                   fontSize: '12px',
                   fontWeight: 600,
                   textDecoration: 'none',

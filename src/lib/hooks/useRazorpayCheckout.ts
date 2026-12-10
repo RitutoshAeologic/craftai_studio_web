@@ -54,7 +54,7 @@ export function useRazorpayCheckout() {
         email: user.email,
         name: user.name || '',
       },
-      theme: { color: '#6366F1' },
+      theme: { color: '#E87DB3' },
       handler: async (response: any) => {
         try {
           const supabase = createClient();

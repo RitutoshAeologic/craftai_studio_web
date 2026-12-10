@@ -136,7 +136,7 @@ export default function HomePage() {
           transform: "translate(-50%, -50%)",
           width: "min(600px, 90vw)",
           height: "350px",
-          background: "radial-gradient(ellipse, rgba(0, 212, 255, 0.05) 0%, rgba(99, 102, 241, 0.03) 50%, transparent 70%)",
+          background: "radial-gradient(ellipse, rgba(232, 125, 179, 0.05) 0%, rgba(148, 109, 240, 0.03) 50%, transparent 70%)",
           pointerEvents: "none",
         }}
       />
@@ -166,8 +166,8 @@ export default function HomePage() {
             borderRadius: "20px",
             padding: "12px 14px 10px",
             boxShadow: colors.isDark
-              ? "0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 212, 255, 0.08)"
-              : "0 12px 32px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.12)",
+              ? "0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(232, 125, 179, 0.08)"
+              : "0 12px 32px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 109, 240, 0.12)",
             transition: "border-color 0.2s, box-shadow 0.2s",
             display: "flex",
             flexDirection: "column",
@@ -339,9 +339,9 @@ export default function HomePage() {
                   gap: "6px",
                   padding: "6px 12px",
                   borderRadius: "9999px",
-                  background: autoEnhance ? "rgba(99, 102, 241, 0.15)" : "transparent",
-                  border: autoEnhance ? "1px solid rgba(99, 102, 241, 0.35)" : "1px solid #1e2533",
-                  color: autoEnhance ? "#818cf8" : "#64748b",
+                  background: autoEnhance ? "rgba(148, 109, 240, 0.15)" : "transparent",
+                  border: autoEnhance ? "1px solid rgba(148, 109, 240, 0.35)" : "1px solid #1e2533",
+                  color: autoEnhance ? "#E87DB3" : "#64748b",
                   fontSize: "12px",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -390,15 +390,15 @@ export default function HomePage() {
                 width: "34px",
                 height: "34px",
                 borderRadius: "50%",
-                background: prompt.trim() && !submitting ? colors.primary : colors.surfaceLight,
+                background: prompt.trim() && !submitting ? "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))" : colors.surfaceLight,
                 border: "none",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: prompt.trim() && !submitting ? "pointer" : "not-allowed",
-                color: prompt.trim() && !submitting ? "#ffffff" : colors.textMuted,
+                color: prompt.trim() && !submitting ? "#000000" : colors.textMuted,
                 transition: "all 0.15s",
-                boxShadow: prompt.trim() && !submitting ? `0 0 16px ${colors.primaryGlow || "rgba(99, 102, 241, 0.4)"}` : "none",
+                boxShadow: prompt.trim() && !submitting ? `0 0 16px ${colors.primaryGlow || "rgba(232, 125, 179, 0.35)"}` : "none",
                 flexShrink: 0,
               }}
             >
@@ -457,14 +457,14 @@ export default function HomePage() {
                     width: "28px",
                     height: "28px",
                     borderRadius: "8px",
-                    background: "rgba(0, 212, 255, 0.08)",
+                    background: "rgba(232, 125, 179, 0.08)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <Icon size={14} style={{ color: "#00d4ff" }} />
+                  <Icon size={14} style={{ color: "#E87DB3" }} />
                 </div>
                 <span style={{ fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {item.label}

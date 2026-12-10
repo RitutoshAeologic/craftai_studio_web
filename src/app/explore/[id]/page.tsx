@@ -247,8 +247,8 @@ export default function ExploreDetailPage() {
               display: "flex",
               alignItems: "center",
               gap: "6px",
-              background: isBookmarked ? "rgba(0, 212, 255, 0.15)" : "rgba(255, 255, 255, 0.05)",
-              border: isBookmarked ? "1px solid rgba(0, 212, 255, 0.5)" : `1px solid ${S.borderLight}`,
+              background: isBookmarked ? "rgba(232, 125, 179, 0.15)" : "rgba(255, 255, 255, 0.05)",
+              border: isBookmarked ? "1px solid rgba(232, 125, 179, 0.5)" : `1px solid ${S.borderLight}`,
               padding: "6px 14px",
               borderRadius: "8px",
               color: isBookmarked ? S.cyan : S.textSecondary,
@@ -262,7 +262,7 @@ export default function ExploreDetailPage() {
               (e.currentTarget as HTMLButtonElement).style.color = S.cyan;
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(0, 212, 255, 0.5)" : S.borderLight;
+              (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(232, 125, 179, 0.5)" : S.borderLight;
               (e.currentTarget as HTMLButtonElement).style.color = isBookmarked ? S.cyan : S.textSecondary;
             }}
           >
@@ -395,7 +395,7 @@ export default function ExploreDetailPage() {
               fontSize: "12px",
               fontWeight: 700,
               color: S.cyan,
-              border: "1px solid rgba(0, 212, 255, 0.35)",
+              border: "1px solid rgba(232, 125, 179, 0.35)",
               cursor: "pointer",
               transition: "transform 0.15s, border-color 0.15s",
             }}
@@ -405,7 +405,7 @@ export default function ExploreDetailPage() {
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0, 212, 255, 0.35)";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(232, 125, 179, 0.35)";
             }}
           >
             {artwork.category}
@@ -449,13 +449,13 @@ export default function ExploreDetailPage() {
                     width: "42px",
                     height: "42px",
                     borderRadius: "50%",
-                    background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+                    background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                    color: "#000000",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "15px",
                     fontWeight: 700,
-                    color: "white",
                   }}
                 >
                   {artwork.author_avatar || "CA"}
@@ -545,18 +545,18 @@ export default function ExploreDetailPage() {
                 justifyContent: "center",
                 gap: "8px",
                 padding: "13px 18px",
-                borderRadius: "12px",
-                background: S.primary,
+                borderRadius: "38px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 border: "none",
-                color: "#ffffff",
+                color: "#000000",
                 fontSize: "14px",
                 fontWeight: 700,
                 cursor: "pointer",
-                boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)",
+                boxShadow: "0 0 20px rgba(232, 125, 179, 0.35)",
                 transition: "all 0.15s",
               }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primaryDark)}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primary)}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "0.9")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "1")}
             >
               <Wand2 size={16} />
               <span>Use as Prompt (Credit Author)</span>
@@ -645,8 +645,8 @@ export default function ExploreDetailPage() {
                 gap: "8px",
                 padding: "11px",
                 borderRadius: "11px",
-                background: isBookmarked ? "rgba(0, 212, 255, 0.15)" : "rgba(255, 255, 255, 0.04)",
-                border: isBookmarked ? "1px solid rgba(0, 212, 255, 0.45)" : `1px solid ${S.borderLight}`,
+                background: isBookmarked ? "rgba(232, 125, 179, 0.15)" : "rgba(255, 255, 255, 0.04)",
+                border: isBookmarked ? "1px solid rgba(232, 125, 179, 0.45)" : `1px solid ${S.borderLight}`,
                 color: isBookmarked ? S.cyan : S.textPrimary,
                 fontSize: "13px",
                 fontWeight: 600,
@@ -657,7 +657,7 @@ export default function ExploreDetailPage() {
                 (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(0, 212, 255, 0.45)" : S.borderLight;
+                (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(232, 125, 179, 0.45)" : S.borderLight;
               }}
             >
               <Bookmark size={15} style={{ fill: isBookmarked ? S.cyan : "none" }} />
@@ -758,7 +758,7 @@ export default function ExploreDetailPage() {
                   fontSize: "11px",
                   fontWeight: 700,
                   color: S.cyan,
-                  border: "1px solid rgba(0, 212, 255, 0.3)",
+                  border: "1px solid rgba(232, 125, 179, 0.3)",
                 }}
               >
                 {item.category}

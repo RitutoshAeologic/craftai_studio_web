@@ -203,7 +203,7 @@ export default function PromptCopilotModal({
           display: "flex",
           flexDirection: "column",
           boxShadow: S.isDark
-            ? "0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 212, 255, 0.15)"
+            ? "0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(232, 125, 179, 0.15)"
             : "0 24px 60px rgba(15, 23, 42, 0.18)",
           overflow: "hidden",
         }}
@@ -256,8 +256,8 @@ export default function PromptCopilotModal({
             style={{
               padding: "5px 12px",
               borderRadius: "9999px",
-              background: turnCount >= 5 ? "rgba(239, 68, 68, 0.15)" : "rgba(0, 212, 255, 0.12)",
-              border: turnCount >= 5 ? "1px solid rgba(239, 68, 68, 0.4)" : `1px solid rgba(0, 212, 255, 0.3)`,
+              background: turnCount >= 5 ? "rgba(239, 68, 68, 0.15)" : "rgba(232, 125, 179, 0.12)",
+              border: turnCount >= 5 ? "1px solid rgba(239, 68, 68, 0.4)" : `1px solid rgba(232, 125, 179, 0.3)`,
               color: turnCount >= 5 ? "#ef4444" : S.cyan,
               fontSize: "12px",
               fontWeight: 700,
@@ -307,7 +307,7 @@ export default function PromptCopilotModal({
                     padding: "4px 10px",
                     borderRadius: "8px",
                     border: isSelected ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
-                    background: isSelected ? "rgba(0, 212, 255, 0.12)" : "rgba(255, 255, 255, 0.02)",
+                    background: isSelected ? "rgba(232, 125, 179, 0.12)" : "rgba(255, 255, 255, 0.02)",
                     color: isSelected ? S.cyan : S.textSecondary,
                     fontSize: "11px",
                     fontWeight: isSelected ? 700 : 500,
@@ -384,8 +384,8 @@ export default function PromptCopilotModal({
                     maxWidth: "88%",
                     padding: "10px 14px",
                     borderRadius: isUser ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-                    background: isUser ? (S.isDark ? "#1e293b" : S.surfaceLight) : (S.isDark ? "rgba(0, 212, 255, 0.06)" : "rgba(99, 102, 241, 0.08)"),
-                    border: isUser ? `1px solid ${S.borderLight}` : `1px solid ${S.isDark ? "rgba(0, 212, 255, 0.25)" : S.borderLight}`,
+                    background: isUser ? (S.isDark ? "#161616" : S.surfaceLight) : (S.isDark ? "rgba(232, 125, 179, 0.06)" : "rgba(148, 109, 240, 0.08)"),
+                    border: isUser ? `1px solid ${S.borderLight}` : `1px solid ${S.isDark ? "rgba(232, 125, 179, 0.25)" : S.borderLight}`,
                     color: isUser ? (S.isDark ? "#ffffff" : S.textPrimary) : S.textPrimary,
                     fontSize: "13px",
                     lineHeight: 1.5,
@@ -440,8 +440,8 @@ export default function PromptCopilotModal({
                           style={{
                             padding: "3px 8px",
                             borderRadius: "9999px",
-                            background: S.isDark ? "rgba(99, 102, 241, 0.18)" : "rgba(99, 102, 241, 0.1)",
-                            border: S.isDark ? "1px solid rgba(99, 102, 241, 0.35)" : "1px solid rgba(99, 102, 241, 0.25)",
+                            background: S.isDark ? "rgba(148, 109, 240, 0.18)" : "rgba(148, 109, 240, 0.1)",
+                            border: S.isDark ? "1px solid rgba(148, 109, 240, 0.35)" : "1px solid rgba(148, 109, 240, 0.25)",
                             color: S.isDark ? "#c7d2fe" : S.primaryDark,
                             fontSize: "10.5px",
                             fontWeight: 700,
@@ -599,7 +599,7 @@ export default function PromptCopilotModal({
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: "pointer",
-                boxShadow: "0 0 16px rgba(99, 102, 241, 0.4)",
+                boxShadow: "0 0 16px rgba(148, 109, 240, 0.4)",
                 transition: "all 0.15s",
               }}
               onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primaryDark)}

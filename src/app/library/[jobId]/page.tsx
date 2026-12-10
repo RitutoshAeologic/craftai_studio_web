@@ -247,13 +247,13 @@ export default function JobDetailPage() {
               gap: "6px",
               padding: "7px 16px",
               borderRadius: "9999px",
-              background: publishSuccess ? "rgba(16, 185, 129, 0.2)" : S.primary,
+              background: publishSuccess ? "rgba(16, 185, 129, 0.2)" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
               border: publishSuccess ? "1px solid rgba(16, 185, 129, 0.4)" : "none",
-              color: publishSuccess ? S.success : "#ffffff",
+              color: publishSuccess ? S.success : "#000000",
               fontSize: "12px",
               fontWeight: 700,
               cursor: "pointer",
-              boxShadow: "0 0 16px rgba(99, 102, 241, 0.3)",
+              boxShadow: "0 0 16px rgba(232, 125, 179, 0.3)",
             }}
           >
             {publishSuccess ? <Check size={14} /> : <Globe size={14} />}
@@ -341,7 +341,7 @@ export default function JobDetailPage() {
               fontSize: "11px",
               fontWeight: 700,
               color: job.is_download_unlocked ? S.success : S.cyan,
-              border: `1px solid ${job.is_download_unlocked ? "rgba(16,185,129,0.3)" : "rgba(0,212,255,0.3)"}`,
+              border: `1px solid ${job.is_download_unlocked ? "rgba(16,185,129,0.3)" : "rgba(232, 125, 179,0.3)"}`,
             }}
           >
             {job.is_download_unlocked ? "Unlocked 4K Master" : "Cloud Saved (Free)"}
@@ -413,9 +413,9 @@ export default function JobDetailPage() {
                 gap: "6px",
                 padding: "8px 14px",
                 borderRadius: "9999px",
-                background: job.is_download_unlocked ? "rgba(16, 185, 129, 0.15)" : S.primary,
+                background: job.is_download_unlocked ? "rgba(16, 185, 129, 0.15)" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 border: job.is_download_unlocked ? "1px solid rgba(16, 185, 129, 0.4)" : "none",
-                color: job.is_download_unlocked ? S.success : "#ffffff",
+                color: job.is_download_unlocked ? S.success : "#000000",
                 fontSize: "12px",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -457,13 +457,13 @@ export default function JobDetailPage() {
               width: "36px",
               height: "36px",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+              background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+              color: "#000000",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "12px",
               fontWeight: 700,
-              color: "#fff",
             }}
           >
             {profile.initials}
@@ -545,13 +545,13 @@ export default function JobDetailPage() {
             gap: "8px",
             padding: "12px 24px",
             borderRadius: "9999px",
-            background: "linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)",
+            background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+            color: "#000000",
             border: "none",
-            color: "#ffffff",
             fontSize: "14px",
             fontWeight: 700,
             cursor: "pointer",
-            boxShadow: "0 8px 30px rgba(0, 212, 255, 0.4)",
+            boxShadow: "0 8px 30px rgba(232, 125, 179, 0.4)",
             transition: "transform 0.15s, box-shadow 0.15s",
           }}
           onMouseEnter={(e) => {
@@ -614,8 +614,8 @@ export default function JobDetailPage() {
                 gap: "12px",
                 padding: "14px 16px",
                 borderRadius: "12px",
-                background: "rgba(99, 102, 241, 0.12)",
-                border: "1px solid rgba(99, 102, 241, 0.25)",
+                background: "rgba(148, 109, 240, 0.12)",
+                border: "1px solid rgba(148, 109, 240, 0.25)",
                 color: "#ffffff",
                 fontSize: "13px",
                 fontWeight: 600,
@@ -819,8 +819,8 @@ export default function JobDetailPage() {
 
             <div
               style={{
-                background: "rgba(99, 102, 241, 0.08)",
-                border: "1px solid rgba(99, 102, 241, 0.25)",
+                background: "rgba(148, 109, 240, 0.08)",
+                border: "1px solid rgba(148, 109, 240, 0.25)",
                 borderRadius: "10px",
                 padding: "12px",
                 fontSize: "12px",
@@ -874,7 +874,7 @@ export default function JobDetailPage() {
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "6px",
-                  boxShadow: "0 0 16px rgba(99, 102, 241, 0.4)",
+                  boxShadow: "0 0 16px rgba(148, 109, 240, 0.4)",
                 }}
               >
                 <Download size={14} />
@@ -1069,7 +1069,7 @@ export default function JobDetailPage() {
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "6px",
-                  boxShadow: "0 0 16px rgba(99, 102, 241, 0.4)",
+                  boxShadow: "0 0 16px rgba(148, 109, 240, 0.4)",
                 }}
               >
                 <Globe size={14} />

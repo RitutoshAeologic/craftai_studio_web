@@ -815,7 +815,7 @@ function ToolsContent() {
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: activeTab === "magic_grab" ? "rgba(0, 212, 255, 0.22)" : S.card,
+              background: activeTab === "magic_grab" ? "rgba(232, 125, 179, 0.22)" : S.card,
               border: activeTab === "magic_grab" ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
               color: activeTab === "magic_grab" ? "#ffffff" : S.textSecondary,
               fontSize: "12.5px",
@@ -857,7 +857,7 @@ function ToolsContent() {
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: activeTab === "colorizer" ? "rgba(99, 102, 241, 0.22)" : S.card,
+              background: activeTab === "colorizer" ? "rgba(148, 109, 240, 0.22)" : S.card,
               border: activeTab === "colorizer" ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
               color: activeTab === "colorizer" ? "#ffffff" : S.textSecondary,
               fontSize: "12.5px",
@@ -878,7 +878,7 @@ function ToolsContent() {
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: activeTab === "ai_background" ? "rgba(0, 212, 255, 0.18)" : S.card,
+              background: activeTab === "ai_background" ? "rgba(232, 125, 179, 0.18)" : S.card,
               border: activeTab === "ai_background" ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
               color: activeTab === "ai_background" ? "#ffffff" : S.textSecondary,
               fontSize: "12.5px",
@@ -899,7 +899,7 @@ function ToolsContent() {
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: activeTab === "ai_expand" ? "rgba(99, 102, 241, 0.18)" : S.card,
+              background: activeTab === "ai_expand" ? "rgba(148, 109, 240, 0.18)" : S.card,
               border: activeTab === "ai_expand" ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
               color: activeTab === "ai_expand" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
@@ -908,7 +908,7 @@ function ToolsContent() {
               whiteSpace: "nowrap",
             }}
           >
-            <Layers size={15} style={{ color: "#a5b4fc" }} />
+            <Layers size={15} style={{ color: "#946DF0" }} />
             <span>AI Expand (Free)</span>
           </button>
 
@@ -1095,7 +1095,7 @@ function ToolsContent() {
                     fontWeight: 700,
                     padding: "3px 8px",
                     borderRadius: "5px",
-                    background: "rgba(99, 102, 241, 0.2)",
+                    background: "rgba(148, 109, 240, 0.2)",
                     color: "#c7d2fe",
                     textTransform: "uppercase",
                   }}
@@ -1257,7 +1257,7 @@ function ToolsContent() {
                       width: "60px",
                       height: "60px",
                       borderRadius: "16px",
-                      background: "rgba(99, 102, 241, 0.12)",
+                      background: "rgba(148, 109, 240, 0.12)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1628,16 +1628,16 @@ function ToolsContent() {
                     gap: "8px",
                     padding: "10px 16px",
                     borderRadius: "10px",
-                    background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(168, 85, 247, 0.25) 100%)",
-                    border: "1px solid rgba(99, 102, 241, 0.5)",
+                    background: "linear-gradient(135deg, rgba(148, 109, 240, 0.25) 0%, rgba(168, 85, 247, 0.25) 100%)",
+                    border: "1px solid rgba(148, 109, 240, 0.5)",
                     color: "#ffffff",
                     fontSize: "13px",
                     fontWeight: 700,
                     textDecoration: "none",
-                    boxShadow: "0 0 16px rgba(99, 102, 241, 0.25)",
+                    boxShadow: "0 0 16px rgba(148, 109, 240, 0.25)",
                   }}
                 >
-                  <Zap size={14} style={{ color: "#38bdf8" }} />
+                  <Zap size={14} style={{ color: "#F3B178" }} />
                   <span>⚡ Remix in Lab (Chat)</span>
                 </Link>
               )}
@@ -1774,7 +1774,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : !sourceImage ? S.primary : S.purple,
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: "#ffffff",
                     fontSize: "13px",
@@ -1829,7 +1829,7 @@ function ToolsContent() {
                         style={{
                           padding: "10px 8px",
                           borderRadius: "8px",
-                          background: bgMode === m.id ? "rgba(0, 212, 255, 0.15)" : S.card,
+                          background: bgMode === m.id ? "rgba(232, 125, 179, 0.15)" : S.card,
                           border: bgMode === m.id ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
                           color: bgMode === m.id ? "#ffffff" : S.textSecondary,
                           cursor: "pointer",
@@ -1949,7 +1949,7 @@ function ToolsContent() {
                             flex: 1,
                             padding: "8px 0",
                             borderRadius: "8px",
-                            background: bgQuality === q ? "rgba(0, 212, 255, 0.15)" : S.card,
+                            background: bgQuality === q ? "rgba(232, 125, 179, 0.15)" : S.card,
                             border: bgQuality === q ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
                             color: bgQuality === q ? "#ffffff" : S.textSecondary,
                             fontSize: "12px",
@@ -1973,7 +1973,7 @@ function ToolsContent() {
                     justifyContent: "space-between",
                     padding: "10px 12px",
                     borderRadius: "10px",
-                    background: harmonizeLighting ? "rgba(0, 212, 255, 0.08)" : S.card,
+                    background: harmonizeLighting ? "rgba(232, 125, 179, 0.08)" : S.card,
                     border: harmonizeLighting ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
                     cursor: "pointer",
                     transition: "all 0.15s ease",
@@ -2021,7 +2021,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : !sourceImage ? S.primary : S.cyan,
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: !sourceImage ? "#ffffff" : "#000000",
                     fontSize: "13px",
@@ -2031,7 +2031,7 @@ function ToolsContent() {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    boxShadow: !sourceImage ? `0 0 20px ${S.primaryGlow}` : "0 0 20px rgba(0, 212, 255, 0.3)",
+                    boxShadow: !sourceImage ? `0 0 20px ${S.primaryGlow}` : "0 0 20px rgba(232, 125, 179, 0.3)",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Sparkles size={16} />}
@@ -2050,7 +2050,7 @@ function ToolsContent() {
             {activeTab === "ai_expand" && (
               <>
                 <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#a5b4fc", fontSize: "14px", fontWeight: 700 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#946DF0", fontSize: "14px", fontWeight: 700 }}>
                     <Layers size={18} />
                     <span>Generative Canvas Outpainting</span>
                   </div>
@@ -2072,7 +2072,7 @@ function ToolsContent() {
                         style={{
                           padding: "8px 0",
                           borderRadius: "8px",
-                          background: expandRatio === r ? "rgba(99, 102, 241, 0.2)" : S.card,
+                          background: expandRatio === r ? "rgba(148, 109, 240, 0.2)" : S.card,
                           border: expandRatio === r ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
                           color: expandRatio === r ? "#ffffff" : S.textSecondary,
                           fontSize: "11.5px",
@@ -2106,7 +2106,7 @@ function ToolsContent() {
                         style={{
                           padding: "8px 0",
                           borderRadius: "8px",
-                          background: expandAlignment === a.id ? "rgba(99, 102, 241, 0.2)" : S.card,
+                          background: expandAlignment === a.id ? "rgba(148, 109, 240, 0.2)" : S.card,
                           border: expandAlignment === a.id ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
                           color: expandAlignment === a.id ? "#ffffff" : S.textSecondary,
                           fontSize: "12px",
@@ -2148,8 +2148,8 @@ function ToolsContent() {
 
                 <div
                   style={{
-                    background: "rgba(99, 102, 241, 0.08)",
-                    border: "1px solid rgba(99, 102, 241, 0.25)",
+                    background: "rgba(148, 109, 240, 0.08)",
+                    border: "1px solid rgba(148, 109, 240, 0.25)",
                     borderRadius: "12px",
                     padding: "14px",
                     fontSize: "12px",
@@ -2168,7 +2168,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : S.primary,
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: "#ffffff",
                     fontSize: "13px",
@@ -2178,7 +2178,7 @@ function ToolsContent() {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    boxShadow: "0 0 20px rgba(99, 102, 241, 0.35)",
+                    boxShadow: "0 0 20px rgba(148, 109, 240, 0.35)",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Layers size={16} />}
@@ -2305,7 +2305,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : !sourceImage ? S.primary : S.success,
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: "#ffffff",
                     fontSize: "13px",
@@ -2479,7 +2479,7 @@ function ToolsContent() {
                   style={{
                     padding: "13px",
                     borderRadius: "10px",
-                    background: isGeneratingPack ? "#1e1e2a" : "linear-gradient(135deg, rgba(244, 114, 182, 0.2) 0%, rgba(99, 102, 241, 0.2) 100%)",
+                    background: isGeneratingPack ? "#1C1C1C" : "linear-gradient(135deg, rgba(244, 114, 182, 0.2) 0%, rgba(148, 109, 240, 0.2) 100%)",
                     border: "1.5px solid #f472b6",
                     color: "#ffffff",
                     fontSize: "12.5px",
@@ -2506,7 +2506,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : !sourceImage ? S.primary : "#f472b6",
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: !sourceImage ? "#ffffff" : "#000000",
                     fontSize: "13px",
@@ -2699,7 +2699,7 @@ function ToolsContent() {
                   style={{
                     padding: "14px",
                     borderRadius: "10px",
-                    background: isProcessing ? "#1e1e2a" : !sourceImage ? S.primary : "#fb923c",
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: !sourceImage ? "#ffffff" : "#000000",
                     fontSize: "13px",

@@ -113,7 +113,7 @@ export default function ProfilePage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: S.isDark ? "radial-gradient(circle at 30% 50%, rgba(0, 212, 255, 0.15), transparent 60%)" : "radial-gradient(circle at 30% 50%, rgba(99, 102, 241, 0.15), transparent 60%)",
+            backgroundImage: S.isDark ? "radial-gradient(circle at 30% 50%, rgba(232, 125, 179, 0.15), transparent 60%)" : "radial-gradient(circle at 30% 50%, rgba(148, 109, 240, 0.15), transparent 60%)",
           }}
         />
       </div>
@@ -138,15 +138,15 @@ export default function ProfilePage() {
                 width: "clamp(75px, 14vw, 110px)",
                 height: "clamp(75px, 14vw, 110px)",
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, #6366f1 0%, #00d4ff 100%)",
+                background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                color: "#000000",
                 border: `4px solid ${S.background}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "clamp(24px, 5vw, 36px)",
                 fontWeight: 800,
-                color: "#ffffff",
-                boxShadow: "0 8px 32px rgba(0, 212, 255, 0.25)",
+                boxShadow: "0 8px 32px rgba(232, 125, 179, 0.25)",
                 flexShrink: 0,
               }}
             >
@@ -162,11 +162,11 @@ export default function ProfilePage() {
                   style={{
                     padding: "3px 10px",
                     borderRadius: "9999px",
-                    background: "rgba(0, 212, 255, 0.12)",
-                    border: "1px solid rgba(0, 212, 255, 0.35)",
+                    background: "rgba(232, 125, 179, 0.12)",
+                    border: "1px solid rgba(232, 125, 179, 0.35)",
                     fontSize: "11px",
                     fontWeight: 700,
-                    color: "#00d4ff",
+                    color: "#E87DB3",
                   }}
                 >
                   PRO CREATOR
@@ -240,14 +240,14 @@ export default function ProfilePage() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "9px 18px",
-                borderRadius: "10px",
-                background: "#00d4ff",
+                borderRadius: "38px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 border: "none",
                 color: "#000000",
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: "pointer",
-                boxShadow: "0 0 16px rgba(0, 212, 255, 0.4)",
+                boxShadow: "0 0 16px rgba(232, 125, 179, 0.35)",
               }}
             >
               <Sparkles size={14} />
@@ -278,7 +278,7 @@ export default function ProfilePage() {
             <p style={{ margin: "0 0 6px", fontSize: "12px", color: S.textSecondary, fontWeight: 500 }}>
               Total Remixes
             </p>
-            <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#a5b4fc" }}>
+            <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#946DF0" }}>
               {generations.filter((g) => (g.prompt || "").toLowerCase().includes("remix") || (g.model || "").toLowerCase().includes("remix")).length}
             </p>
           </div>
@@ -292,11 +292,11 @@ export default function ProfilePage() {
             </p>
           </div>
 
-          <div style={{ background: S.surface, border: "1px solid rgba(0, 212, 255, 0.25)", borderRadius: "12px", padding: "16px" }}>
-            <p style={{ margin: "0 0 6px", fontSize: "12px", color: "#00d4ff", fontWeight: 600 }}>
+          <div style={{ background: S.surface, border: "1px solid rgba(232, 125, 179, 0.25)", borderRadius: "12px", padding: "16px" }}>
+            <p style={{ margin: "0 0 6px", fontSize: "12px", color: "#E87DB3", fontWeight: 600 }}>
               Available Credits
             </p>
-            <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#00d4ff" }}>
+            <p style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: "#E87DB3" }}>
               {walletCredits !== null ? walletCredits : "—"} <span style={{ fontSize: "12px", fontWeight: 500, color: S.textMuted }}>Credits</span>
             </p>
           </div>
@@ -319,8 +319,8 @@ export default function ProfilePage() {
               padding: "10px 18px",
               background: "transparent",
               border: "none",
-              borderBottom: activeTab === "creations" ? "2px solid #00d4ff" : "2px solid transparent",
-              color: activeTab === "creations" ? "#00d4ff" : S.textSecondary,
+              borderBottom: activeTab === "creations" ? "2px solid #E87DB3" : "2px solid transparent",
+              color: activeTab === "creations" ? "#E87DB3" : S.textSecondary,
               fontSize: "14px",
               fontWeight: activeTab === "creations" ? 700 : 500,
               cursor: "pointer",
@@ -336,8 +336,8 @@ export default function ProfilePage() {
               padding: "10px 18px",
               background: "transparent",
               border: "none",
-              borderBottom: activeTab === "favorites" ? "2px solid #00d4ff" : "2px solid transparent",
-              color: activeTab === "favorites" ? "#00d4ff" : S.textSecondary,
+              borderBottom: activeTab === "favorites" ? "2px solid #E87DB3" : "2px solid transparent",
+              color: activeTab === "favorites" ? "#E87DB3" : S.textSecondary,
               fontSize: "14px",
               fontWeight: activeTab === "favorites" ? 700 : 500,
               cursor: "pointer",
@@ -353,8 +353,8 @@ export default function ProfilePage() {
               padding: "10px 18px",
               background: "transparent",
               border: "none",
-              borderBottom: activeTab === "settings" ? "2px solid #00d4ff" : "2px solid transparent",
-              color: activeTab === "settings" ? "#00d4ff" : S.textSecondary,
+              borderBottom: activeTab === "settings" ? "2px solid #E87DB3" : "2px solid transparent",
+              color: activeTab === "settings" ? "#E87DB3" : S.textSecondary,
               fontSize: "14px",
               fontWeight: activeTab === "settings" ? 700 : 500,
               cursor: "pointer",
@@ -377,8 +377,8 @@ export default function ProfilePage() {
                   style={{
                     marginTop: "12px",
                     padding: "8px 16px",
-                    borderRadius: "8px",
-                    background: "#00d4ff",
+                    borderRadius: "38px",
+                    background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: "#000",
                     fontSize: "13px",
@@ -408,7 +408,7 @@ export default function ProfilePage() {
                       transition: "all 0.15s",
                     }}
                   >
-                    <div style={{ height: "200px", width: "100%", background: S.isDark ? "#0b0f19" : S.surfaceLight, position: "relative" }}>
+                    <div style={{ height: "200px", width: "100%", background: S.isDark ? "#000000" : S.surfaceLight, position: "relative" }}>
                       <img
                         src={gen.image_url || "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop"}
                         alt={gen.prompt}
@@ -464,9 +464,9 @@ export default function ProfilePage() {
                             flex: 1,
                             padding: "6px 10px",
                             borderRadius: "6px",
-                            background: "rgba(0,212,255,0.08)",
-                            border: "1px solid rgba(0,212,255,0.25)",
-                            color: "#00d4ff",
+                            background: "rgba(232, 125, 179,0.08)",
+                            border: "1px solid rgba(232, 125, 179,0.25)",
+                            color: "#E87DB3",
                             fontSize: "11px",
                             fontWeight: 600,
                             cursor: "pointer",
@@ -480,9 +480,9 @@ export default function ProfilePage() {
                             flex: 1,
                             padding: "6px 10px",
                             borderRadius: "6px",
-                            background: "rgba(99,102,241,0.12)",
-                            border: "1px solid rgba(99,102,241,0.3)",
-                            color: "#a5b4fc",
+                            background: "rgba(148, 109, 240,0.12)",
+                            border: "1px solid rgba(148, 109, 240,0.3)",
+                            color: "#946DF0",
                             fontSize: "11px",
                             fontWeight: 600,
                             cursor: "pointer",
@@ -518,7 +518,7 @@ export default function ProfilePage() {
                   overflow: "hidden",
                 }}
               >
-                <div style={{ height: "200px", width: "100%", background: S.isDark ? "#0b0f19" : S.surfaceLight }}>
+                <div style={{ height: "200px", width: "100%", background: S.isDark ? "#000000" : S.surfaceLight }}>
                   <img
                     src={item.image_url || item.fallback_url}
                     alt={item.title}
@@ -538,9 +538,9 @@ export default function ProfilePage() {
                       width: "100%",
                       padding: "8px",
                       borderRadius: "8px",
-                      background: "rgba(99, 102, 241, 0.15)",
-                      border: "1px solid rgba(99, 102, 241, 0.35)",
-                      color: "#a5b4fc",
+                      background: "rgba(148, 109, 240, 0.15)",
+                      border: "1px solid rgba(148, 109, 240, 0.35)",
+                      color: "#946DF0",
                       fontSize: "12px",
                       fontWeight: 600,
                       cursor: "pointer",
@@ -633,9 +633,9 @@ export default function ProfilePage() {
                       flex: 1,
                       padding: "8px",
                       borderRadius: "8px",
-                      border: defaultRatio === r ? "1px solid #00d4ff" : `1px solid ${S.borderLight}`,
-                      background: defaultRatio === r ? "rgba(0, 212, 255, 0.1)" : S.surfaceLight,
-                      color: defaultRatio === r ? "#00d4ff" : S.textSecondary,
+                      border: defaultRatio === r ? "1px solid #E87DB3" : `1px solid ${S.borderLight}`,
+                      background: defaultRatio === r ? "rgba(232, 125, 179, 0.1)" : S.surfaceLight,
+                      color: defaultRatio === r ? "#E87DB3" : S.textSecondary,
                       fontSize: "13px",
                       fontWeight: 600,
                       cursor: "pointer",
@@ -674,7 +674,7 @@ export default function ProfilePage() {
                   width: "44px",
                   height: "24px",
                   borderRadius: "12px",
-                  background: safeMode ? "#00d4ff" : (S.isDark ? "#1e293b" : "#cbd5e1"),
+                  background: safeMode ? "#E87DB3" : (S.isDark ? "#161616" : "#cbd5e1"),
                   border: "none",
                   cursor: "pointer",
                   position: "relative",
@@ -707,8 +707,8 @@ export default function ProfilePage() {
               style={{
                 width: "100%",
                 padding: "12px",
-                borderRadius: "10px",
-                background: "#00d4ff",
+                borderRadius: "38px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 border: "none",
                 color: "#000000",
                 fontSize: "13px",

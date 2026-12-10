@@ -147,7 +147,7 @@ export default function WalletPage() {
         <div
           style={{
             background: S.isDark
-              ? "linear-gradient(135deg, #121218 0%, #1e1e2e 100%)"
+              ? "linear-gradient(135deg, #0E0E0E 0%, #1e1e2e 100%)"
               : "linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%)",
             border: `1px solid ${S.borderLight}`,
             borderRadius: "18px",
@@ -265,14 +265,14 @@ export default function WalletPage() {
                   key={pkg.id}
                   style={{
                     background: S.card,
-                    border: pkg.is_popular ? `1.5px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
-                    borderRadius: "16px",
+                    border: pkg.is_popular ? `1.5px solid ${S.primary}` : `1px solid ${S.borderLight}`,
+                    borderRadius: "20px",
                     padding: "20px",
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
                     position: "relative",
-                    boxShadow: pkg.is_popular ? "0 8px 30px rgba(0, 212, 255, 0.18)" : "none",
+                    boxShadow: pkg.is_popular ? "0 8px 30px rgba(232, 125, 179, 0.20)" : "none",
                   }}
                 >
                   {/* Popular Pill */}
@@ -282,7 +282,7 @@ export default function WalletPage() {
                         position: "absolute",
                         top: "-11px",
                         right: "20px",
-                        background: S.cyan,
+                        background: S.gradAiCosmic || "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
                         color: "#000",
                         padding: "2px 10px",
                         borderRadius: "9999px",
@@ -351,13 +351,14 @@ export default function WalletPage() {
                     disabled={isProcessing}
                     style={{
                       width: "100%",
-                      padding: "11px",
-                      borderRadius: "10px",
-                      background: pkg.is_popular ? S.cyan : S.primary,
+                      minHeight: "44px",
+                      padding: "0 20px",
+                      borderRadius: "38px",
+                      background: S.gradAiCosmic || "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
                       border: "none",
-                      color: pkg.is_popular ? "#000000" : "#ffffff",
+                      color: "#000000",
                       fontSize: "13px",
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: isProcessing ? "not-allowed" : "pointer",
                       display: "flex",
                       alignItems: "center",

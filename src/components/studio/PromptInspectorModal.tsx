@@ -109,7 +109,7 @@ export function PromptInspectorModal({
           background: '#10131d',
           border: '1px solid #23293f',
           borderRadius: '16px',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.75), 0 0 32px rgba(99, 102, 241, 0.2)',
+          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.75), 0 0 32px rgba(148, 109, 240, 0.2)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -134,12 +134,12 @@ export function PromptInspectorModal({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'rgba(0, 212, 255, 0.12)',
-                border: '1px solid rgba(0, 212, 255, 0.35)',
+                background: 'rgba(232, 125, 179, 0.12)',
+                border: '1px solid rgba(232, 125, 179, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#00d4ff',
+                color: '#E87DB3',
               }}
             >
               <ScanSearch size={20} />
@@ -211,14 +211,14 @@ export function PromptInspectorModal({
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '9999px',
-              background: 'rgba(99, 102, 241, 0.12)',
-              border: '1px solid rgba(99, 102, 241, 0.3)',
+              background: 'rgba(148, 109, 240, 0.12)',
+              border: '1px solid rgba(148, 109, 240, 0.3)',
               color: '#c7d2fe',
               fontSize: '11px',
               fontWeight: 600,
             }}
           >
-            <Cpu size={12} style={{ color: '#818cf8' }} />
+            <Cpu size={12} style={{ color: '#E87DB3' }} />
             <span>Refined by: {modelUsed}</span>
           </div>
 
@@ -229,14 +229,14 @@ export function PromptInspectorModal({
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '9999px',
-              background: 'rgba(0, 212, 255, 0.1)',
-              border: '1px solid rgba(0, 212, 255, 0.25)',
+              background: 'rgba(232, 125, 179, 0.1)',
+              border: '1px solid rgba(232, 125, 179, 0.25)',
               color: '#7dd3fc',
               fontSize: '11px',
               fontWeight: 600,
             }}
           >
-            <Sparkles size={12} style={{ color: '#00d4ff' }} />
+            <Sparkles size={12} style={{ color: '#E87DB3' }} />
             <span>Target Engine: {targetModel}</span>
           </div>
 
@@ -357,7 +357,7 @@ export function PromptInspectorModal({
                 marginBottom: '10px',
               }}
             >
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#00d4ff', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#E87DB3', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 2. AI Visual Director Breakdown (Structured Metadata)
               </span>
               <span style={{ fontSize: '11px', color: '#64748b' }}>
@@ -381,7 +381,7 @@ export function PromptInspectorModal({
                   padding: '12px 14px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#a5b4fc', fontSize: '11px', fontWeight: 700 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#946DF0', fontSize: '11px', fontWeight: 700 }}>
                   <User size={13} />
                   <span>CENTRAL SUBJECT & ENTITY</span>
                 </div>
@@ -399,7 +399,7 @@ export function PromptInspectorModal({
                   padding: '12px 14px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#38bdf8', fontSize: '11px', fontWeight: 700 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#F3B178', fontSize: '11px', fontWeight: 700 }}>
                   <Mountain size={13} />
                   <span>ENVIRONMENT & ATMOSPHERE</span>
                 </div>
@@ -572,7 +572,7 @@ export function PromptInspectorModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Sparkles size={14} style={{ color: '#6366f1' }} />
+                <Sparkles size={14} style={{ color: '#946DF0' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#c7d2fe', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   3. Compiled Diffusion Master Formula (Dispatched to Engine)
                 </span>
@@ -585,7 +585,7 @@ export function PromptInspectorModal({
                   gap: '4px',
                   background: 'transparent',
                   border: 'none',
-                  color: copiedCompiled ? '#10b981' : '#818cf8',
+                  color: copiedCompiled ? '#10b981' : '#E87DB3',
                   fontSize: '11px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -657,13 +657,13 @@ export function PromptInspectorModal({
               style={{
                 padding: '8px 18px',
                 borderRadius: '8px',
-                background: '#6366f1',
+                background: '#946DF0',
                 border: 'none',
                 color: '#ffffff',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                boxShadow: '0 0 16px rgba(99, 102, 241, 0.35)',
+                boxShadow: '0 0 16px rgba(148, 109, 240, 0.35)',
               }}
             >
               Done

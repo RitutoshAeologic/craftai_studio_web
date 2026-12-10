@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CraftSparkleIcon } from "./DesignerIcons";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg";
@@ -19,11 +20,11 @@ function LogoMark({ size = "md" }: { size?: LogoProps["size"] }) {
       <div
         className={`${s.icon} rounded-xl flex items-center justify-center font-black text-black flex-shrink-0`}
         style={{
-          background: "linear-gradient(135deg, #00f2fe 0%, #4facfe 60%, #6366f1 100%)",
-          boxShadow: "0 0 16px rgba(0,242,254,0.35), 0 2px 8px rgba(0,0,0,0.4)",
+          background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+          boxShadow: "0 0 16px rgba(232,125,179,0.35), 0 2px 8px rgba(0,0,0,0.4)",
         }}
       >
-        ✦
+        <CraftSparkleIcon size={size === "sm" ? 14 : size === "lg" ? 22 : 18} />
       </div>
       {/* Wordmark */}
       <span
@@ -33,10 +34,10 @@ function LogoMark({ size = "md" }: { size?: LogoProps["size"] }) {
           fontFamily: "var(--font-outfit, Outfit, sans-serif)",
         }}
       >
-        Craft<span style={{ color: "#00f2fe" }}>AI</span>{" "}
+        Craft<span style={{ color: "#E87DB3" }}>AI</span>{" "}
         <span
           className="font-light"
-          style={{ color: "var(--text-muted, #94a3b8)" }}
+          style={{ color: "var(--text-muted, #aaaaaa)" }}
         >
           Studio
         </span>

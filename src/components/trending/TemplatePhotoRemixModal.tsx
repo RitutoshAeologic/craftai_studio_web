@@ -405,8 +405,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
               style={{
                 padding: '12px 14px',
                 borderRadius: '12px',
-                background: 'rgba(99, 102, 241, 0.08)',
-                border: '1px solid rgba(99, 102, 241, 0.25)',
+                background: 'rgba(148, 109, 240, 0.08)',
+                border: '1px solid rgba(148, 109, 240, 0.25)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: '10px',
@@ -450,7 +450,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                     borderRadius: '14px',
                     overflow: 'hidden',
                     background: '#000',
-                    border: '2px solid #00d4ff',
+                    border: '2px solid #E87DB3',
                     height: '240px',
                     display: 'flex',
                     alignItems: 'center',
@@ -476,7 +476,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                       width: '140px',
                       height: '180px',
                       borderRadius: '50%',
-                      border: '2px dashed rgba(0, 212, 255, 0.6)',
+                      border: '2px dashed rgba(232, 125, 179, 0.6)',
                       pointerEvents: 'none',
                     }}
                   />
@@ -511,7 +511,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                       style={{
                         padding: '10px 20px',
                         borderRadius: '9999px',
-                        background: 'linear-gradient(135deg, #00d4ff, #6366f1)',
+                        background: 'linear-gradient(135deg, #E87DB3, #946DF0)',
                         border: 'none',
                         color: '#fff',
                         fontSize: '13px',
@@ -520,7 +520,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: '0 0 16px rgba(0, 212, 255, 0.5)',
+                        boxShadow: '0 0 16px rgba(232, 125, 179, 0.5)',
                       }}
                     >
                       <Camera size={16} />
@@ -662,8 +662,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLButtonElement).style.borderColor = '#00d4ff';
-                      (e.currentTarget as HTMLButtonElement).style.background = 'rgba(0, 212, 255, 0.05)';
+                      (e.currentTarget as HTMLButtonElement).style.borderColor = '#E87DB3';
+                      (e.currentTarget as HTMLButtonElement).style.background = 'rgba(232, 125, 179, 0.05)';
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLButtonElement).style.borderColor = S.borderLight;
@@ -675,8 +675,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                         width: '48px',
                         height: '48px',
                         borderRadius: '50%',
-                        background: 'rgba(0, 212, 255, 0.12)',
-                        color: '#00d4ff',
+                        background: 'rgba(232, 125, 179, 0.12)',
+                        color: '#E87DB3',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -711,7 +711,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                     onClick={() => fileInputRef.current?.click()}
                     style={{
                       borderRadius: '14px',
-                      background: dragActive ? 'rgba(99, 102, 241, 0.12)' : S.surfaceLight,
+                      background: dragActive ? 'rgba(148, 109, 240, 0.12)' : S.surfaceLight,
                       border: `1.5px dashed ${dragActive ? S.primary : S.borderLight}`,
                       padding: '24px 16px',
                       display: 'flex',
@@ -724,7 +724,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                     }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLDivElement).style.borderColor = S.primary;
-                      (e.currentTarget as HTMLDivElement).style.background = 'rgba(99, 102, 241, 0.05)';
+                      (e.currentTarget as HTMLDivElement).style.background = 'rgba(148, 109, 240, 0.05)';
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLDivElement).style.borderColor = S.borderLight;
@@ -736,7 +736,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                         width: '48px',
                         height: '48px',
                         borderRadius: '50%',
-                        background: 'rgba(99, 102, 241, 0.12)',
+                        background: 'rgba(148, 109, 240, 0.12)',
                         color: S.primary,
                         display: 'flex',
                         alignItems: 'center',
@@ -807,7 +807,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                   padding: '12px 20px',
                   borderRadius: '10px',
                   background: userPhoto
-                    ? 'linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)'
+                    ? 'linear-gradient(135deg, #E87DB3 0%, #946DF0 100%)'
                     : 'rgba(255, 255, 255, 0.08)',
                   border: 'none',
                   color: userPhoto ? '#ffffff' : S.textMuted,
@@ -818,7 +818,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: userPhoto ? '0 0 20px rgba(0, 212, 255, 0.4)' : 'none',
+                  boxShadow: userPhoto ? '0 0 20px rgba(232, 125, 179, 0.4)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >

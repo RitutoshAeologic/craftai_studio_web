@@ -54,8 +54,8 @@ export default function RootLayout({
           fontFamily: "var(--font-inter, Inter, system-ui, sans-serif)",
           margin: 0,
           padding: 0,
-          backgroundColor: "var(--bg-canvas, #0B0D14)",
-          color: "var(--text-primary, #F8FAFC)",
+          backgroundColor: "var(--bg-canvas, #000000)",
+          color: "var(--text-primary, #FFFFFF)",
         }}
         suppressHydrationWarning
       >

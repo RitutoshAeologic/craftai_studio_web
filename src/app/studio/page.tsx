@@ -1083,7 +1083,7 @@ function StudioContent() {
               padding: "8px 12px",
               borderRadius: "8px",
               border: activeMobileTab === "canvas" ? `1px solid ${S.primary}` : "1px solid transparent",
-              background: activeMobileTab === "canvas" ? "rgba(99,102,241,0.18)" : "transparent",
+              background: activeMobileTab === "canvas" ? "rgba(148, 109, 240,0.18)" : "transparent",
               color: activeMobileTab === "canvas" ? S.textPrimary : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
@@ -1104,7 +1104,7 @@ function StudioContent() {
               padding: "8px 12px",
               borderRadius: "8px",
               border: activeMobileTab === "assistant" ? `1px solid ${S.primary}` : "1px solid transparent",
-              background: activeMobileTab === "assistant" ? "rgba(99,102,241,0.18)" : "transparent",
+              background: activeMobileTab === "assistant" ? "rgba(148, 109, 240,0.18)" : "transparent",
               color: activeMobileTab === "assistant" ? S.textPrimary : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
@@ -1145,10 +1145,10 @@ function StudioContent() {
             display: "flex",
             alignItems: "center",
             gap: "5px",
-            background: "rgba(99, 102, 241, 0.12)",
+            background: "rgba(148, 109, 240, 0.12)",
             padding: "3px 10px",
             borderRadius: "9999px",
-            border: "1px solid rgba(99, 102, 241, 0.3)",
+            border: "1px solid rgba(148, 109, 240, 0.3)",
           }}>
             <Sparkles size={12} />
             <span>Remix Royalty Split (40% Author Credit)</span>
@@ -1205,7 +1205,7 @@ function StudioContent() {
                     fontSize: "10px",
                     padding: "1px 6px",
                     borderRadius: "4px",
-                    background: model.active_mode === "paid_api" ? (S.isDark ? "rgba(16, 185, 129, 0.2)" : "rgba(5, 150, 105, 0.15)") : (S.isDark ? "rgba(99, 102, 241, 0.2)" : "rgba(79, 70, 229, 0.12)"),
+                    background: model.active_mode === "paid_api" ? (S.isDark ? "rgba(16, 185, 129, 0.2)" : "rgba(5, 150, 105, 0.15)") : (S.isDark ? "rgba(148, 109, 240, 0.2)" : "rgba(79, 70, 229, 0.12)"),
                     color: model.active_mode === "paid_api" ? (S.isDark ? "#34d399" : "#047857") : (S.isDark ? S.cyan : S.primaryDark),
                     fontWeight: 700,
                   }}
@@ -1241,8 +1241,8 @@ function StudioContent() {
                         style={{
                           width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
                           padding: "8px 12px", borderRadius: "6px",
-                          background: model.id === m.id ? (S.isDark ? "rgba(99,102,241,0.15)" : "rgba(99,102,241,0.1)") : "transparent",
-                          border: model.id === m.id ? `1px solid ${S.isDark ? "rgba(99,102,241,0.3)" : "rgba(99,102,241,0.2)"}` : "1px solid transparent",
+                          background: model.id === m.id ? (S.isDark ? "rgba(148, 109, 240,0.15)" : "rgba(148, 109, 240,0.1)") : "transparent",
+                          border: model.id === m.id ? `1px solid ${S.isDark ? "rgba(148, 109, 240,0.3)" : "rgba(148, 109, 240,0.2)"}` : "1px solid transparent",
                           color: model.id === m.id ? (S.isDark ? S.cyan : S.primaryDark) : isSelectable ? S.textPrimary : S.textMuted,
                           fontSize: "12px", fontWeight: model.id === m.id ? 700 : 500,
                           cursor: isSelectable ? "pointer" : "not-allowed", textAlign: "left",
@@ -1350,7 +1350,7 @@ function StudioContent() {
                     gap: "6px",
                     padding: "3px 8px",
                     borderRadius: "8px",
-                    background: "rgba(99, 102, 241, 0.15)",
+                    background: "rgba(148, 109, 240, 0.15)",
                     border: `1px solid ${S.primary}`,
                     color: S.textPrimary,
                     fontSize: "11px",
@@ -1384,7 +1384,7 @@ function StudioContent() {
                     gap: "4px",
                     padding: "4px 10px",
                     borderRadius: "8px",
-                    background: isScanningVision ? "rgba(56, 189, 248, 0.2)" : "rgba(255, 255, 255, 0.05)",
+                    background: isScanningVision ? "rgba(243, 177, 120, 0.2)" : "rgba(255, 255, 255, 0.05)",
                     border: `1px solid ${S.cyan}`,
                     color: S.cyan,
                     fontSize: "11px",
@@ -1415,11 +1415,11 @@ function StudioContent() {
               <div
                 style={{
                   width: "min(520px, 92%)",
-                  background: S.isDark ? "rgba(18, 18, 24, 0.95)" : S.surface,
+                  background: S.isDark ? "rgba(14, 14, 14, 0.95)" : S.surface,
                   border: `1px solid ${S.primary}`,
                   borderRadius: "16px",
                   padding: "24px",
-                  boxShadow: "0 0 40px rgba(99, 102, 241, 0.25)",
+                  boxShadow: "0 0 40px rgba(148, 109, 240, 0.25)",
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
@@ -1442,14 +1442,14 @@ function StudioContent() {
                   width: "100%",
                   height: "8px",
                   borderRadius: "4px",
-                  background: "#1e1e2a",
+                  background: "#1C1C1C",
                   overflow: "hidden",
                   marginBottom: "12px",
                 }}>
                   <div style={{
                     width: `${progressPercent}%`,
                     height: "100%",
-                    background: "linear-gradient(90deg, #6366f1 0%, #00d4ff 100%)",
+                    background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
                     transition: "width 0.3s ease",
                   }} />
                 </div>
@@ -1690,7 +1690,7 @@ function StudioContent() {
                   gap: "6px",
                   padding: "7px 14px",
                   borderRadius: "8px",
-                  background: publishNotice ? "rgba(99,102,241,0.2)" : S.primary,
+                  background: publishNotice ? "rgba(148, 109, 240,0.2)" : S.primary,
                   border: "none",
                   color: "#ffffff",
                   fontSize: "12px",
@@ -1788,7 +1788,7 @@ function StudioContent() {
                       onClick={() => { setSelectedEngine(eng.id); setEngineOpen(false); }}
                       style={{
                         width: "100%", padding: "6px 10px", borderRadius: "4px",
-                        background: selectedEngine === eng.id ? "rgba(99,102,241,0.2)" : "transparent",
+                        background: selectedEngine === eng.id ? "rgba(148, 109, 240,0.2)" : "transparent",
                         border: "none", color: selectedEngine === eng.id ? S.cyan : S.textPrimary,
                         fontSize: "11px", textAlign: "left", cursor: "pointer",
                         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -1829,8 +1829,8 @@ function StudioContent() {
                   maxWidth: "92%",
                   padding: "9px 13px",
                   borderRadius: msg.role === "user" ? "14px 14px 2px 14px" : "14px 14px 14px 2px",
-                  background: msg.role === "user" ? (S.isDark ? "#1e293b" : S.surfaceLight) : (S.isDark ? "rgba(0, 212, 255, 0.05)" : "rgba(99, 102, 241, 0.06)"),
-                  border: msg.role === "user" ? `1px solid ${S.borderLight}` : "1px solid rgba(0, 212, 255, 0.2)",
+                  background: msg.role === "user" ? (S.isDark ? "#161616" : S.surfaceLight) : (S.isDark ? "rgba(232, 125, 179, 0.05)" : "rgba(148, 109, 240, 0.06)"),
+                  border: msg.role === "user" ? `1px solid ${S.borderLight}` : "1px solid rgba(232, 125, 179, 0.2)",
                   fontSize: "12px",
                   lineHeight: "1.5",
                   color: S.textPrimary,
@@ -1859,7 +1859,7 @@ function StudioContent() {
                           style={{
                             background: "none",
                             border: "none",
-                            color: "#a5b4fc",
+                            color: "#946DF0",
                             fontSize: "10px",
                             cursor: "pointer",
                             display: "flex",
@@ -1874,7 +1874,7 @@ function StudioContent() {
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                         {msg.structuredMetadata.subject && (
-                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: S.isDark ? "rgba(99,102,241,0.12)" : "rgba(99,102,241,0.1)", color: S.isDark ? "#c7d2fe" : "#3730a3", fontWeight: 700 }}>
+                          <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", background: S.isDark ? "rgba(148, 109, 240,0.12)" : "rgba(148, 109, 240,0.1)", color: S.isDark ? "#c7d2fe" : "#3730a3", fontWeight: 700 }}>
                             👤 {msg.structuredMetadata.subject.length > 28 ? msg.structuredMetadata.subject.slice(0, 28) + "..." : msg.structuredMetadata.subject}
                           </span>
                         )}
@@ -1920,8 +1920,8 @@ function StudioContent() {
                             fontSize: "10px",
                             padding: "3px 8px",
                             borderRadius: "9999px",
-                            background: S.isDark ? "rgba(99,102,241,0.18)" : "rgba(99,102,241,0.1)",
-                            border: S.isDark ? "1px solid rgba(99,102,241,0.35)" : "1px solid rgba(99,102,241,0.25)",
+                            background: S.isDark ? "rgba(148, 109, 240,0.18)" : "rgba(148, 109, 240,0.1)",
+                            border: S.isDark ? "1px solid rgba(148, 109, 240,0.35)" : "1px solid rgba(148, 109, 240,0.25)",
                             color: S.isDark ? "#c7d2fe" : S.primaryDark,
                             cursor: isBusy ? "not-allowed" : "pointer",
                             fontWeight: 700,
@@ -2039,7 +2039,7 @@ function StudioContent() {
                     justifyContent: "space-between",
                     padding: "6px 12px",
                     borderRadius: "8px",
-                    background: S.isDark ? "rgba(99, 102, 241, 0.15)" : "rgba(99, 102, 241, 0.08)",
+                    background: S.isDark ? "rgba(148, 109, 240, 0.15)" : "rgba(148, 109, 240, 0.08)",
                     border: `1px solid ${S.primary}`,
                     marginTop: "6px",
                     fontSize: "11px",
@@ -2055,7 +2055,7 @@ function StudioContent() {
                     <button
                       onClick={() => setIsInspectorOpen(true)}
                       style={{
-                        background: S.isDark ? "rgba(99, 102, 241, 0.3)" : "rgba(99, 102, 241, 0.18)",
+                        background: S.isDark ? "rgba(148, 109, 240, 0.3)" : "rgba(148, 109, 240, 0.18)",
                         border: "none",
                         borderRadius: "4px",
                         padding: "2px 6px",
@@ -2114,7 +2114,7 @@ function StudioContent() {
                       style={{
                         background: "none",
                         border: "none",
-                        color: S.isDark ? "#818cf8" : S.primaryDark,
+                        color: S.isDark ? "#E87DB3" : S.primaryDark,
                         fontSize: "10px",
                         fontWeight: 700,
                         cursor: "pointer",
@@ -2150,8 +2150,8 @@ function StudioContent() {
                         style={{
                           padding: "2px 7px",
                           borderRadius: "4px",
-                          background: S.isDark ? "rgba(0, 212, 255, 0.1)" : "rgba(2, 132, 199, 0.1)",
-                          border: S.isDark ? "1px solid rgba(0, 212, 255, 0.25)" : "1px solid rgba(2, 132, 199, 0.2)",
+                          background: S.isDark ? "rgba(232, 125, 179, 0.1)" : "rgba(2, 132, 199, 0.1)",
+                          border: S.isDark ? "1px solid rgba(232, 125, 179, 0.25)" : "1px solid rgba(2, 132, 199, 0.2)",
                           color: S.isDark ? "#7dd3fc" : "#0369a1",
                           fontSize: "10px",
                           fontWeight: 700,
@@ -2221,7 +2221,7 @@ function StudioContent() {
                         gap: "5px",
                         padding: "6px 10px",
                         borderRadius: "8px",
-                        background: enhancePromptToggle ? (S.isDark ? "rgba(99, 102, 241, 0.25)" : "rgba(99, 102, 241, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.05)" : S.surface),
+                        background: enhancePromptToggle ? (S.isDark ? "rgba(148, 109, 240, 0.25)" : "rgba(148, 109, 240, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.05)" : S.surface),
                         border: enhancePromptToggle ? `1px solid ${S.primary}` : `1px solid ${S.cardBorder}`,
                         color: enhancePromptToggle ? (S.isDark ? "#ffffff" : S.primaryDark) : S.textPrimary,
                         fontSize: "11px",
@@ -2244,8 +2244,8 @@ function StudioContent() {
                       gap: "6px",
                       padding: "6px 12px",
                       borderRadius: "8px",
-                      background: S.isDark ? "rgba(0, 212, 255, 0.1)" : "rgba(2, 132, 199, 0.1)",
-                      border: S.isDark ? "1px solid rgba(0, 212, 255, 0.3)" : "1px solid rgba(2, 132, 199, 0.3)",
+                      background: S.isDark ? "rgba(232, 125, 179, 0.1)" : "rgba(2, 132, 199, 0.1)",
+                      border: S.isDark ? "1px solid rgba(232, 125, 179, 0.3)" : "1px solid rgba(2, 132, 199, 0.3)",
                       color: S.isDark ? S.cyan : S.cyanDark,
                       fontSize: "11px",
                       fontWeight: 700,
@@ -2266,9 +2266,9 @@ function StudioContent() {
                       gap: "4px",
                       padding: "6px 10px",
                       borderRadius: "8px",
-                      background: S.isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)",
-                      border: S.isDark ? "1px solid rgba(99, 102, 241, 0.3)" : `1px solid ${S.borderLight}`,
-                      color: S.isDark ? "#a5b4fc" : S.primaryDark,
+                      background: S.isDark ? "rgba(148, 109, 240, 0.12)" : "rgba(148, 109, 240, 0.08)",
+                      border: S.isDark ? "1px solid rgba(148, 109, 240, 0.3)" : `1px solid ${S.borderLight}`,
+                      color: S.isDark ? "#946DF0" : S.primaryDark,
                       fontSize: "11px",
                       fontWeight: 700,
                       cursor: "pointer",
@@ -2290,8 +2290,8 @@ function StudioContent() {
                     gap: "5px",
                     padding: "6px 12px",
                     borderRadius: "8px",
-                    background: S.isDark ? "rgba(99,102,241,0.22)" : "rgba(99,102,241,0.12)",
-                    border: S.isDark ? "1px solid rgba(99,102,241,0.45)" : "1px solid rgba(99,102,241,0.3)",
+                    background: S.isDark ? "rgba(148, 109, 240,0.22)" : "rgba(148, 109, 240,0.12)",
+                    border: S.isDark ? "1px solid rgba(148, 109, 240,0.45)" : "1px solid rgba(148, 109, 240,0.3)",
                     color: S.isDark ? "#c7d2fe" : S.primaryDark,
                     fontSize: "11px",
                     fontWeight: 700,
@@ -2313,18 +2313,18 @@ function StudioContent() {
                 style={{
                   width: "100%",
                   padding: "12px",
-                  background: isBusy ? "#1e293b" : S.primary,
+                  background: isBusy ? "#161616" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
-                  borderRadius: "10px",
+                  borderRadius: "38px",
                   cursor: isBusy ? "not-allowed" : "pointer",
-                  color: isBusy ? S.textMuted : "#ffffff",
+                  color: isBusy ? S.textMuted : "#000000",
                   fontSize: "13px",
                   fontWeight: 700,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "8px",
-                  boxShadow: isBusy ? "none" : "0 0 20px rgba(99, 102, 241, 0.4)",
+                  boxShadow: isBusy ? "none" : "0 0 20px rgba(232, 125, 179, 0.35)",
                   transition: "all 0.15s",
                 }}
               >

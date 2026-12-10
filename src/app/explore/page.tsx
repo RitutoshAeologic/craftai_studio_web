@@ -194,7 +194,7 @@ function CardDetailModal({
                 fontSize: "11px",
                 fontWeight: 700,
                 color: S.cyan,
-                border: "1px solid rgba(0,212,255,0.3)",
+                border: "1px solid rgba(232, 125, 179,0.3)",
               }}
             >
               {item.category}
@@ -274,13 +274,13 @@ function CardDetailModal({
                       width: "36px",
                       height: "36px",
                       borderRadius: "50%",
-                      background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+                      background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                      color: "#000000",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "white",
                     }}
                   >
                     {item.author_avatar || "CA"}
@@ -356,7 +356,7 @@ function CardDetailModal({
                   </button>
                 </div>
 
-                <p style={{ margin: 0, fontSize: "13px", color: S.isDark ? "#e2e8f0" : "#1e293b", lineHeight: 1.6 }}>
+                <p style={{ margin: 0, fontSize: "13px", color: S.isDark ? "#e2e8f0" : "#161616", lineHeight: 1.6 }}>
                   {effectivePrompt}
                 </p>
 
@@ -370,8 +370,8 @@ function CardDetailModal({
                           fontSize: "11px",
                           padding: "2px 8px",
                           borderRadius: "6px",
-                          background: "rgba(0, 212, 255, 0.08)",
-                          border: "1px solid rgba(0, 212, 255, 0.2)",
+                          background: "rgba(232, 125, 179, 0.08)",
+                          border: "1px solid rgba(232, 125, 179, 0.2)",
                           color: S.cyan,
                           fontWeight: 500,
                         }}
@@ -442,18 +442,18 @@ function CardDetailModal({
                   justifyContent: "center",
                   gap: "8px",
                   padding: "12px 16px",
-                  borderRadius: "10px",
-                  background: S.primary,
+                  borderRadius: "38px",
+                  background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
-                  color: "#ffffff",
+                  color: "#000000",
                   fontSize: "13px",
                   fontWeight: 700,
                   cursor: "pointer",
-                  boxShadow: "0 0 16px rgba(99, 102, 241, 0.4)",
+                  boxShadow: "0 0 16px rgba(232, 125, 179, 0.35)",
                   transition: "all 0.15s",
                 }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primaryDark)}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primary)}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "0.9")}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "1")}
               >
                 <Wand2 size={16} />
                 Use as Prompt in Studio
@@ -551,8 +551,8 @@ function CardDetailModal({
                   gap: "8px",
                   padding: "10px",
                   borderRadius: "10px",
-                  background: isBookmarked ? "rgba(0, 212, 255, 0.15)" : "rgba(255, 255, 255, 0.04)",
-                  border: isBookmarked ? "1px solid rgba(0, 212, 255, 0.45)" : `1px solid ${S.borderLight}`,
+                  background: isBookmarked ? "rgba(232, 125, 179, 0.15)" : "rgba(255, 255, 255, 0.04)",
+                  border: isBookmarked ? "1px solid rgba(232, 125, 179, 0.45)" : `1px solid ${S.borderLight}`,
                   color: isBookmarked ? S.cyan : S.textPrimary,
                   fontSize: "12px",
                   fontWeight: 600,
@@ -622,7 +622,7 @@ function GalleryCard({
         border: hovered ? `1.5px solid ${S.cyan}` : `1.5px solid ${S.cardBorder}`,
         transition: "border-color 0.2s, transform 0.2s, box-shadow 0.2s",
         transform: hovered ? "translateY(-3px)" : "translateY(0)",
-        boxShadow: hovered ? "0 12px 30px rgba(0, 212, 255, 0.25)" : "none",
+        boxShadow: hovered ? "0 12px 30px rgba(232, 125, 179, 0.25)" : "none",
       }}
     >
       {/* Shimmer while loading */}
@@ -631,7 +631,7 @@ function GalleryCard({
           style={{
             position: "absolute",
             inset: 0,
-            background: S.isDark ? "linear-gradient(90deg, #121218 25%, #1e1e2a 50%, #121218 75%)" : "linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)",
+            background: S.isDark ? "linear-gradient(90deg, #0E0E0E 25%, #1C1C1C 50%, #0E0E0E 75%)" : "linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)",
             backgroundSize: "200% 100%",
             animation: "shimmer 1.5s infinite",
             display: "flex",
@@ -644,7 +644,7 @@ function GalleryCard({
               width: "28px",
               height: "28px",
               borderRadius: "50%",
-              border: "2px solid #1e1e2a",
+              border: "2px solid #1C1C1C",
               borderTopColor: S.cyan,
               animation: "spin 0.8s linear infinite",
             }}
@@ -675,7 +675,7 @@ function GalleryCard({
         }}
       />
 
-      {/* Category Pill & Trending Badge Top-Left */}
+      {/* Category Pill Top-Left */}
       <div
         style={{
           position: "absolute",
@@ -687,26 +687,6 @@ function GalleryCard({
           zIndex: 3,
         }}
       >
-        {item.is_trending && (
-          <div
-            style={{
-              padding: "3px 8px",
-              borderRadius: "6px",
-              background: "rgba(239, 68, 68, 0.85)",
-              backdropFilter: "blur(6px)",
-              fontSize: "11px",
-              fontWeight: 700,
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              gap: "3px",
-              boxShadow: "0 2px 8px rgba(239, 68, 68, 0.4)",
-            }}
-          >
-            <Flame size={12} />
-            <span>Trending</span>
-          </div>
-        )}
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -721,7 +701,7 @@ function GalleryCard({
             fontSize: "11px",
             fontWeight: 700,
             color: S.cyan,
-            border: "1px solid rgba(0,212,255,0.3)",
+            border: "1px solid rgba(232, 125, 179,0.3)",
             cursor: "pointer",
             opacity: hovered ? 1 : 0,
             transform: hovered ? "translateY(0)" : "translateY(-4px)",
@@ -734,7 +714,7 @@ function GalleryCard({
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.transform = hovered ? "translateY(0)" : "translateY(-4px)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(232, 125, 179,0.3)";
           }}
         >
           {item.category}
@@ -781,8 +761,8 @@ function GalleryCard({
               transition: "all 0.15s",
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "#00d4ff";
-              (e.currentTarget as HTMLButtonElement).style.color = "#00d4ff";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "#E87DB3";
+              (e.currentTarget as HTMLButtonElement).style.color = "#E87DB3";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.18)";
@@ -807,28 +787,28 @@ function GalleryCard({
             width: "30px",
             height: "30px",
             borderRadius: "7px",
-            background: isBookmarked ? "rgba(0, 212, 255, 0.28)" : "rgba(0,0,0,0.75)",
+            background: isBookmarked ? "rgba(232, 125, 179, 0.28)" : "rgba(0,0,0,0.75)",
             backdropFilter: "blur(6px)",
-            border: isBookmarked ? "1.5px solid #00d4ff" : "1px solid rgba(255,255,255,0.18)",
+            border: isBookmarked ? "1.5px solid #E87DB3" : "1px solid rgba(255,255,255,0.18)",
             cursor: "pointer",
-            color: isBookmarked ? "#00d4ff" : "#cbd5e1",
-            boxShadow: isBookmarked ? "0 0 14px rgba(0, 212, 255, 0.55)" : "none",
+            color: isBookmarked ? "#E87DB3" : "#cbd5e1",
+            boxShadow: isBookmarked ? "0 0 14px rgba(232, 125, 179, 0.55)" : "none",
             transition: "all 0.15s",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#00d4ff";
-            (e.currentTarget as HTMLButtonElement).style.color = "#00d4ff";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "#E87DB3";
+            (e.currentTarget as HTMLButtonElement).style.color = "#E87DB3";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "#00d4ff" : "rgba(255,255,255,0.18)";
-            (e.currentTarget as HTMLButtonElement).style.color = isBookmarked ? "#00d4ff" : "#cbd5e1";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "#E87DB3" : "rgba(255,255,255,0.18)";
+            (e.currentTarget as HTMLButtonElement).style.color = isBookmarked ? "#E87DB3" : "#cbd5e1";
           }}
         >
           <Bookmark
             size={14}
             style={{
-              fill: isBookmarked ? "#00d4ff" : "none",
-              stroke: isBookmarked ? "#00d4ff" : "currentColor",
+              fill: isBookmarked ? "#E87DB3" : "none",
+              stroke: isBookmarked ? "#E87DB3" : "currentColor",
             }}
           />
         </button>
@@ -894,13 +874,13 @@ function GalleryCard({
               width: "26px",
               height: "26px",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+              background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                      color: "#000000",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "11px",
               fontWeight: 700,
-              color: "white",
               flexShrink: 0,
             }}
           >
@@ -1119,7 +1099,7 @@ export default function ExplorePage() {
             justifyContent: "space-between",
             padding: "10px 16px",
             borderRadius: "12px",
-            background: "linear-gradient(135deg, rgba(239, 68, 68, 0.10) 0%, rgba(99, 102, 241, 0.10) 100%)",
+            background: "linear-gradient(135deg, rgba(239, 68, 68, 0.10) 0%, rgba(148, 109, 240, 0.10) 100%)",
             border: "1px solid rgba(239, 68, 68, 0.3)",
             gap: "12px",
             flexWrap: "wrap",
@@ -1158,7 +1138,7 @@ export default function ExplorePage() {
             style={{
               padding: "7px 16px",
               borderRadius: "9999px",
-              background: "linear-gradient(135deg, #ef4444 0%, #6366f1 100%)",
+              background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
               border: "none",
               color: "#ffffff",
               fontSize: "12px",

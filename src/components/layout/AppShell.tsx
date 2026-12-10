@@ -34,7 +34,29 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
       <AppDrawer />
 
       {/* Right Main Content Area */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100vh", overflow: "hidden" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100vh", overflow: "hidden", position: "relative" }}>
+        {/* Mobile-parity top-left ambient glow (non-interactive, dark mode only) */}
+        {colors.isDark && (
+          <img
+            src="/bg_glow.svg"
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-260px",
+              top: "-230px",
+              width: "665px",
+              height: "665px",
+              transform: "rotate(-45deg)",
+              filter: "blur(36px)",
+              opacity: 0.85,
+              mixBlendMode: "screen",
+              pointerEvents: "none",
+              userSelect: "none",
+              zIndex: 35,
+            }}
+          />
+        )}
         <TopBar />
         <div style={{ flex: 1, overflowY: "auto", position: "relative", display: "flex", flexDirection: "column", background: colors.background }}>
           {children}

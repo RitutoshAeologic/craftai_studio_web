@@ -117,7 +117,7 @@ export default function AspectRatioDropdown({
             padding: "6px",
             zIndex: 1000,
             boxShadow: S.isDark
-              ? "0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 212, 255, 0.1)"
+              ? "0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(232, 125, 179, 0.1)"
               : "0 16px 40px rgba(15, 23, 42, 0.15)",
             minWidth: "220px",
             backdropFilter: "blur(12px)",
@@ -144,7 +144,7 @@ export default function AspectRatioDropdown({
                     justifyContent: "space-between",
                     padding: "8px 10px",
                     borderRadius: "8px",
-                    background: isSelected ? (S.isDark ? "rgba(0, 212, 255, 0.12)" : "rgba(99, 102, 241, 0.12)") : "transparent",
+                    background: isSelected ? (S.isDark ? "rgba(232, 125, 179, 0.12)" : "rgba(148, 109, 240, 0.12)") : "transparent",
                     border: "none",
                     cursor: "pointer",
                     textAlign: "left",
@@ -170,7 +170,7 @@ export default function AspectRatioDropdown({
                         width: "28px",
                         height: "28px",
                         borderRadius: "6px",
-                        background: isSelected ? (S.isDark ? "rgba(0, 212, 255, 0.2)" : "rgba(99, 102, 241, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)"),
+                        background: isSelected ? (S.isDark ? "rgba(232, 125, 179, 0.2)" : "rgba(148, 109, 240, 0.15)") : (S.isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)"),
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

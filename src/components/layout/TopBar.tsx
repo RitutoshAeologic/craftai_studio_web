@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, LogOut, Palette, CheckCircle2 } from "lucide-react";
+import { LogOut, Palette, CheckCircle2 } from "lucide-react";
+import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -79,13 +80,14 @@ export default function TopBar() {
                 background: colors.surfaceLight,
                 border: `1px solid ${colors.border}`,
                 color: colors.textSecondary,
-                fontSize: "11px",
+                fontSize: "12px",
                 fontWeight: 600,
-                padding: "5px 8px",
-                borderRadius: "8px",
+                height: "32px",
+                padding: "0 14px",
+                borderRadius: "38px",
                 cursor: "pointer",
                 outline: "none",
-                maxWidth: "150px",
+                maxWidth: "170px",
               }}
             >
               <option value="obsidian">Deep Obsidian (Dark)</option>
@@ -102,11 +104,11 @@ export default function TopBar() {
               title="Notifications"
               aria-expanded={notifOpen}
               style={{
-                width: "34px",
-                height: "34px",
-                borderRadius: "8px",
+                width: "36px",
+                height: "36px",
+                borderRadius: "14px",
                 background: notifOpen ? colors.surfaceLight : "transparent",
-                border: `1px solid ${notifOpen ? colors.primary : colors.borderLight}`,
+                border: `1px solid ${notifOpen ? colors.primary : "transparent"}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -120,10 +122,10 @@ export default function TopBar() {
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.color = notifOpen ? colors.primary : colors.textMuted;
-                (e.currentTarget as HTMLButtonElement).style.borderColor = notifOpen ? colors.primary : colors.borderLight;
+                (e.currentTarget as HTMLButtonElement).style.borderColor = notifOpen ? colors.primary : "transparent";
               }}
             >
-              <Bell size={15} />
+              <NavBellIcon size={18} />
             </button>
             {notifOpen && (
               <div
@@ -168,13 +170,13 @@ export default function TopBar() {
                 width: "32px",
                 height: "32px",
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "12px",
                 fontWeight: 700,
-                color: "white",
+                color: "#000000",
                 flexShrink: 0,
               }}
             >
@@ -209,24 +211,24 @@ export default function TopBar() {
               alignItems: "center",
               gap: "6px",
               height: "32px",
-              padding: "0 12px",
-              borderRadius: "8px",
-              background: "rgba(239, 68, 68, 0.08)",
-              border: "1px solid rgba(239, 68, 68, 0.25)",
+              padding: "0 14px",
+              borderRadius: "38px",
+              background: colors.surfaceLight,
+              border: `1px solid ${colors.border}`,
               color: colors.isDark ? "#f87171" : "#dc2626",
               fontSize: "12px",
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.18)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "#ef4444";
-              (e.currentTarget as HTMLButtonElement).style.color = "#ffffff";
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(248, 113, 113, 0.18)";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "#f87171";
+              (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#ffffff" : "#991b1b";
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.08)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(239, 68, 68, 0.25)";
+              (e.currentTarget as HTMLButtonElement).style.background = colors.surfaceLight;
+              (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
               (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#f87171" : "#dc2626";
             }}
           >

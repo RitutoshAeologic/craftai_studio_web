@@ -136,7 +136,7 @@ export function PhotoColorizer({
           <h2 style={{ fontSize: '20px', fontWeight: 700, color: S.textPrimary, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
             <Palette size={22} style={{ color: S.primary }} />
             Vintage Photo Colorizer
-            <span style={{ fontSize: '11px', background: 'rgba(99, 102, 241, 0.15)', color: S.primary, border: '1px solid rgba(99, 102, 241, 0.3)', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
+            <span style={{ fontSize: '11px', background: 'rgba(148, 109, 240, 0.15)', color: S.primary, border: '1px solid rgba(148, 109, 240, 0.3)', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
               DDColor Neural • 0 Cr Free
             </span>
           </h2>
@@ -266,7 +266,7 @@ export function PhotoColorizer({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              border: '2px dashed rgba(99, 102, 241, 0.25)',
+              border: '2px dashed rgba(148, 109, 240, 0.25)',
               borderRadius: '14px',
               margin: '16px',
               transition: 'border-color 0.2s ease',
@@ -277,7 +277,7 @@ export function PhotoColorizer({
                 width: '64px',
                 height: '64px',
                 borderRadius: '16px',
-                background: 'rgba(99, 102, 241, 0.1)',
+                background: 'rgba(148, 109, 240, 0.1)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -446,7 +446,7 @@ export function PhotoColorizer({
               style={{
                 width: '42px',
                 height: '42px',
-                border: `3px solid rgba(99, 102, 241, 0.2)`,
+                border: `3px solid rgba(148, 109, 240, 0.2)`,
                 borderTopColor: S.primary,
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',

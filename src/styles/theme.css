@@ -5,17 +5,17 @@
 
 :root {
   /* Brand Accents */
-  --brand-primary: #6366F1;
-  --brand-secondary: #8B5CF6;
-  --brand-vip: #A855F7;
-  --accent-cyan: #06B6D4;
+  --brand-primary: #E87DB3;
+  --brand-secondary: #946DF0;
+  --brand-vip: #F3B178;
+  --accent-cyan: #F3B178;
   --accent-success: #10B981;
-  --accent-warning: #F59E0B;
-  --accent-error: #EF4444;
+  --accent-warning: #F3B178;
+  --accent-error: #F87171;
 
   /* AI Gradients */
-  --grad-ai-cosmic: linear-gradient(135deg, #8B5CF6 0%, #6366F1 50%, #06B6D4 100%);
-  --grad-glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(99, 102, 241, 0.1) 100%);
+  --grad-ai-cosmic: linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%);
+  --grad-glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(232, 125, 179, 0.1) 100%);
 
   /* Light Theme (Luminous Aurora Default) */
   --bg-canvas: #F8FAFC;
@@ -37,20 +37,20 @@
 [data-theme="obsidian"],
 [data-theme="defaultDark"],
 [data-theme="cyberpunk"] {
-  /* Dark Theme: Deep Obsidian */
-  --bg-canvas: #0B0D14;
-  --bg-surface: #161B26;
-  --bg-surface-elevated: #121622;
-  --bg-surface-muted: #1F2636;
-  --border-default: #283245;
-  --border-subtle: #1C2230;
-  --glass-surface: rgba(22, 27, 38, 0.80);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --grad-glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-tertiary: #475569;
+  /* Dark Theme: CraftAI Pure Black & Glass */
+  --bg-canvas: #000000;
+  --bg-surface: #0E0E0E;
+  --bg-surface-elevated: #141414;
+  --bg-surface-muted: rgba(140, 140, 140, 0.20);
+  --border-default: #1C1C1C;
+  --border-subtle: #1C1C1C;
+  --glass-surface: rgba(80, 80, 80, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --grad-glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(232, 125, 179, 0.06) 100%);
+  --text-primary: #FFFFFF;
+  --text-secondary: #DDDDDD;
+  --text-muted: #AAAAAA;
+  --text-tertiary: #777777;
 }
 
 [data-theme="light"],

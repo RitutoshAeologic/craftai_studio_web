@@ -275,8 +275,8 @@ export function TrendingTemplatesDrawer() {
                 style={{
                   width: '32px',
                   height: '32px',
-                  border: '3px solid rgba(0, 212, 255, 0.2)',
-                  borderTopColor: '#00d4ff',
+                  border: '3px solid rgba(232, 125, 179, 0.2)',
+                  borderTopColor: '#E87DB3',
                   borderRadius: '50%',
                   animation: 'spin 0.8s linear infinite',
                 }}
@@ -322,7 +322,7 @@ export function TrendingTemplatesDrawer() {
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)';
                     (e.currentTarget as HTMLDivElement).style.boxShadow = '0 12px 28px rgba(0, 0, 0, 0.45)';
-                    (e.currentTarget as HTMLDivElement).style.borderColor = '#00d4ff';
+                    (e.currentTarget as HTMLDivElement).style.borderColor = '#E87DB3';
                   }}
                   onMouseLeave={(e) => {
                     (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)';
@@ -380,12 +380,12 @@ export function TrendingTemplatesDrawer() {
                       right: '8px',
                       padding: '3px 7px',
                       borderRadius: '9999px',
-                      background: 'rgba(0, 212, 255, 0.15)',
+                      background: 'rgba(232, 125, 179, 0.15)',
                       backdropFilter: 'blur(4px)',
-                      color: '#00d4ff',
+                      color: '#E87DB3',
                       fontSize: '10px',
                       fontWeight: 700,
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      border: '1px solid rgba(232, 125, 179, 0.3)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '3px',
@@ -437,7 +437,7 @@ export function TrendingTemplatesDrawer() {
                       <span>{item.model}</span>
                       <span
                         style={{
-                          color: '#00d4ff',
+                          color: '#E87DB3',
                           fontWeight: 700,
                           display: 'flex',
                           alignItems: 'center',

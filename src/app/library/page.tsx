@@ -203,8 +203,8 @@ export default function LibraryPage() {
               gap: "6px",
               padding: "6px 12px",
               borderRadius: "9999px",
-              background: "rgba(0, 212, 255, 0.08)",
-              border: "1px solid rgba(0, 212, 255, 0.25)",
+              background: "rgba(232, 125, 179, 0.08)",
+              border: "1px solid rgba(232, 125, 179, 0.25)",
               color: S.cyan,
               fontSize: "12px",
               fontWeight: 600,
@@ -222,9 +222,9 @@ export default function LibraryPage() {
               alignItems: "center",
               gap: "6px",
               padding: "7px 14px",
-              borderRadius: "8px",
-              background: S.primary,
-              color: "#ffffff",
+              borderRadius: "38px",
+              background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+              color: "#000000",
               fontSize: "12px",
               fontWeight: 700,
               textDecoration: "none",
@@ -317,9 +317,9 @@ export default function LibraryPage() {
               style={{
                 marginTop: "10px",
                 padding: "8px 18px",
-                borderRadius: "8px",
-                background: S.primary,
-                color: "#ffffff",
+                borderRadius: "38px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+                color: "#000000",
                 fontSize: "13px",
                 fontWeight: 600,
                 textDecoration: "none",
@@ -395,7 +395,7 @@ export default function LibraryPage() {
                           fontSize: "10px",
                           fontWeight: 700,
                           color: item.is_download_unlocked ? S.success : S.cyan,
-                          border: `1px solid ${item.is_download_unlocked ? "rgba(16,185,129,0.4)" : "rgba(0,212,255,0.4)"}`,
+                          border: `1px solid ${item.is_download_unlocked ? "rgba(16,185,129,0.4)" : "rgba(232, 125, 179,0.4)"}`,
                         }}
                       >
                         {item.is_download_unlocked ? "Unlocked (4K Ready)" : "Cloud Saved (Free)"}
@@ -578,8 +578,8 @@ export default function LibraryPage() {
 
             <div
               style={{
-                background: "rgba(99, 102, 241, 0.08)",
-                border: "1px solid rgba(99, 102, 241, 0.25)",
+                background: "rgba(148, 109, 240, 0.08)",
+                border: "1px solid rgba(148, 109, 240, 0.25)",
                 borderRadius: "10px",
                 padding: "12px",
                 fontSize: "12px",
@@ -633,7 +633,7 @@ export default function LibraryPage() {
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "6px",
-                  boxShadow: "0 0 16px rgba(99, 102, 241, 0.4)",
+                  boxShadow: "0 0 16px rgba(148, 109, 240, 0.4)",
                 }}
               >
                 <Download size={14} />

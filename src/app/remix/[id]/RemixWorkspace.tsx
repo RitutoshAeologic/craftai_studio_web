@@ -290,7 +290,7 @@ export default function RemixWorkspace({
                 cursor: "pointer",
                 transition: "all 0.15s",
               }}
-              onMouseEnter={(e) => (e.currentTarget as HTMLButtonElement).style.borderColor = "#00d4ff"}
+              onMouseEnter={(e) => (e.currentTarget as HTMLButtonElement).style.borderColor = "#E87DB3"}
               onMouseLeave={(e) => (e.currentTarget as HTMLButtonElement).style.borderColor = S.borderLight}
             >
               <ArrowLeft size={13} />
@@ -302,7 +302,7 @@ export default function RemixWorkspace({
             <span style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", letterSpacing: "0.06em", textTransform: "uppercase" }}>
               Active Mode
             </span>
-            <span style={{ fontSize: "12px", color: "#a5b4fc", background: "rgba(99, 102, 241, 0.12)", padding: "2px 8px", borderRadius: "6px", fontWeight: 600 }}>
+            <span style={{ fontSize: "12px", color: "#946DF0", background: "rgba(148, 109, 240, 0.12)", padding: "2px 8px", borderRadius: "6px", fontWeight: 600 }}>
               Image-to-Image Remix
             </span>
           </div>
@@ -310,7 +310,7 @@ export default function RemixWorkspace({
 
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: S.textSecondary }}>
-            <Sliders size={13} style={{ color: "#00d4ff" }} />
+            <Sliders size={13} style={{ color: "#E87DB3" }} />
             <span>Anchor Weight: {Math.round(styleWeight * 100)}%</span>
           </div>
           <input
@@ -320,7 +320,7 @@ export default function RemixWorkspace({
             step="0.05"
             value={styleWeight}
             onChange={(e) => setStyleWeight(parseFloat(e.target.value))}
-            style={{ width: "90px", accentColor: "#00d4ff", cursor: "pointer" }}
+            style={{ width: "90px", accentColor: "#E87DB3", cursor: "pointer" }}
           />
         </div>
       </div>
@@ -342,9 +342,9 @@ export default function RemixWorkspace({
               flex: 1,
               padding: "8px 12px",
               borderRadius: "8px",
-              background: activeMobileTab === "canvas" ? "rgba(0, 212, 255, 0.12)" : S.surfaceLight,
-              border: activeMobileTab === "canvas" ? "1px solid rgba(0, 212, 255, 0.4)" : `1px solid ${S.borderLight}`,
-              color: activeMobileTab === "canvas" ? "#00d4ff" : S.textSecondary,
+              background: activeMobileTab === "canvas" ? "rgba(232, 125, 179, 0.12)" : S.surfaceLight,
+              border: activeMobileTab === "canvas" ? "1px solid rgba(232, 125, 179, 0.4)" : `1px solid ${S.borderLight}`,
+              color: activeMobileTab === "canvas" ? "#E87DB3" : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
               display: "flex",
@@ -365,9 +365,9 @@ export default function RemixWorkspace({
               flex: 1,
               padding: "8px 12px",
               borderRadius: "8px",
-              background: activeMobileTab === "assistant" ? "rgba(0, 212, 255, 0.12)" : S.surfaceLight,
-              border: activeMobileTab === "assistant" ? "1px solid rgba(0, 212, 255, 0.4)" : `1px solid ${S.borderLight}`,
-              color: activeMobileTab === "assistant" ? "#00d4ff" : S.textSecondary,
+              background: activeMobileTab === "assistant" ? "rgba(232, 125, 179, 0.12)" : S.surfaceLight,
+              border: activeMobileTab === "assistant" ? "1px solid rgba(232, 125, 179, 0.4)" : `1px solid ${S.borderLight}`,
+              color: activeMobileTab === "assistant" ? "#E87DB3" : S.textSecondary,
               fontSize: "13px",
               fontWeight: 600,
               display: "flex",
@@ -386,7 +386,7 @@ export default function RemixWorkspace({
                 width: "6px",
                 height: "6px",
                 borderRadius: "50%",
-                background: "#00d4ff",
+                background: "#E87DB3",
                 display: "inline-block",
               }} />
             )}
@@ -421,12 +421,12 @@ export default function RemixWorkspace({
                 maxWidth: "540px",
                 aspectRatio: "1/1",
                 borderRadius: "16px",
-                border: "1px solid rgba(0, 212, 255, 0.25)",
+                border: "1px solid rgba(232, 125, 179, 0.25)",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: "0 0 32px rgba(0, 212, 255, 0.15)",
+                boxShadow: "0 0 32px rgba(232, 125, 179, 0.15)",
                 padding: "24px",
                 textAlign: "center",
               }}
@@ -436,13 +436,13 @@ export default function RemixWorkspace({
                   width: "48px",
                   height: "48px",
                   borderRadius: "50%",
-                  border: "3px solid #00d4ff",
+                  border: "3px solid #E87DB3",
                   borderTopColor: "transparent",
                   animation: "spin 0.8s linear infinite",
                   marginBottom: "16px",
                 }}
               />
-              <p style={{ color: "#00d4ff", fontSize: "15px", fontWeight: 700, margin: "0 0 6px" }}>
+              <p style={{ color: "#E87DB3", fontSize: "15px", fontWeight: 700, margin: "0 0 6px" }}>
                 Synthesizing Image Remix...
               </p>
               <p style={{ color: S.textSecondary, fontSize: "12px", margin: 0 }}>
@@ -483,9 +483,9 @@ export default function RemixWorkspace({
                   borderRadius: "6px",
                   background: "rgba(0,0,0,0.8)",
                   backdropFilter: "blur(8px)",
-                  border: "1px solid rgba(0,212,255,0.3)",
+                  border: "1px solid rgba(232, 125, 179,0.3)",
                   fontSize: "11px",
-                  color: "#00d4ff",
+                  color: "#E87DB3",
                   fontWeight: 600,
                   display: "flex",
                   alignItems: "center",
@@ -509,10 +509,10 @@ export default function RemixWorkspace({
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 16px",
-                background: "rgba(0, 212, 255, 0.12)",
-                border: "1px solid rgba(0, 212, 255, 0.35)",
+                background: "rgba(232, 125, 179, 0.12)",
+                border: "1px solid rgba(232, 125, 179, 0.35)",
                 borderRadius: "8px",
-                color: "#00d4ff",
+                color: "#E87DB3",
                 fontSize: "13px",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -532,7 +532,7 @@ export default function RemixWorkspace({
             style={{
               width: "6px",
               cursor: "col-resize",
-              background: isResizing ? "#00d4ff" : "transparent",
+              background: isResizing ? "#E87DB3" : "transparent",
               position: "relative",
               zIndex: 30,
               transition: "background 0.15s",
@@ -542,7 +542,7 @@ export default function RemixWorkspace({
               justifyContent: "center",
             }}
             onMouseEnter={(e) => {
-              if (!isResizing) (e.currentTarget as HTMLDivElement).style.background = "rgba(0, 212, 255, 0.4)";
+              if (!isResizing) (e.currentTarget as HTMLDivElement).style.background = "rgba(232, 125, 179, 0.4)";
             }}
             onMouseLeave={(e) => {
               if (!isResizing) (e.currentTarget as HTMLDivElement).style.background = "transparent";
@@ -595,7 +595,7 @@ export default function RemixWorkspace({
                 Conversational prompt tuning
               </p>
             </div>
-            <span style={{ fontSize: "11px", color: "#00d4ff", background: "rgba(0,212,255,0.08)", padding: "2px 8px", borderRadius: "10px" }}>
+            <span style={{ fontSize: "11px", color: "#E87DB3", background: "rgba(232,125,179,0.08)", padding: "2px 8px", borderRadius: "10px" }}>
               Remix Active
             </span>
           </div>
@@ -626,8 +626,8 @@ export default function RemixWorkspace({
                     maxWidth: "90%",
                     padding: "9px 13px",
                     borderRadius: msg.role === "user" ? "14px 14px 2px 14px" : "14px 14px 14px 2px",
-                    background: msg.role === "user" ? (S.isDark ? "#1e293b" : S.surfaceLight) : "rgba(0,212,255,0.05)",
-                    border: msg.role === "user" ? `1px solid ${S.borderLight}` : "1px solid rgba(0,212,255,0.18)",
+                    background: msg.role === "user" ? (S.isDark ? "#161616" : S.surfaceLight) : "rgba(232, 125, 179,0.05)",
+                    border: msg.role === "user" ? `1px solid ${S.borderLight}` : "1px solid rgba(232, 125, 179,0.18)",
                     fontSize: "12px",
                     lineHeight: "1.5",
                     color: msg.role === "user" ? S.textPrimary : S.textSecondary,
@@ -665,7 +665,7 @@ export default function RemixWorkspace({
                     transition: "all 0.12s",
                   }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "#00d4ff";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "#E87DB3";
                     (e.currentTarget as HTMLButtonElement).style.color = S.textPrimary;
                   }}
                   onMouseLeave={(e) => {
@@ -716,9 +716,9 @@ export default function RemixWorkspace({
                 width: "100%",
                 padding: "12px",
                 borderRadius: "10px",
-                background: generating ? "rgba(99, 102, 241, 0.4)" : "#6366f1",
+                background: generating ? "rgba(232, 125, 179, 0.35)" : "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                color: generating ? "#ffffff" : "#000000",
                 border: "none",
-                color: "#ffffff",
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: generating ? "not-allowed" : "pointer",
@@ -726,7 +726,7 @@ export default function RemixWorkspace({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                boxShadow: generating ? "none" : "0 0 16px rgba(99, 102, 241, 0.4)",
+                boxShadow: generating ? "none" : "0 0 16px rgba(148, 109, 240, 0.4)",
                 transition: "all 0.15s",
               }}
             >

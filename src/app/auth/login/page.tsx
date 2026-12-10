@@ -83,7 +83,7 @@ export default function LoginPage() {
           backdropFilter: "blur(16px)",
           WebkitBackdropFilter: "blur(16px)",
           boxShadow: colors.isDark
-            ? "0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,242,254,0.05)"
+            ? "0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(232, 125, 179,0.05)"
             : "0 20px 50px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05)",
           padding: "40px 36px",
         }}
@@ -112,11 +112,11 @@ export default function LoginPage() {
             marginBottom: "20px",
             borderRadius: "12px",
             background: colors.isDark
-              ? "linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(99, 102, 241, 0.2) 100%)"
-              : "rgba(99, 102, 241, 0.08)",
+              ? "linear-gradient(135deg, rgba(232, 125, 179, 0.15) 0%, rgba(148, 109, 240, 0.2) 100%)"
+              : "rgba(148, 109, 240, 0.08)",
             border: colors.isDark
-              ? "1px solid rgba(0, 212, 255, 0.4)"
-              : "1px solid rgba(99, 102, 241, 0.25)",
+              ? "1px solid rgba(232, 125, 179, 0.4)"
+              : "1px solid rgba(148, 109, 240, 0.25)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -125,21 +125,21 @@ export default function LoginPage() {
             fontSize: "14px",
             fontWeight: 700,
             cursor: "pointer",
-            boxShadow: colors.isDark ? "0 0 20px rgba(0, 212, 255, 0.2)" : "none",
+            boxShadow: colors.isDark ? "0 0 20px rgba(232, 125, 179, 0.2)" : "none",
             transition: "all 0.15s",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = colors.isDark ? "#00d4ff" : colors.primary;
+            (e.currentTarget as HTMLButtonElement).style.borderColor = colors.isDark ? "#E87DB3" : colors.primary;
             (e.currentTarget as HTMLButtonElement).style.boxShadow = colors.isDark
-              ? "0 0 25px rgba(0, 212, 255, 0.35)"
-              : "0 4px 14px rgba(99, 102, 241, 0.15)";
+              ? "0 0 25px rgba(232, 125, 179, 0.35)"
+              : "0 4px 14px rgba(148, 109, 240, 0.15)";
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.borderColor = colors.isDark
-              ? "rgba(0, 212, 255, 0.4)"
-              : "rgba(99, 102, 241, 0.25)";
+              ? "rgba(232, 125, 179, 0.4)"
+              : "rgba(148, 109, 240, 0.25)";
             (e.currentTarget as HTMLButtonElement).style.boxShadow = colors.isDark
-              ? "0 0 20px rgba(0, 212, 255, 0.2)"
+              ? "0 0 20px rgba(232, 125, 179, 0.2)"
               : "none";
           }}
         >
@@ -166,8 +166,8 @@ export default function LoginPage() {
         <div style={{
           marginBottom: "24px",
           padding: "16px",
-          background: "rgba(99,102,241,0.06)",
-          border: "1px solid rgba(99,102,241,0.2)",
+          background: "rgba(148, 109, 240,0.06)",
+          border: "1px solid rgba(148, 109, 240,0.2)",
           borderRadius: "12px",
         }}>
           <div className="flex flex-col gap-3">
@@ -341,11 +341,11 @@ export default function LoginPage() {
             <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
               <div style={{
                 width: "40px", height: "40px", borderRadius: "10px",
-                background: "rgba(99, 102, 241, 0.15)",
-                border: "1px solid rgba(99, 102, 241, 0.3)",
+                background: "rgba(148, 109, 240, 0.15)",
+                border: "1px solid rgba(148, 109, 240, 0.3)",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
-                <AlertCircle size={20} style={{ color: "#818cf8" }} />
+                <AlertCircle size={20} style={{ color: "#E87DB3" }} />
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#ffffff" }}>
@@ -386,8 +386,8 @@ export default function LoginPage() {
                 style={{
                   width: "100%",
                   padding: "12px",
-                  borderRadius: "10px",
-                  background: "#00d4ff",
+                  borderRadius: "38px",
+                  background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
                   color: "#000000",
                   fontSize: "13px",
@@ -397,7 +397,7 @@ export default function LoginPage() {
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "6px",
-                  boxShadow: "0 0 20px rgba(0,212,255,0.4)",
+                  boxShadow: "0 0 20px rgba(232,125,179,0.35)",
                 }}
               >
                 <Sparkles size={14} />
@@ -412,7 +412,7 @@ export default function LoginPage() {
                   padding: "10px",
                   borderRadius: "10px",
                   background: "transparent",
-                  border: "1px solid #334155",
+                  border: "1px solid #262626",
                   color: "#94a3b8",
                   fontSize: "12px",
                   fontWeight: 500,

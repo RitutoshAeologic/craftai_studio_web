@@ -35,7 +35,7 @@ export function DeleteConfirmationModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#121218] border border-[#2E2E3E] rounded-2xl p-6 shadow-2xl relative overflow-hidden"
+        className="w-full max-w-md bg-[#0E0E0E] border border-[#2E2E3E] rounded-2xl p-6 shadow-2xl relative overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}

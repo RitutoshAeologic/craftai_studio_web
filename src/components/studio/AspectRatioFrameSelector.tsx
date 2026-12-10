@@ -97,10 +97,10 @@ export default function AspectRatioFrameSelector({
             fontSize: "12px",
             color: S.cyan,
             fontWeight: 600,
-            background: "rgba(0, 212, 255, 0.08)",
+            background: "rgba(232, 125, 179, 0.08)",
             padding: "2px 8px",
             borderRadius: "6px",
-            border: "1px solid rgba(0, 212, 255, 0.2)",
+            border: "1px solid rgba(232, 125, 179, 0.2)",
           }}
         >
           {currentOption.ratioLabel}
@@ -125,7 +125,7 @@ export default function AspectRatioFrameSelector({
               key={opt.id}
               onClick={() => onSelectRatio(opt.id)}
               style={{
-                background: isSelected ? "rgba(0, 212, 255, 0.12)" : "rgba(255, 255, 255, 0.03)",
+                background: isSelected ? "rgba(232, 125, 179, 0.12)" : "rgba(255, 255, 255, 0.03)",
                 border: isSelected ? `2px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
                 borderRadius: "12px",
                 padding: "10px 6px",
@@ -135,7 +135,7 @@ export default function AspectRatioFrameSelector({
                 justifyContent: "center",
                 gap: "6px",
                 cursor: "pointer",
-                boxShadow: isSelected ? "0 0 16px rgba(0, 212, 255, 0.25)" : "none",
+                boxShadow: isSelected ? "0 0 16px rgba(232, 125, 179, 0.25)" : "none",
                 transition: "all 0.15s ease",
               }}
             >
@@ -146,7 +146,7 @@ export default function AspectRatioFrameSelector({
                   height: `${opt.iconHeight}px`,
                   borderRadius: "3px",
                   border: isSelected ? `2px solid ${S.cyan}` : "1.5px solid #94a3b8",
-                  background: isSelected ? "rgba(0, 212, 255, 0.2)" : "transparent",
+                  background: isSelected ? "rgba(232, 125, 179, 0.2)" : "transparent",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

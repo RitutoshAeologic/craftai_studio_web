@@ -4,14 +4,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Home,
-  LayoutGrid,
-  Heart,
-  Sliders,
-  Sparkles,
-  History,
-  Flame,
-} from 'lucide-react';
+  CraftSparkleIcon,
+  NavHomeIcon,
+  NavExploreIcon,
+  NavHeartIcon,
+  NavToolsIcon,
+  NavHistoryIcon,
+  NavTrendingIcon,
+} from '@/components/ui/DesignerIcons';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrawer } from '@/context/DrawerContext';
 
@@ -27,11 +27,11 @@ interface NavDockItem {
  * History is placed at the final position as requested.
  */
 const MAIN_NAV_ITEMS: NavDockItem[] = [
-  { id: 'home', label: 'Home', href: '/', icon: Home },
-  { id: 'explore', label: 'Explore Community', href: '/explore', icon: LayoutGrid },
-  { id: 'favorites', label: 'Saved Favorites', href: '/saved', icon: Heart },
-  { id: 'tools', label: 'Creative Tools', href: '/tools', icon: Sliders },
-  { id: 'history', label: 'Generation History', href: '/library', icon: History },
+  { id: 'home', label: 'Home', href: '/', icon: NavHomeIcon },
+  { id: 'explore', label: 'Explore Community', href: '/explore', icon: NavExploreIcon },
+  { id: 'favorites', label: 'Saved Favorites', href: '/saved', icon: NavHeartIcon },
+  { id: 'tools', label: 'Creative Tools', href: '/tools', icon: NavToolsIcon },
+  { id: 'history', label: 'Generation History', href: '/library', icon: NavHistoryIcon },
 ];
 
 export default function BottomNavDock() {
@@ -77,15 +77,15 @@ export default function BottomNavDock() {
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
-          padding: '6px 10px',
-          background: colors.glassSurface || (colors.isDark ? 'rgba(18, 18, 24, 0.88)' : 'rgba(255, 255, 255, 0.82)'),
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: `1px solid ${colors.glassBorder || (colors.isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(99, 102, 241, 0.20)')}`,
-          borderRadius: '9999px',
+          padding: '6px',
+          background: colors.glassSurface || (colors.isDark ? 'rgba(80, 80, 80, 0.55)' : 'rgba(255, 255, 255, 0.82)'),
+          backdropFilter: 'blur(25px)',
+          WebkitBackdropFilter: 'blur(25px)',
+          border: `1px solid ${colors.glassBorder || (colors.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(148, 109, 240, 0.20)')}`,
+          borderRadius: '38px',
           boxShadow: colors.isDark
             ? '0 12px 40px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.15)'
-            : '0 12px 32px rgba(15, 23, 42, 0.10), 0 0 1px rgba(99, 102, 241, 0.20)',
+            : '0 12px 32px rgba(15, 23, 42, 0.10), 0 0 1px rgba(148, 109, 240, 0.20)',
         }}
       >
         {MAIN_NAV_ITEMS.map((item) => {
@@ -149,7 +149,7 @@ export default function BottomNavDock() {
                   height: '40px',
                   borderRadius: '9999px',
                   background: active
-                    ? (colors.isDark ? 'rgba(99, 102, 241, 0.22)' : 'rgba(99, 102, 241, 0.14)')
+                    ? (colors.isDark ? 'rgba(232, 125, 179, 0.22)' : 'rgba(148, 109, 240, 0.14)')
                     : isHovered
                     ? (colors.isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)')
                     : 'transparent',
@@ -160,7 +160,7 @@ export default function BottomNavDock() {
                     ? colors.primary
                     : isHovered
                     ? colors.textPrimary
-                    : colors.textSecondary,
+                    : colors.textMuted,
                   textDecoration: 'none',
                   transform: isHovered ? 'scale(1.08)' : 'scale(1)',
                   transition: 'all 0.15s ease',
@@ -234,26 +234,27 @@ export default function BottomNavDock() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '40px',
-            height: '40px',
+            width: '42px',
+            height: '42px',
             borderRadius: '50%',
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.4)',
-            color: '#ef4444',
+            background: colors.glassSurface || (colors.isDark ? 'rgba(80, 80, 80, 0.55)' : 'rgba(255, 255, 255, 0.82)'),
+            backdropFilter: 'blur(25px)',
+            WebkitBackdropFilter: 'blur(25px)',
+            border: `1px solid ${colors.glassBorder || 'rgba(255, 255, 255, 0.14)'}`,
+            color: colors.textMuted,
             cursor: 'pointer',
-            boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25)',
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.08)';
-            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239, 68, 68, 0.25)';
+            (e.currentTarget as HTMLButtonElement).style.color = colors.primary;
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)';
-            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239, 68, 68, 0.15)';
+            (e.currentTarget as HTMLButtonElement).style.color = colors.textMuted;
           }}
         >
-          <Flame size={19} />
+          <NavTrendingIcon size={19} />
         </button>
       </div>
 
@@ -311,24 +312,25 @@ export default function BottomNavDock() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '7px',
-            padding: '9px 18px',
-            borderRadius: '9999px',
-            background: 'var(--grad-ai-cosmic, linear-gradient(135deg, #8B5CF6 0%, #6366F1 50%, #06B6D4 100%))',
-            color: '#ffffff',
+            gap: '8px',
+            height: '42px',
+            padding: '0 18px',
+            borderRadius: '38px',
+            background: 'var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))',
+            color: '#000000',
             textDecoration: 'none',
             fontSize: '13px',
-            fontWeight: 700,
+            fontWeight: 600,
             boxShadow: isStudioActive
-              ? '0 0 28px rgba(6, 182, 212, 0.65)'
-              : '0 6px 22px rgba(99, 102, 241, 0.45)',
-            border: '1px solid rgba(255, 255, 255, 0.25)',
+              ? '0 0 28px rgba(232, 125, 179, 0.55)'
+              : '0 6px 22px rgba(148, 109, 240, 0.35)',
+            border: 'none',
             transform: generateHovered ? 'scale(1.05)' : 'scale(1)',
             transition: 'transform 0.15s ease, box-shadow 0.15s ease',
             cursor: 'pointer',
           }}
         >
-          <Sparkles size={16} />
+          <CraftSparkleIcon size={18} />
           <span>Generate</span>
         </Link>
       </div>

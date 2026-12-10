@@ -116,10 +116,10 @@ export default function ArtisticStylePresetBar({
             fontSize: "12px",
             color: S.cyan,
             fontWeight: 600,
-            background: "rgba(0, 212, 255, 0.08)",
+            background: "rgba(232, 125, 179, 0.08)",
             padding: "2px 8px",
             borderRadius: "6px",
-            border: "1px solid rgba(0, 212, 255, 0.2)",
+            border: "1px solid rgba(232, 125, 179, 0.2)",
           }}
         >
           {activePreset.name}
@@ -160,7 +160,7 @@ export default function ArtisticStylePresetBar({
                 cursor: "pointer",
                 position: "relative",
                 boxShadow: isSelected
-                  ? "0 4px 16px rgba(0, 212, 255, 0.35), 0 0 0 1px rgba(0, 212, 255, 0.4)"
+                  ? "0 4px 16px rgba(232, 125, 179, 0.35), 0 0 0 1px rgba(232, 125, 179, 0.4)"
                   : "0 2px 8px rgba(0, 0, 0, 0.4)",
                 transition: "all 0.15s ease",
                 textAlign: "left",

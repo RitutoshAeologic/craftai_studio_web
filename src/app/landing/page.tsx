@@ -12,8 +12,8 @@ const STATS = [
 ];
 
 const FEATURES = [
-  { icon: Zap, title: "Fast AI Generation", desc: "FLUX.1 Schnell, SDXL Turbo & Photorealism engines tuned for rapid creative iteration.", color: "#00d4ff" },
-  { icon: Shuffle, title: "One-Tap Remix", desc: "Discover community artwork and remix anything with a single prompt modification.", color: "#818cf8" },
+  { icon: Zap, title: "Fast AI Generation", desc: "FLUX.1 Schnell, SDXL Turbo & Photorealism engines tuned for rapid creative iteration.", color: "#E87DB3" },
+  { icon: Shuffle, title: "One-Tap Remix", desc: "Discover community artwork and remix anything with a single prompt modification.", color: "#E87DB3" },
   { icon: ShieldCheck, title: "Prompt Intelligence", desc: "Auto-enhance your ideas with smart prompt refinement for studio-quality outputs.", color: "#10b981" },
   { icon: Globe, title: "Public Gallery", desc: "Publish your best work to the community showcase and earn creator royalties.", color: "#f59e0b" },
 ];
@@ -27,7 +27,7 @@ export default function LandingPage() {
         <div style={{
           position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
           width: "800px", height: "400px", pointerEvents: "none",
-          background: "radial-gradient(ellipse, rgba(0,212,255,0.07) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse, rgba(232, 125, 179,0.07) 0%, transparent 70%)",
         }} />
 
         <div style={{
@@ -37,8 +37,8 @@ export default function LandingPage() {
           <div style={{
             display: "inline-flex", alignItems: "center", gap: "8px",
             padding: "6px 16px", borderRadius: "9999px", marginBottom: "32px",
-            background: "rgba(0,212,255,0.08)",
-            border: "1px solid rgba(0,212,255,0.2)",
+            background: "rgba(232, 125, 179,0.08)",
+            border: "1px solid rgba(232, 125, 179,0.2)",
           }}>
             <Sparkles size={13} style={{ color: S.cyan }} />
             <span style={{ fontSize: "13px", fontWeight: 600, color: S.cyan }}>

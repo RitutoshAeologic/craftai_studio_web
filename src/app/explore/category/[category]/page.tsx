@@ -111,7 +111,7 @@ function CategoryArtworkCard({
           fontSize: "11px",
           fontWeight: 700,
           color: S.cyan,
-          border: "1px solid rgba(0, 212, 255, 0.35)",
+          border: "1px solid rgba(232, 125, 179, 0.35)",
           cursor: "pointer",
           zIndex: 3,
           opacity: hovered ? 1 : 0,
@@ -123,7 +123,7 @@ function CategoryArtworkCard({
           (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
         }}
         onMouseLeave={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0, 212, 255, 0.35)";
+          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(232, 125, 179, 0.35)";
         }}
       >
         {item.category}
@@ -159,20 +159,20 @@ function CategoryArtworkCard({
             width: "30px",
             height: "30px",
             borderRadius: "7px",
-            background: isBookmarked ? "rgba(0, 212, 255, 0.28)" : "rgba(0,0,0,0.75)",
+            background: isBookmarked ? "rgba(232, 125, 179, 0.28)" : "rgba(0,0,0,0.75)",
             backdropFilter: "blur(6px)",
-            border: isBookmarked ? "1.5px solid #00d4ff" : "1px solid rgba(255,255,255,0.18)",
+            border: isBookmarked ? "1.5px solid #E87DB3" : "1px solid rgba(255,255,255,0.18)",
             cursor: "pointer",
-            color: isBookmarked ? "#00d4ff" : "#cbd5e1",
-            boxShadow: isBookmarked ? "0 0 14px rgba(0, 212, 255, 0.55)" : "none",
+            color: isBookmarked ? "#E87DB3" : "#cbd5e1",
+            boxShadow: isBookmarked ? "0 0 14px rgba(232, 125, 179, 0.55)" : "none",
             transition: "all 0.15s",
           }}
         >
           <Bookmark
             size={14}
             style={{
-              fill: isBookmarked ? "#00d4ff" : "none",
-              stroke: isBookmarked ? "#00d4ff" : "currentColor",
+              fill: isBookmarked ? "#E87DB3" : "none",
+              stroke: isBookmarked ? "#E87DB3" : "currentColor",
             }}
           />
         </button>
@@ -228,13 +228,13 @@ function CategoryArtworkCard({
               width: "24px",
               height: "24px",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+              background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+              color: "#000000",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "10px",
               fontWeight: 700,
-              color: "white",
             }}
           >
             {item.author_avatar || "CA"}
@@ -521,7 +521,7 @@ export default function CategoryExplorePage() {
                     padding: "6px 14px",
                     borderRadius: "9999px",
                     border: isCurrent ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
-                    background: isCurrent ? (S.isDark ? "rgba(99, 102, 241, 0.22)" : "rgba(99, 102, 241, 0.12)") : S.surface,
+                    background: isCurrent ? (S.isDark ? "rgba(148, 109, 240, 0.22)" : "rgba(148, 109, 240, 0.12)") : S.surface,
                     color: isCurrent ? S.primary : S.textSecondary,
                     fontSize: "12.5px",
                     fontWeight: isCurrent ? 700 : 500,
@@ -585,7 +585,7 @@ export default function CategoryExplorePage() {
                     width: "100%",
                     padding: "7px 12px",
                     borderRadius: "6px",
-                    background: sortBy === opt ? (S.isDark ? "rgba(0, 212, 255, 0.15)" : "rgba(99, 102, 241, 0.1)") : "transparent",
+                    background: sortBy === opt ? (S.isDark ? "rgba(232, 125, 179, 0.15)" : "rgba(148, 109, 240, 0.1)") : "transparent",
                     border: "none",
                     color: sortBy === opt ? S.primary : S.textPrimary,
                     fontSize: "12px",

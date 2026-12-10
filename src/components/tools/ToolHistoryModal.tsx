@@ -67,8 +67,8 @@ export function ToolHistoryModal({
           border: `1px solid ${colors.borderLight}`,
           borderRadius: '16px',
           boxShadow: colors.isDark
-            ? '0 24px 64px rgba(0, 0, 0, 0.75), 0 0 32px rgba(99, 102, 241, 0.2)'
-            : '0 24px 64px rgba(15, 23, 42, 0.15), 0 0 32px rgba(99, 102, 241, 0.1)',
+            ? '0 24px 64px rgba(0, 0, 0, 0.75), 0 0 32px rgba(148, 109, 240, 0.2)'
+            : '0 24px 64px rgba(15, 23, 42, 0.15), 0 0 32px rgba(148, 109, 240, 0.1)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -92,8 +92,8 @@ export function ToolHistoryModal({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'rgba(0, 212, 255, 0.12)',
-                border: '1px solid rgba(0, 212, 255, 0.35)',
+                background: 'rgba(232, 125, 179, 0.12)',
+                border: '1px solid rgba(232, 125, 179, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -229,8 +229,8 @@ export function ToolHistoryModal({
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: '4px',
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
+                          background: 'rgba(148, 109, 240, 0.15)',
+                          border: '1px solid rgba(148, 109, 240, 0.3)',
                           color: colors.primary,
                           textTransform: 'uppercase',
                         }}
@@ -280,8 +280,8 @@ export function ToolHistoryModal({
                     style={{
                       padding: '6px 12px',
                       borderRadius: '6px',
-                      background: 'rgba(99, 102, 241, 0.2)',
-                      border: '1px solid rgba(99, 102, 241, 0.4)',
+                      background: 'rgba(148, 109, 240, 0.2)',
+                      border: '1px solid rgba(148, 109, 240, 0.4)',
                       color: colors.primary,
                       fontSize: '11.5px',
                       fontWeight: 700,
@@ -325,8 +325,8 @@ export function ToolHistoryModal({
                 style={{
                   padding: '9px 20px',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  border: '1px solid rgba(99, 102, 241, 0.35)',
+                  background: 'rgba(148, 109, 240, 0.15)',
+                  border: '1px solid rgba(148, 109, 240, 0.35)',
                   color: colors.primary,
                   fontSize: '12px',
                   fontWeight: 600,

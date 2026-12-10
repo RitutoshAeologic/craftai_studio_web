@@ -6,18 +6,21 @@ import { usePathname, useRouter } from "next/navigation";
 import { useDrawer } from "@/context/DrawerContext";
 import { useUser } from "@/context/UserContext";
 import {
-  Sparkles,
-  LayoutGrid,
-  Wand2,
-  Plus,
-  FolderHeart,
   Coins,
-  Sliders,
-  Bookmark,
+  FolderHeart,
   LogOut,
-  User,
-  Flame,
 } from "lucide-react";
+import {
+  CraftSparkleIcon,
+  NavPlusIcon,
+  NavTrendingIcon,
+  NavExploreIcon,
+  NavLibraryIcon,
+  NavSavedIcon,
+  NavToolsIcon,
+  NavWalletIcon,
+  NavRemixIcon,
+} from "@/components/ui/DesignerIcons";
 import { fetchWallet } from "@/lib/supabase/db";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -46,12 +49,12 @@ export default function AppDrawer() {
   }, [userKey]);
 
   const navItems = [
-    { href: "/explore", label: "Explore Community", icon: LayoutGrid },
-    { href: "/library", label: "Generation History & Library", icon: FolderHeart },
-    { href: "/saved", label: "Saved Gallery", icon: Bookmark },
-    { href: "/tools", label: "Creative Tools", icon: Sliders },
-    { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: Coins },
-    { href: "/remix", label: "Remix Lab", icon: Wand2 },
+    { href: "/explore", label: "Explore Community", icon: NavExploreIcon },
+    { href: "/library", label: "Generation History & Library", icon: NavLibraryIcon },
+    { href: "/saved", label: "Saved Gallery", icon: NavSavedIcon },
+    { href: "/tools", label: "Creative Tools", icon: NavToolsIcon },
+    { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: NavWalletIcon },
+    { href: "/remix", label: "Remix Lab", icon: NavRemixIcon },
   ];
 
   const isActive = (item: typeof navItems[0]) => {
@@ -105,18 +108,19 @@ export default function AppDrawer() {
             style={{
               width: "36px",
               height: "36px",
-              borderRadius: "10px",
-              background: "linear-gradient(135deg, #00d4ff 0%, #6366f1 100%)",
+              borderRadius: "12px",
+              background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+              color: "#000000",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 0 14px rgba(0, 212, 255, 0.35)",
+              boxShadow: "0 0 14px rgba(232, 125, 179, 0.35)",
               transition: "transform 0.15s ease",
             }}
             onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.transform = "scale(1.06)")}
             onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.transform = "scale(1)")}
           >
-            <Sparkles size={18} color="white" />
+            <CraftSparkleIcon size={18} />
           </div>
         </Link>
       </div>
@@ -133,25 +137,25 @@ export default function AppDrawer() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: "12px",
-            background: "rgba(0, 212, 255, 0.08)",
-            border: "1px solid rgba(0, 212, 255, 0.3)",
-            color: "#00d4ff",
+            borderRadius: "14px",
+            background: "transparent",
+            border: "1px solid transparent",
+            color: colors.textMuted,
             cursor: "pointer",
             transition: "all 0.15s",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "rgba(0, 212, 255, 0.18)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#00d4ff";
+            (e.currentTarget as HTMLButtonElement).style.background = colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+            (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.05)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "rgba(0, 212, 255, 0.08)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0, 212, 255, 0.3)";
+            (e.currentTarget as HTMLButtonElement).style.background = "transparent";
+            (e.currentTarget as HTMLButtonElement).style.color = colors.textMuted;
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
           }}
         >
-          <Plus size={18} />
+          <NavPlusIcon size={20} />
         </button>
       </div>
 
@@ -178,32 +182,32 @@ export default function AppDrawer() {
             justifyContent: "center",
             width: "42px",
             height: "42px",
-            borderRadius: "10px",
-            border: isTrendingOpen ? "1px solid #ef4444" : "1px solid rgba(239, 68, 68, 0.25)",
+            borderRadius: "14px",
+            border: isTrendingOpen ? `1px solid ${colors.primary}` : "1px solid transparent",
             background: isTrendingOpen
-              ? "rgba(239, 68, 68, 0.22)"
-              : "rgba(239, 68, 68, 0.08)",
-            color: "#ef4444",
+              ? "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))"
+              : "transparent",
+            color: isTrendingOpen ? "#000000" : colors.textMuted,
             cursor: "pointer",
             transition: "all 0.15s ease",
             marginBottom: "4px",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.2)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#ef4444";
+            if (!isTrendingOpen) {
+              (e.currentTarget as HTMLButtonElement).style.background = colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+              (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
+            }
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.06)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = isTrendingOpen
-              ? "rgba(239, 68, 68, 0.22)"
-              : "rgba(239, 68, 68, 0.08)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = isTrendingOpen
-              ? "#ef4444"
-              : "rgba(239, 68, 68, 0.25)";
+            if (!isTrendingOpen) {
+              (e.currentTarget as HTMLButtonElement).style.background = "transparent";
+              (e.currentTarget as HTMLButtonElement).style.color = colors.textMuted;
+            }
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
           }}
         >
-          <Flame size={20} />
+          <NavTrendingIcon size={20} />
         </button>
 
         {navItems.map((item) => {
@@ -221,11 +225,13 @@ export default function AppDrawer() {
                 justifyContent: "center",
                 width: "42px",
                 height: "42px",
-                borderRadius: "10px",
+                borderRadius: "14px",
                 textDecoration: "none",
-                background: active ? (colors.isDark ? "rgba(99, 102, 241, 0.18)" : "rgba(99, 102, 241, 0.12)") : "transparent",
-                border: active ? `1px solid ${colors.primary}66` : "1px solid transparent",
-                color: active ? colors.primary : colors.textSecondary,
+                background: active
+                  ? "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))"
+                  : "transparent",
+                border: "1px solid transparent",
+                color: active ? "#000000" : colors.textMuted,
                 transition: "all 0.15s ease",
               }}
               onMouseEnter={(e) => {
@@ -237,14 +243,14 @@ export default function AppDrawer() {
               onMouseLeave={(e) => {
                 if (!active) {
                   (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
-                  (e.currentTarget as HTMLAnchorElement).style.color = colors.textSecondary;
+                  (e.currentTarget as HTMLAnchorElement).style.color = colors.textMuted;
                 }
               }}
             >
               <Icon
-                size={19}
+                size={20}
                 style={{
-                  color: active ? colors.primary : colors.textSecondary,
+                  color: active ? "#000000" : undefined,
                 }}
               />
             </Link>
@@ -268,17 +274,17 @@ export default function AppDrawer() {
           onClick={() => setUserMenuOpen(!userMenuOpen)}
           title={`${profile.name || (loading ? "Loading account..." : "Guest Creator")} · ${walletCredits !== null ? `${walletCredits} Credits` : "— Credits"}`}
           style={{
-            width: "36px",
-            height: "36px",
+            width: "32px",
+            height: "32px",
             borderRadius: "50%",
-            background: "linear-gradient(135deg, #6366f1, #4f46e5)",
-            border: userMenuOpen ? "2px solid #00d4ff" : "1px solid rgba(255,255,255,0.15)",
+            background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+            border: userMenuOpen ? `2px solid ${colors.primary}` : "1px solid rgba(255,255,255,0.15)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: "12px",
             fontWeight: 700,
-            color: "white",
+            color: "#000000",
             cursor: "pointer",
             transition: "all 0.15s",
           }}
@@ -325,7 +331,7 @@ export default function AppDrawer() {
                 fontWeight: 500,
                 textDecoration: "none",
               }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = colors.isDark ? "rgba(99,102,241,0.12)" : "rgba(99,102,241,0.08)")}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = colors.isDark ? "rgba(232,125,179,0.12)" : "rgba(148,109,240,0.08)")}
               onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "transparent")}
             >
               <Coins size={14} style={{ color: colors.primary }} />
@@ -349,7 +355,7 @@ export default function AppDrawer() {
               onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)")}
               onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "transparent")}
             >
-              <FolderHeart size={14} style={{ color: colors.purpleAccent || "#a5b4fc" }} />
+              <FolderHeart size={14} style={{ color: colors.purpleAccent || "#946DF0" }} />
               <span>Generation History</span>
             </Link>
 
