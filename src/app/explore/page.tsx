@@ -13,6 +13,7 @@ import {
   CANONICAL_CATEGORIES,
   type Artwork,
   toggleArtworkLike,
+  trackArtworkDownload,
 } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { ExploreFilterBar } from "@/components/explore/ExploreFilterBar";
@@ -259,7 +260,7 @@ function CardDetailModal({
               }}
             >
               <Heart size={14} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-              {(item.likes_count ?? 0) + (isLiked ? 1 : 0)}
+              {item.likes_count ?? 0}
             </button>
           </div>
 
@@ -837,7 +838,7 @@ function GalleryCard({
           }}
         >
           <Heart size={12} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-          {(item.likes_count ?? 0) + (isLiked ? 1 : 0)}
+          {item.likes_count ?? 0}
         </button>
       </div>
 
@@ -917,6 +918,7 @@ export default function ExplorePage() {
   const [lightboxArtwork, setLightboxArtwork] = useState<Artwork | null>(null);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [bookmarkedMap, setBookmarkedMap] = useState<Record<string, boolean>>({});
+  const likingInFlightRef = useRef<Set<string>>(new Set());
 
   const syncBookmarks = (artworksList: Artwork[]) => {
     const bMap: Record<string, boolean> = {};
@@ -935,6 +937,11 @@ export default function ExplorePage() {
 
     fetchArtworks().then((data) => {
       setItems(data);
+      const lMap: Record<string, boolean> = {};
+      data.forEach((item) => {
+        if (item.is_liked) lMap[item.id] = true;
+      });
+      setLikedMap(lMap);
       syncBookmarks(data);
     });
 
@@ -951,7 +958,9 @@ export default function ExplorePage() {
     };
   }, []);
 
-  const handleLikeToggle = (id: string) => {
+  const handleLikeToggle = async (id: string) => {
+    if (likingInFlightRef.current.has(id)) return;
+    likingInFlightRef.current.add(id);
     const nextIsLiked = !likedMap[id];
     setLikedMap((prev) => ({ ...prev, [id]: nextIsLiked }));
     setItems((prev) =>
@@ -959,6 +968,7 @@ export default function ExplorePage() {
         item.id === id
           ? {
               ...item,
+              is_liked: nextIsLiked,
               likes_count: nextIsLiked
                 ? (item.likes_count || 0) + 1
                 : Math.max(0, (item.likes_count || 1) - 1),
@@ -966,7 +976,16 @@ export default function ExplorePage() {
           : item
       )
     );
-    toggleArtworkLike(id, nextIsLiked);
+    try {
+      const serverCount = await toggleArtworkLike(id, nextIsLiked);
+      if (serverCount >= 0) {
+        setItems((prev) =>
+          prev.map((item) => (item.id === id ? { ...item, likes_count: serverCount } : item))
+        );
+      }
+    } finally {
+      likingInFlightRef.current.delete(id);
+    }
   };
 
   const handleBookmarkToggle = (item: Artwork) => {
@@ -1228,6 +1247,15 @@ export default function ExplorePage() {
         }}
         onDownload={() => {
           if (!lightboxArtwork) return;
+          void trackArtworkDownload(lightboxArtwork.id).then((nextDownloads) => {
+            if (nextDownloads >= 0) {
+              setItems((prev) =>
+                prev.map((it) =>
+                  it.id === lightboxArtwork.id ? { ...it, downloads_count: nextDownloads } : it
+                )
+              );
+            }
+          });
           const a = document.createElement("a");
           a.href = lightboxArtwork.image_url;
           a.download = `craftai-${lightboxArtwork.id}.png`;

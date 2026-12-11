@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -200,7 +200,7 @@ function CategoryArtworkCard({
           }}
         >
           <Heart size={12} style={{ fill: isLiked ? "#ef4444" : "none" }} />
-          <span>{(item.likes_count ?? 0) + (isLiked ? 1 : 0)}</span>
+          <span>{item.likes_count ?? 0}</span>
         </button>
       </div>
 
@@ -267,6 +267,7 @@ export default function CategoryExplorePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [bookmarkedMap, setBookmarkedMap] = useState<Record<string, boolean>>({});
+  const likingInFlightRef = useRef<Set<string>>(new Set());
 
   const syncBookmarks = (artworksList: Artwork[]) => {
     const bMap: Record<string, boolean> = {};
@@ -288,6 +289,11 @@ export default function CategoryExplorePage() {
     fetchArtworks(activeCategory).then((data) => {
       if (isMounted) {
         setItems(data);
+        const lMap: Record<string, boolean> = {};
+        data.forEach((item) => {
+          if (item.is_liked) lMap[item.id] = true;
+        });
+        setLikedMap(lMap);
         syncBookmarks(data);
         setLoading(false);
       }
@@ -307,7 +313,9 @@ export default function CategoryExplorePage() {
     };
   }, []);
 
-  const handleLikeToggle = (id: string) => {
+  const handleLikeToggle = async (id: string) => {
+    if (likingInFlightRef.current.has(id)) return;
+    likingInFlightRef.current.add(id);
     const nextIsLiked = !likedMap[id];
     setLikedMap((prev) => ({ ...prev, [id]: nextIsLiked }));
     setItems((prev) =>
@@ -315,6 +323,7 @@ export default function CategoryExplorePage() {
         item.id === id
           ? {
               ...item,
+              is_liked: nextIsLiked,
               likes_count: nextIsLiked
                 ? (item.likes_count || 0) + 1
                 : Math.max(0, (item.likes_count || 1) - 1),
@@ -322,7 +331,16 @@ export default function CategoryExplorePage() {
           : item
       )
     );
-    toggleArtworkLike(id, nextIsLiked);
+    try {
+      const serverCount = await toggleArtworkLike(id, nextIsLiked);
+      if (serverCount >= 0) {
+        setItems((prev) =>
+          prev.map((item) => (item.id === id ? { ...item, likes_count: serverCount } : item))
+        );
+      }
+    } finally {
+      likingInFlightRef.current.delete(id);
+    }
   };
 
   const handleBookmarkToggle = (item: Artwork) => {

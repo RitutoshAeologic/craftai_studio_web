@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -18,7 +18,7 @@ import {
   Bookmark,
   ZoomIn,
 } from "lucide-react";
-import { fetchArtworkById, fetchArtworks, savePrivateArtwork, removePrivateArtwork, isArtworkBookmarked, type Artwork } from "@/lib/supabase/db";
+import { fetchArtworkById, fetchArtworks, savePrivateArtwork, removePrivateArtwork, isArtworkBookmarked, toggleArtworkLike, trackArtworkDownload, type Artwork } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { BACKEND_URL, fetchSimilarCreations } from "@/lib/api/backend-client";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
@@ -37,6 +37,7 @@ export default function ExploreDetailPage() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const likingRef = useRef(false);
 
   useEffect(() => {
     if (!artworkId) return;
@@ -51,6 +52,7 @@ export default function ExploreDetailPage() {
 
         if (found) {
           setArtwork(found);
+          setLiked(Boolean(found.is_liked));
           setIsBookmarked(isArtworkBookmarked(found.id));
 
           // Fetch similar artworks via backend with fallback to same category in DB (§2.15)
@@ -112,6 +114,32 @@ export default function ExploreDetailPage() {
       navigator.clipboard.writeText(window.location.href);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
+
+  const handleLikeToggle = async () => {
+    if (!artwork || likingRef.current) return;
+    likingRef.current = true;
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setArtwork((prev) =>
+      prev
+        ? {
+            ...prev,
+            is_liked: nextLiked,
+            likes_count: nextLiked
+              ? (prev.likes_count || 0) + 1
+              : Math.max(0, (prev.likes_count || 1) - 1),
+          }
+        : prev
+    );
+    try {
+      const serverCount = await toggleArtworkLike(artwork.id, nextLiked);
+      if (serverCount >= 0) {
+        setArtwork((prev) => (prev ? { ...prev, likes_count: serverCount } : prev));
+      }
+    } finally {
+      likingRef.current = false;
     }
   };
 
@@ -413,7 +441,7 @@ export default function ExploreDetailPage() {
 
           {/* Like Button */}
           <button
-            onClick={() => setLiked(!liked)}
+            onClick={handleLikeToggle}
             style={{
               position: "absolute",
               bottom: "14px",
@@ -434,7 +462,7 @@ export default function ExploreDetailPage() {
             }}
           >
             <Heart size={15} style={{ fill: liked ? "#ef4444" : "none" }} />
-            <span>{(artwork.likes_count ?? 0) + (liked ? 1 : 0)}</span>
+            <span>{artwork.likes_count ?? 0}</span>
           </button>
         </div>
 
@@ -822,6 +850,11 @@ export default function ExploreDetailPage() {
         aspectRatio={artwork.aspect_ratio || "1:1"}
         onShare={handleShare}
         onDownload={() => {
+          void trackArtworkDownload(artwork.id).then((nextDownloads) => {
+            if (nextDownloads >= 0) {
+              setArtwork((prev) => (prev ? { ...prev, downloads_count: nextDownloads } : prev));
+            }
+          });
           const a = document.createElement("a");
           a.href = artwork.image_url;
           a.download = `craftai-${artwork.id}.png`;

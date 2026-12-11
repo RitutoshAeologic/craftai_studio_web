@@ -21,6 +21,8 @@ export interface Artwork {
   model: string;
   category: string;
   likes_count: number;
+  downloads_count?: number;
+  is_liked?: boolean;
   remix_count?: number;
   remix_fee?: number;
   creator_royalty_cut?: number;
@@ -506,6 +508,7 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
             model: ep.model_used || ep.model || "FLUX.1 Schnell",
             category: ep.category || "Photorealism",
             likes_count: Number(ep.likes_count ?? 1),
+            downloads_count: Number(ep.downloads_count ?? 0),
             remix_count: Number(ep.total_remixes ?? ep.remixes_count ?? 0),
             remix_fee: Number(ep.base_remix_fee ?? ep.remix_fee ?? 4.0),
             creator_royalty_cut: Number(ep.author_royalty_cut ?? ep.creator_royalty_cut ?? 1.6),
@@ -522,6 +525,32 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
       }
 
       if (combined.length > 0) {
+        try {
+          const { data: userData } = await supabase.auth.getUser();
+          const uid = userData?.user?.id;
+          if (uid) {
+            const ids = combined.map((a) => a.id).filter(Boolean);
+            if (ids.length > 0) {
+              const { data: likedRows } = await supabase
+                .from("prompt_likes")
+                .select("prompt_id")
+                .eq("user_id", uid)
+                .in("prompt_id", ids);
+              if (Array.isArray(likedRows)) {
+                const likedSet = new Set(
+                  (likedRows as Array<{ prompt_id?: string | number }>).map((r) => String(r.prompt_id ?? ""))
+                );
+                for (const item of combined) {
+                  if (likedSet.has(item.id)) {
+                    item.is_liked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch {
+          // Graceful fallback if prompt_likes table is not migrated yet
+        }
         if (!isFiltered && typeof window !== "undefined") {
           localStorage.setItem(ARTWORKS_KEY, JSON.stringify(combined));
         }
@@ -565,7 +594,8 @@ async function syncArtworksFromSupabase() {
  */
 export async function toggleArtworkLike(id: string, isLiked: boolean): Promise<number> {
   const supabase = createClient();
-  let updatedCount = 0;
+  let updatedCount = -1;
+  let rpcSucceeded = false;
   if (!supabase) return updatedCount;
 
   try {
@@ -576,23 +606,24 @@ export async function toggleArtworkLike(id: string, isLiked: boolean): Promise<n
     });
     if (!rpcErr && typeof rpcCount === "number") {
       updatedCount = rpcCount;
+      rpcSucceeded = true;
     }
   } catch {}
 
   try {
-    // 2. Update artworks table
+    // 2. Keep artworks table mirrored if row exists there
     const { data: art } = await supabase.from("artworks").select("likes_count").eq("id", id).maybeSingle();
     if (art) {
       const current = Number(art.likes_count ?? 0);
       const next = isLiked ? current + 1 : Math.max(0, current - 1);
       await supabase.from("artworks").update({ likes_count: next }).eq("id", id);
-      if (updatedCount === 0) updatedCount = next;
+      if (!rpcSucceeded) updatedCount = next;
     }
   } catch {}
 
   try {
-    // 3. Fallback direct update to explore_prompts if RPC was unavailable
-    if (updatedCount === 0) {
+    // 3. Fallback direct update to explore_prompts only if RPC failed/unavailable
+    if (!rpcSucceeded) {
       const { data: ep } = await supabase.from("explore_prompts").select("likes_count").eq("id", id).maybeSingle();
       if (ep) {
         const current = Number(ep.likes_count ?? 0);
@@ -604,6 +635,43 @@ export async function toggleArtworkLike(id: string, isLiked: boolean): Promise<n
   } catch {}
 
   return updatedCount;
+}
+
+/**
+ * Increments download count in Supabase via atomic increment_prompt_download RPC
+ * with graceful fallback to explore_prompts.downloads_count.
+ * Returns -1 when offline or if the update could not be verified.
+ */
+export async function trackArtworkDownload(id: string): Promise<number> {
+  const supabase = createClient();
+  if (!supabase) return -1;
+
+  try {
+    const { data: rpcCount, error: rpcErr } = await supabase.rpc("increment_prompt_download", {
+      prompt_id: id,
+    });
+    if (!rpcErr && typeof rpcCount === "number") {
+      return rpcCount;
+    }
+  } catch {}
+
+  try {
+    const { data: ep } = await supabase
+      .from("explore_prompts")
+      .select("downloads_count")
+      .eq("id", id)
+      .maybeSingle();
+    if (ep) {
+      const next = Number(ep.downloads_count ?? 0) + 1;
+      const { error: updErr } = await supabase
+        .from("explore_prompts")
+        .update({ downloads_count: next })
+        .eq("id", id);
+      if (!updErr) return next;
+    }
+  } catch {}
+
+  return -1;
 }
 
 /* ── User-Scoped Cache Key Helper ────────────────────────────── */
