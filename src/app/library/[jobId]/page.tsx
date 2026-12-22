@@ -38,11 +38,14 @@ import { useUser } from "@/context/UserContext";
 import { theme } from "@/lib/theme/themeGuard";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
+import { BackButton } from "@/components/ui/BackButton";
 import { useTheme } from "@/context/ThemeContext";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 export default function JobDetailPage() {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const params = useParams();
   const jobId = params?.jobId as string;
   const { profile, user } = useUser();
@@ -63,6 +66,7 @@ export default function JobDetailPage() {
   const [publishCategory, setPublishCategory] = useState("Photorealism");
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>(CANONICAL_CATEGORIES);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -141,7 +145,9 @@ export default function JobDetailPage() {
   };
 
   const handleOpenPublishModal = () => {
+    if (!requireAuth("publish to Explore")) return;
     if (!job) return;
+    setPublishError(null);
     setPublishTitle(job.prompt ? (job.prompt.length > 40 ? `${job.prompt.slice(0, 40)}...` : job.prompt) : "Studio Creation");
     if ((job as any).category) {
       setPublishCategory((job as any).category);
@@ -152,6 +158,7 @@ export default function JobDetailPage() {
   const handleConfirmPublish = async () => {
     if (!job) return;
     setIsPublishing(true);
+    setPublishError(null);
     try {
       await publishArtwork({
         title: publishTitle,
@@ -164,11 +171,13 @@ export default function JobDetailPage() {
         author_id: user?.id,
         author_name: profile.name,
         author_handle: profile.handle,
-        author_avatar: profile.initials,
+        author_avatar: profile.avatarUrl || "",
       });
       setPublishModalOpen(false);
       setPublishSuccess(true);
       setTimeout(() => setPublishSuccess(false), 3500);
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : "Could not publish creation.");
     } finally {
       setIsPublishing(false);
     }
@@ -217,25 +226,7 @@ export default function JobDetailPage() {
           zIndex: 40,
         }}
       >
-        <button
-          onClick={() => router.push("/library")}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "transparent",
-            border: "none",
-            color: S.textSecondary,
-            fontSize: "13px",
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = S.textPrimary)}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = S.textSecondary)}
-        >
-          <ArrowLeft size={16} />
-          <span>Library</span>
-        </button>
+        <BackButton onClick={() => router.push("/library")} ariaLabel="Back to Library" />
 
         {/* Right Actions: Publish & Delete */}
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -1033,6 +1024,21 @@ export default function JobDetailPage() {
               When other community creators remix your artwork formula in the Studio, you earn <strong>1.60 Credits ($0.16)</strong> royalty payout directly to your wallet.
             </div>
 
+            {publishError && (
+              <div
+                style={{
+                  background: "rgba(239, 68, 68, 0.12)",
+                  border: "1px solid rgba(239, 68, 68, 0.35)",
+                  borderRadius: "10px",
+                  padding: "10px 12px",
+                  fontSize: "12px",
+                  color: "#FCA5A5",
+                }}
+              >
+                {publishError}
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
               <button
@@ -1099,6 +1105,12 @@ export default function JobDetailPage() {
         isDeleting={isDeleting}
         onConfirm={handleDeleteConfirm}
         onClose={() => setDeleteModalOpen(false)}
+      />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
       />
     </div>
   );

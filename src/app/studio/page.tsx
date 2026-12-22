@@ -15,6 +15,7 @@ import {
   expandPrompt,
   compileChatDelta,
   uploadReferencePhoto,
+  uploadReferenceDataUri,
   cleanupReferencePhoto,
   scanAestheticVision,
   editPresetTool,
@@ -779,27 +780,16 @@ function StudioContent() {
       }
     }
 
-    // Resolve any data: base64 URIs by uploading to Supabase storage to satisfy backend SSRF validation
+    // Resolve any data: base64 URIs via Oracle's upload-reference gateway
     faceUrls = await Promise.all(
       faceUrls.map(async (url) => {
         if (url.startsWith("data:")) {
-          try {
-            const upRes = await fetch("/api/storage/upload", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ image: url, folder: "face_references" }),
-            });
-            if (upRes.ok) {
-              const upData = await upRes.json();
-              if (upData.public_url) {
-                if (url === refImage) {
-                  setRefImage(upData.public_url);
-                }
-                return upData.public_url;
-              }
+          const uploadedUrl = await uploadReferenceDataUri(url, "face_reference.jpg");
+          if (uploadedUrl) {
+            if (url === refImage) {
+              setRefImage(uploadedUrl);
             }
-          } catch (e) {
-            console.warn("[Studio] Could not convert data URI face reference to storage URL:", e);
+            return uploadedUrl;
           }
         }
         return url;
@@ -1041,19 +1031,27 @@ function StudioContent() {
 
   async function handlePublishPublic() {
     if (!currentImage) return;
+    if (!user?.id) {
+      setGenerationError("Please sign in to publish creations to Explore.");
+      return;
+    }
     try {
       await publishArtwork({
         prompt: lastGeneratedPrompt || promptRecipe,
         image_url: currentImage,
         model: model.label,
         aspect_ratio: ratio.id,
+        user_id: user.id,
+        author_id: user.id,
         author_name: profile.name,
         author_handle: profile.handle,
-        author_avatar: profile.initials,
+        author_avatar: profile.avatarUrl || "",
       });
       setPublishNotice(true);
       setTimeout(() => setPublishNotice(false), 3500);
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not publish creation.";
+      setGenerationError(msg);
       console.warn("[Studio] Publish to Explore failed:", err);
     }
   }

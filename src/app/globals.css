@@ -479,3 +479,10 @@ body {
     display: none !important;
   }
 }
+
+/* Urdu / multilingual input cursor safety (§4.6.3) */
+input,
+textarea {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}

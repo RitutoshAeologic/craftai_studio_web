@@ -22,11 +22,14 @@ import { fetchArtworkById, fetchArtworks, savePrivateArtwork, removePrivateArtwo
 import { theme } from "@/lib/theme/themeGuard";
 import { BACKEND_URL, fetchSimilarCreations } from "@/lib/api/backend-client";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
+import { BackButton } from "@/components/ui/BackButton";
 import { useTheme } from "@/context/ThemeContext";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 export default function ExploreDetailPage() {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { isAuthenticated, gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const params = useParams();
   const artworkId = params?.id as string;
 
@@ -117,7 +120,15 @@ export default function ExploreDetailPage() {
     }
   };
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLiked(false);
+      setIsBookmarked(false);
+    }
+  }, [isAuthenticated]);
+
   const handleLikeToggle = async () => {
+    if (!requireAuth("like creations")) return;
     if (!artwork || likingRef.current) return;
     likingRef.current = true;
     const nextLiked = !liked;
@@ -144,6 +155,7 @@ export default function ExploreDetailPage() {
   };
 
   const handleBookmarkToggle = () => {
+    if (!requireAuth("save creations")) return;
     if (!artwork) return;
     if (isBookmarked) {
       removePrivateArtwork(artwork.id);
@@ -221,33 +233,7 @@ export default function ExploreDetailPage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: S.textSecondary }}>
-          <button
-            onClick={() => router.push("/explore")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              background: S.surfaceLight,
-              border: `1px solid ${S.borderLight}`,
-              padding: "6px 12px",
-              borderRadius: "8px",
-              color: S.textPrimary,
-              cursor: "pointer",
-              fontWeight: 500,
-              transition: "all 0.15s",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
-              (e.currentTarget as HTMLButtonElement).style.color = S.cyan;
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = S.borderLight;
-              (e.currentTarget as HTMLButtonElement).style.color = S.textPrimary;
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Explore</span>
-          </button>
+          <BackButton onClick={() => router.push("/explore")} ariaLabel="Back to Explore" />
 
           <ChevronRight size={14} style={{ opacity: 0.4 }} />
 
@@ -863,6 +849,12 @@ export default function ExploreDetailPage() {
           a.click();
           document.body.removeChild(a);
         }}
+      />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
       />
     </div>
   );

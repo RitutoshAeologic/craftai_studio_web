@@ -8,9 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 import { safeUUID } from "@/lib/utils/uuid";
 
 const rawBackendUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://200.141.14.171:8085";
+  "http://130.210.0.250/api/v1";
 
 // Normalize so it never ends with /api/v1 or trailing slashes, since endpoints append /api/v1/...
 export const BACKEND_URL = rawBackendUrl
@@ -820,6 +821,33 @@ export async function uploadReferencePhoto(
     };
     reader.readAsDataURL(file);
   });
+}
+
+/**
+ * Converts a data: URI to a File and uploads via Oracle's upload-reference gateway
+ * (enforces 10 MB limit, 1280px JPEG normalization, and 30s zero-retention purge).
+ */
+export async function uploadReferenceDataUri(
+  dataUri: string,
+  filename = "reference.jpg"
+): Promise<string | null> {
+  if (!dataUri.startsWith("data:")) return dataUri;
+  try {
+    const res = await fetch(dataUri);
+    const blob = await res.blob();
+    const mime = blob.type || "image/jpeg";
+    const ext = mime.includes("png") ? "png" : "jpg";
+    const file = new File([blob], filename.replace(/\.[^/.]+$/, `.${ext}`), {
+      type: mime,
+    });
+    const uploaded = await uploadReferencePhoto(file);
+    if (uploaded?.url && /^https?:\/\//i.test(uploaded.url)) {
+      return uploaded.url;
+    }
+  } catch (err) {
+    console.warn("[uploadReferenceDataUri] Upload notice:", err);
+  }
+  return null;
 }
 
 /* ─────────────────────────────────────────────────────────────

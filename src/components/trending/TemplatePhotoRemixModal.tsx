@@ -17,6 +17,7 @@ import {
   VideoOff,
 } from 'lucide-react';
 import { type Artwork } from '@/lib/supabase/db';
+import { uploadReferenceDataUri } from '@/lib/api/backend-client';
 import { useTheme } from '@/context/ThemeContext';
 
 interface TemplatePhotoRemixModalProps {
@@ -141,22 +142,11 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
     try {
       let photoUrlToStore = userPhoto;
 
-      // If user photo is a base64 / webcam data: URI, upload to Supabase storage to bypass SSRF filter
+      // If user photo is a base64 / webcam data: URI, upload via Oracle's upload-reference gateway
       if (userPhoto.startsWith('data:')) {
-        try {
-          const upRes = await fetch('/api/storage/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: userPhoto, folder: 'face_references' }),
-          });
-          if (upRes.ok) {
-            const upData = await upRes.json();
-            if (upData.public_url) {
-              photoUrlToStore = upData.public_url;
-            }
-          }
-        } catch (upErr) {
-          console.warn('[RemixModal] Pre-upload failed, Studio will upload before dispatch:', upErr);
+        const uploadedUrl = await uploadReferenceDataUri(userPhoto, 'face_reference.jpg');
+        if (uploadedUrl) {
+          photoUrlToStore = uploadedUrl;
         }
       }
 

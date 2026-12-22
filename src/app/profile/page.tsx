@@ -23,6 +23,7 @@ import {
 import { fetchGenerations, fetchArtworks, deleteGeneration, fetchWallet, isArtworkBookmarked, type Generation, type Artwork } from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
+import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function ProfilePage() {
   const { colors: S } = useTheme();
@@ -37,6 +38,7 @@ export default function ProfilePage() {
   const [defaultRatio, setDefaultRatio] = useState("1:1");
   const [safeMode, setSafeMode] = useState(true);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [displayNameInput, setDisplayNameInput] = useState(profile.name);
 
   useEffect(() => {
@@ -210,11 +212,7 @@ export default function ProfilePage() {
               <span>Settings</span>
             </button>
             <button
-              onClick={() => {
-                if (window.confirm("Are you sure you want to sign out of CraftAI Studio?")) {
-                  signOut();
-                }
-              }}
+              onClick={() => setSignOutOpen(true)}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -735,11 +733,7 @@ export default function ProfilePage() {
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  if (window.confirm("Are you sure you want to sign out of CraftAI Studio?")) {
-                    signOut();
-                  }
-                }}
+                onClick={() => setSignOutOpen(true)}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -764,6 +758,15 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      <SignOutConfirmModal
+        open={signOutOpen}
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={() => {
+          setSignOutOpen(false);
+          signOut();
+        }}
+      />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { useTheme } from "@/context/ThemeContext";
 import { useDrawer } from "@/context/DrawerContext";
 import { TemplatePhotoRemixModal } from "@/components/trending/TemplatePhotoRemixModal";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 /* ── Design tokens linked directly to Central Theme Guard ────── */
 const S = theme.colors;
@@ -907,6 +908,7 @@ export default function ExplorePage() {
   const router = useRouter();
   const { colors: S } = useTheme();
   const { openTrending } = useDrawer();
+  const { isAuthenticated, gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const [items, setItems] = useState<Artwork[]>([]);
   const [category, setCategory] = useState("All");
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>(CANONICAL_CATEGORIES);
@@ -958,7 +960,15 @@ export default function ExplorePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLikedMap({});
+      setBookmarkedMap({});
+    }
+  }, [isAuthenticated]);
+
   const handleLikeToggle = async (id: string) => {
+    if (!requireAuth("like creations")) return;
     if (likingInFlightRef.current.has(id)) return;
     likingInFlightRef.current.add(id);
     const nextIsLiked = !likedMap[id];
@@ -989,6 +999,7 @@ export default function ExplorePage() {
   };
 
   const handleBookmarkToggle = (item: Artwork) => {
+    if (!requireAuth("save creations")) return;
     const isSaved = Boolean(bookmarkedMap[item.id]);
     if (isSaved) {
       removePrivateArtwork(item.id);
@@ -1264,6 +1275,12 @@ export default function ExplorePage() {
           a.click();
           document.body.removeChild(a);
         }}
+      />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
       />
 
       <style>{`

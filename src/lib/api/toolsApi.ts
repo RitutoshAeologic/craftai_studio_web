@@ -8,9 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 
 // Normalize base URL to always target the FastAPI Gateway (Port 8000 by default)
 const rawBase =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://200.141.14.171:8085/api/v1";
+  "http://130.210.0.250/api/v1";
 
 export const API_BASE = rawBase.replace(/\/+$/, "").endsWith("/api/v1")
   ? rawBase.replace(/\/+$/, "")
@@ -624,5 +625,32 @@ export const toolsApi = {
       { id: "neon", name: "Cyberpunk Neon", title: "Cyber Neon", description: "Futuristic moody reflections with vibrant edge lighting", subtitle: "Futuristic Glow", credit_cost: 1, credits: 1, prompt_suffix: "dark reflective acrylic floor, vibrant cyan and magenta neon edge rim lighting, futuristic studio", backdrop: "cyberpunk neon city illumination reflections", icon: "🌆" },
       { id: "custom", name: "Custom User Prompt", title: "Custom Backdrop", description: "Describe your own custom studio backdrop and lighting", subtitle: "Write Any Prompt", credit_cost: 1, credits: 1, prompt_suffix: "", backdrop: "", icon: "✍️" },
     ];
+  },
+
+  // 14. Basic Mode Video Composition via Oracle FFmpeg (§3.2 & §4.4.1)
+  composeVideo: async (params: {
+    video: Blob | File;
+    overlay: Blob | File;
+    filename?: string;
+  }): Promise<{ blob: Blob; url: string }> => {
+    const headers = await getRequestHeaders();
+    const formData = new FormData();
+    formData.append("video", params.video, params.filename || "template.mp4");
+    formData.append("overlay", params.overlay, "overlay.png");
+
+    const res = await fetch(`${API_BASE}/tools/compose-video`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "Video composition failed");
+      throw new Error(errText || `compose-video failed (${res.status})`);
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    return { blob, url };
   },
 };

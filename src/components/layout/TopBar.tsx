@@ -7,12 +7,17 @@ import { LogOut, Palette, CheckCircle2 } from "lucide-react";
 import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useLocale } from "@/context/LocaleContext";
+import { LOCALE_LABELS, type AppLocale } from "@/lib/i18n/translations";
+import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function TopBar() {
   const pathname = usePathname();
   const { profile, signOut } = useUser();
-  const { colors, preset, setPreset } = useTheme();
+  const { colors, preset, setPreset, appMode, setAppMode } = useTheme();
+  const { locale, setLocale } = useLocale();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const getPageTitle = () => {
     if (pathname === "/") return "AI Chat Workspace";
@@ -155,6 +160,49 @@ export default function TopBar() {
             )}
           </div>
 
+          <button
+            type="button"
+            id="topbar-mode-toggle-btn"
+            onClick={() => setAppMode(appMode === "pro" ? "basic" : "pro")}
+            title={`Switch to ${appMode === "pro" ? "Basic" : "Pro"} Mode`}
+            style={{
+              height: "32px",
+              padding: "0 12px",
+              borderRadius: "9999px",
+              background: colors.surfaceLight,
+              border: `1px solid ${colors.border}`,
+              color: colors.textPrimary,
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {appMode === "pro" ? "Pro Mode" : "Basic Mode"}
+          </button>
+
+          <select
+            aria-label="Language"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as AppLocale)}
+            style={{
+              height: "32px",
+              padding: "0 10px",
+              borderRadius: "9999px",
+              background: colors.surfaceLight,
+              border: `1px solid ${colors.border}`,
+              color: colors.textPrimary,
+              fontSize: "12px",
+              fontWeight: 500,
+              cursor: "pointer",
+            }}
+          >
+            {(Object.keys(LOCALE_LABELS) as AppLocale[]).map((code) => (
+              <option key={code} value={code} style={{ background: "#141418", color: "#fff" }}>
+                {LOCALE_LABELS[code]}
+              </option>
+            ))}
+          </select>
+
           <Link
             href="/profile"
             id="topbar-user-profile-btn"
@@ -200,11 +248,7 @@ export default function TopBar() {
 
           <button
             id="topbar-signout-btn"
-            onClick={() => {
-              if (typeof window !== "undefined" && window.confirm("Are you sure you want to sign out?")) {
-                signOut();
-              }
-            }}
+            onClick={() => setSignOutOpen(true)}
             title="Sign Out of CraftAI Studio"
             style={{
               display: "flex",
@@ -237,6 +281,15 @@ export default function TopBar() {
           </button>
         </div>
       </div>
+
+      <SignOutConfirmModal
+        open={signOutOpen}
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={() => {
+          setSignOutOpen(false);
+          signOut();
+        }}
+      />
     </header>
   );
 }

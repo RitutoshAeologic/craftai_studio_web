@@ -26,6 +26,7 @@ import {
 } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { useTheme } from "@/context/ThemeContext";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 const S = theme.colors;
 
@@ -255,6 +256,7 @@ function CategoryArtworkCard({
 export default function CategoryExplorePage() {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { isAuthenticated, gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const params = useParams();
   const rawCategory = (params?.category as string) || "all";
   const activeCategory = decodeURIComponent(rawCategory).toLowerCase();
@@ -313,7 +315,15 @@ export default function CategoryExplorePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLikedMap({});
+      setBookmarkedMap({});
+    }
+  }, [isAuthenticated]);
+
   const handleLikeToggle = async (id: string) => {
+    if (!requireAuth("like creations")) return;
     if (likingInFlightRef.current.has(id)) return;
     likingInFlightRef.current.add(id);
     const nextIsLiked = !likedMap[id];
@@ -344,6 +354,7 @@ export default function CategoryExplorePage() {
   };
 
   const handleBookmarkToggle = (item: Artwork) => {
+    if (!requireAuth("save creations")) return;
     const isSaved = Boolean(bookmarkedMap[item.id]);
     if (isSaved) {
       removePrivateArtwork(item.id);
@@ -672,6 +683,12 @@ export default function CategoryExplorePage() {
           ))}
         </div>
       )}
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
+      />
     </div>
   );
 }

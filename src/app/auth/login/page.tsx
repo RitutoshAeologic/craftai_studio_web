@@ -7,10 +7,12 @@ import { Eye, EyeOff, Mail, Lock, ArrowRight, Loader2, Sparkles, AlertCircle, X,
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
+import { useLocale } from "@/context/LocaleContext";
 
 export default function LoginPage() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -255,7 +257,7 @@ export default function LoginPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder={t("passwordHint", "Minimum 6 characters")}
                 className="glass-input w-full pl-10 pr-10 py-3 rounded-xl text-sm"
               />
               <button
@@ -283,7 +285,7 @@ export default function LoginPage() {
               </>
             ) : (
               <>
-                Sign In
+                {t("signIn", "Sign In")}
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -299,6 +301,15 @@ export default function LoginPage() {
             style={{ color: colors.cyan }}
           >
             Create one free
+          </Link>
+        </p>
+        <p className="text-center text-xs mt-3">
+          <Link
+            href="/explore"
+            className="font-medium transition-opacity duration-150 hover:opacity-80"
+            style={{ color: colors.textMuted }}
+          >
+            {t("skipForNow", "Skip for now")}
           </Link>
         </p>
       </div>

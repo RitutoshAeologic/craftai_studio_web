@@ -7,6 +7,7 @@ import { useDrawer } from "@/context/DrawerContext";
 import { useUser } from "@/context/UserContext";
 import {
   Coins,
+  Film,
   FolderHeart,
   LogOut,
 } from "lucide-react";
@@ -23,14 +24,16 @@ import {
 } from "@/components/ui/DesignerIcons";
 import { fetchWallet } from "@/lib/supabase/db";
 import { useTheme } from "@/context/ThemeContext";
+import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function AppDrawer() {
   const { profile, user, loading, signOut } = useUser();
-  const { colors } = useTheme();
+  const { colors, appMode } = useTheme();
   const { openTrending, isTrendingOpen } = useDrawer();
   const pathname = usePathname();
   const router = useRouter();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [walletCredits, setWalletCredits] = useState<number | null>(null);
 
   const userKey = user?.id || profile.email || "default";
@@ -210,6 +213,32 @@ export default function AppDrawer() {
           <NavTrendingIcon size={20} />
         </button>
 
+        {appMode === "basic" && (
+          <Link
+            href="/basic-video"
+            id="drawer-nav-basic-video"
+            title="Create Video (Basic Mode)"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "42px",
+              height: "42px",
+              borderRadius: "14px",
+              border: pathname.startsWith("/basic-video")
+                ? `1px solid ${colors.primary}`
+                : "1px solid transparent",
+              background: pathname.startsWith("/basic-video")
+                ? "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))"
+                : "transparent",
+              color: pathname.startsWith("/basic-video") ? "#000000" : colors.textMuted,
+              marginBottom: "4px",
+            }}
+          >
+            <Film size={20} />
+          </Link>
+        )}
+
         {navItems.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
@@ -362,7 +391,7 @@ export default function AppDrawer() {
             <button
               onClick={() => {
                 setUserMenuOpen(false);
-                signOut();
+                setSignOutOpen(true);
               }}
               style={{
                 width: "100%",
@@ -390,6 +419,15 @@ export default function AppDrawer() {
           </div>
         )}
       </div>
+
+      <SignOutConfirmModal
+        open={signOutOpen}
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={() => {
+          setSignOutOpen(false);
+          signOut();
+        }}
+      />
     </aside>
   );
 }

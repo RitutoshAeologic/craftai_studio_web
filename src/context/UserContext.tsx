@@ -34,6 +34,36 @@ const DEFAULT_PROFILE: UserProfile = {
 
 const USER_STORAGE_KEY = "craftai_user_profile_v1";
 
+function clearUserScopedStorage() {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (
+        k === USER_STORAGE_KEY ||
+        k === "craftai_db_artworks_v1" ||
+        k === "craftai_db_bookmarks_v1" ||
+        k === "craftai_db_generations_v1" ||
+        k.startsWith("craftai_generations_") ||
+        k.startsWith("craftai_wallet_") ||
+        k.startsWith("craftai_collections_") ||
+        k.startsWith("craftai_liked_")
+      ) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    window.dispatchEvent(new Event("craftai_artworks_updated"));
+    window.dispatchEvent(new Event("craftai_generations_updated"));
+    window.dispatchEvent(new Event("craftai_wallet_updated"));
+    window.dispatchEvent(new Event("craftai_bookmarks_updated"));
+  } catch {
+    // Ignore localStorage error
+  }
+}
+
 function computeInitials(name: string): string {
   if (!name || !name.trim()) return "";
   const clean = name.trim();
@@ -130,9 +160,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     });
 
     // 3. Listen to live auth state changes (sign in, sign out, token refresh)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event: AuthChangeEvent, session: Session | null) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
       if (session?.user) {
-        setUser(session.user);
+        setUser((prev) => {
+          if (prev && prev.id !== session.user.id) {
+            clearUserScopedStorage();
+          }
+          return session.user;
+        });
         const derived = parseUserToProfile(session.user);
         try {
           const liveWallet = await fetchWallet(session.user.id);
@@ -146,6 +181,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
       } else {
         setUser(null);
+        setProfile(DEFAULT_PROFILE);
+        if (event === "SIGNED_OUT") {
+          clearUserScopedStorage();
+        }
       }
       setLoading(false);
     });
@@ -197,12 +236,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
       if (token) {
         const backendUrl =
+          process.env.NEXT_PUBLIC_API_BASE_URL ||
           process.env.NEXT_PUBLIC_API_URL ||
           process.env.NEXT_PUBLIC_BACKEND_URL ||
-          "http://200.141.14.171:8085";
+          "http://130.210.0.250/api/v1";
         const endpoint = backendUrl.includes("/api/v1")
-          ? `${backendUrl}/auth/signout`
-          : `${backendUrl}/api/v1/auth/signout`;
+          ? `${backendUrl.replace(/\/+$/, "")}/auth/signout`
+          : `${backendUrl.replace(/\/+$/, "")}/api/v1/auth/signout`;
         await fetch(endpoint, {
           method: "POST",
           headers: {
@@ -220,12 +260,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     setProfile(DEFAULT_PROFILE);
-    try {
-      localStorage.removeItem(USER_STORAGE_KEY);
-      window.dispatchEvent(new Event("craftai_wallet_updated"));
-    } catch {
-      // Ignore
-    }
+    clearUserScopedStorage();
     router.push("/auth/login");
   };
 

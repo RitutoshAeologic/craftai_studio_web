@@ -467,8 +467,10 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
       }
       const { data, error } = await query.order("created_at", { ascending: false });
 
-      // Cross-query explore_prompts so Mobile community creations appear seamlessly on Web
-      let epQuery = supabase.from("explore_prompts").select("*");
+      // Cross-query explore_prompts with explicit columns (avoids pulling prompt_embedding/cipher)
+      let epQuery = supabase
+        .from("explore_prompts")
+        .select("id,title,prompt,negative_prompt,tags,is_trending,masked_prompt_summary,masked_summary,image_url,preview_url,preview_image_url,model_used,model,category,likes_count,downloads_count,total_remixes,remixes_count,base_remix_fee,remix_fee,author_royalty_cut,creator_royalty_cut,author_name,author_handle,author_avatar,seed,aspect_ratio,created_at");
       if (isFiltered && categoryFilter) {
         epQuery = epQuery.ilike("category", categoryFilter);
       }
@@ -590,56 +592,29 @@ async function syncArtworksFromSupabase() {
 }
 
 /**
- * Toggles like status for an artwork across Supabase (artworks and explore_prompts)
+ * Toggles like status for an artwork via atomic `toggle_prompt_like` RPC.
  */
 export async function toggleArtworkLike(id: string, isLiked: boolean): Promise<number> {
   const supabase = createClient();
-  let updatedCount = -1;
-  let rpcSucceeded = false;
-  if (!supabase) return updatedCount;
+  if (!supabase) return -1;
 
   try {
-    // 1. Try atomic toggle_prompt_like RPC
     const { data: rpcCount, error: rpcErr } = await supabase.rpc("toggle_prompt_like", {
       prompt_id: id,
       is_liked: isLiked,
     });
     if (!rpcErr && typeof rpcCount === "number") {
-      updatedCount = rpcCount;
-      rpcSucceeded = true;
+      return rpcCount;
     }
-  } catch {}
+  } catch (err) {
+    console.warn("[toggleArtworkLike] RPC notice:", err);
+  }
 
-  try {
-    // 2. Keep artworks table mirrored if row exists there
-    const { data: art } = await supabase.from("artworks").select("likes_count").eq("id", id).maybeSingle();
-    if (art) {
-      const current = Number(art.likes_count ?? 0);
-      const next = isLiked ? current + 1 : Math.max(0, current - 1);
-      await supabase.from("artworks").update({ likes_count: next }).eq("id", id);
-      if (!rpcSucceeded) updatedCount = next;
-    }
-  } catch {}
-
-  try {
-    // 3. Fallback direct update to explore_prompts only if RPC failed/unavailable
-    if (!rpcSucceeded) {
-      const { data: ep } = await supabase.from("explore_prompts").select("likes_count").eq("id", id).maybeSingle();
-      if (ep) {
-        const current = Number(ep.likes_count ?? 0);
-        const next = isLiked ? current + 1 : Math.max(0, current - 1);
-        await supabase.from("explore_prompts").update({ likes_count: next }).eq("id", id);
-        updatedCount = next;
-      }
-    }
-  } catch {}
-
-  return updatedCount;
+  return -1;
 }
 
 /**
- * Increments download count in Supabase via atomic increment_prompt_download RPC
- * with graceful fallback to explore_prompts.downloads_count.
+ * Increments download count in Supabase via atomic `increment_prompt_download` RPC.
  * Returns -1 when offline or if the update could not be verified.
  */
 export async function trackArtworkDownload(id: string): Promise<number> {
@@ -653,23 +628,9 @@ export async function trackArtworkDownload(id: string): Promise<number> {
     if (!rpcErr && typeof rpcCount === "number") {
       return rpcCount;
     }
-  } catch {}
-
-  try {
-    const { data: ep } = await supabase
-      .from("explore_prompts")
-      .select("downloads_count")
-      .eq("id", id)
-      .maybeSingle();
-    if (ep) {
-      const next = Number(ep.downloads_count ?? 0) + 1;
-      const { error: updErr } = await supabase
-        .from("explore_prompts")
-        .update({ downloads_count: next })
-        .eq("id", id);
-      if (!updErr) return next;
-    }
-  } catch {}
+  } catch (err) {
+    console.warn("[trackArtworkDownload] RPC notice:", err);
+  }
 
   return -1;
 }
@@ -727,29 +688,32 @@ export async function fetchGenerations(userIdentifier?: string): Promise<Generat
       }
     }
 
-    if (targetUserId) {
-      const res = await fetch(`/api/jobs?user_id=${encodeURIComponent(targetUserId)}`);
-      if (res.ok) {
-        const { jobs } = await res.json();
-        if (Array.isArray(jobs)) {
-          const mapped: Generation[] = jobs.map((j: any) => ({
-            id: j.job_id || j.id,
-            prompt: j.prompt,
-            image_url: j.preview_url,
-            model: j.type || "FLUX.1",
-            aspect_ratio: "1:1",
-            user_id: j.user_id,
-            created_at: j.created_at,
-            is_download_unlocked: Boolean(j.is_download_unlocked),
-            credits_deducted: j.credits_deducted || 0,
-            type: j.type,
-          }));
+    const supabase = createClient();
+    if (supabase && targetUserId) {
+      const { data: jobs, error } = await supabase
+        .from("jobs")
+        .select("*")
+        .eq("user_id", targetUserId)
+        .order("created_at", { ascending: false });
 
-          if (typeof window !== "undefined") {
-            localStorage.setItem(key, JSON.stringify(mapped));
-          }
-          return mapped;
+      if (!error && Array.isArray(jobs)) {
+        const mapped: Generation[] = jobs.map((j: any) => ({
+          id: j.job_id || j.id,
+          prompt: j.prompt,
+          image_url: j.preview_image_url || j.master_image_url || j.preview_url || "",
+          model: j.model_used || j.type || "FLUX.1",
+          aspect_ratio: j.aspect_ratio || "1:1",
+          user_id: j.user_id,
+          created_at: j.created_at,
+          is_download_unlocked: Boolean(j.is_download_unlocked),
+          credits_deducted: j.credits_deducted || 0,
+          type: j.type,
+        }));
+
+        if (typeof window !== "undefined") {
+          localStorage.setItem(key, JSON.stringify(mapped));
         }
+        return mapped;
       }
     }
   } catch (e) {
@@ -893,42 +857,26 @@ export async function saveGeneration(
     }
   }
 
-  // 2. Persist to live Supabase jobs table in the background
-  try {
-    fetch("/api/jobs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        job_id: targetId,
-        user_id: resolvedUserId,
-        type: gen.type || "IMAGE_GEN",
-        status: "completed",
-        prompt: cleanPrompt,
-        preview_url: savedGen.image_url,
-        credits_deducted: gen.credits_deducted || 0,
-        is_download_unlocked: gen.is_download_unlocked || false,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.job?.preview_url && data.job.preview_url !== savedGen.image_url) {
-          savedGen.image_url = data.job.preview_url;
-          if (typeof window !== "undefined") {
-            try {
-              const cached = localStorage.getItem(key);
-              if (cached) {
-                const list: Generation[] = JSON.parse(cached);
-                const updated = list.map((g) => (g.id === targetId ? { ...g, image_url: data.job.preview_url } : g));
-                localStorage.setItem(key, JSON.stringify(updated));
-                window.dispatchEvent(new Event("craftai_generations_updated"));
-              }
-            } catch {}
-          }
-        }
-      })
-      .catch((e) => console.warn("Supabase background job sync notice:", e));
-  } catch (e) {
-    console.warn("Supabase job sync error:", e);
+  // 2. Persist to live Supabase jobs table via authenticated client (RLS)
+  const supabase = createClient();
+  if (supabase && resolvedUserId) {
+    try {
+      await supabase.from("jobs").upsert(
+        {
+          id: targetId,
+          user_id: resolvedUserId,
+          type: gen.type || "IMAGE_GEN",
+          status: "completed",
+          prompt: cleanPrompt,
+          preview_image_url: savedGen.image_url,
+          credits_deducted: gen.credits_deducted || 0,
+          is_download_unlocked: gen.is_download_unlocked || false,
+        },
+        { onConflict: "id" }
+      );
+    } catch (e) {
+      console.warn("Supabase job sync error:", e);
+    }
   }
 
   return savedGen;
@@ -963,9 +911,12 @@ export async function deleteGeneration(id: string, userIdentifier?: string): Pro
     }
   }
 
-  try {
-    await fetch(`/api/jobs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-  } catch {}
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      await supabase.from("jobs").delete().eq("id", id);
+    } catch {}
+  }
 
   // Trigger atomic backend storage & database asset purge
   try {
@@ -1001,45 +952,88 @@ export async function publishArtwork(params: {
     params.title?.trim() ||
     (cleanPrompt.length > 36 ? `${cleanPrompt.slice(0, 36)}...` : cleanPrompt || "Studio Artwork");
   const chosenCategory = params.category?.trim() || "Photorealism";
+  const imageUrl = (params.image_url || "").trim();
 
-  const newArt: Artwork = {
-    id: `art-${Date.now()}`,
-    title: cleanTitle,
-    prompt: cleanPrompt,
-    image_url: params.image_url,
-    fallback_url: params.image_url,
-    model: params.model || "FLUX.1 Schnell",
-    category: chosenCategory,
-    likes_count: 1,
-    author_name: params.author_name || "Creator",
-    author_handle: params.author_handle || "@creator",
-    author_avatar: params.author_avatar || "CR",
-    seed: Math.floor(Math.random() * 9000) + 1000,
-    width: 512,
-    height: 512,
-    created_at: new Date().toISOString(),
-  };
+  // 1. Cloud URL Check: only allow http:// or https:// URLs
+  if (!/^https?:\/\//i.test(imageUrl)) {
+    throw new Error("Only cloud HTTPS image URLs can be published to Explore.");
+  }
 
-  // 1. Optimistically update local Explore Gallery artworks
-  if (typeof window !== "undefined") {
-    try {
-      const current = await fetchArtworks();
-      const updated = [newArt, ...current.filter((a) => a.id !== newArt.id)];
-      localStorage.setItem(ARTWORKS_KEY, JSON.stringify(updated));
-      window.dispatchEvent(new Event("craftai_artworks_updated"));
-    } catch {
-      // Ignore
+  const supabase = createClient();
+  const creatorId = params.user_id || params.author_id;
+  const realAvatar =
+    params.author_avatar && /^https?:\/\//i.test(params.author_avatar)
+      ? params.author_avatar
+      : "";
+
+  // 2. Duplicate Publish Guard
+  if (supabase && creatorId) {
+    const { data: existing } = await supabase
+      .from("explore_prompts")
+      .select("id")
+      .eq("author_id", creatorId)
+      .eq("preview_image_url", imageUrl)
+      .maybeSingle();
+
+    if (existing) {
+      throw new Error("Already Published");
     }
   }
 
-  // 2. Persist to Supabase DB (artworks and explore_prompts for two-way trigger parity)
-  const supabase = createClient();
+  let publishedId = `art-${Date.now()}`;
+
+  // 3. Persist to explore_prompts first with accurate initial metadata (0 counts)
   if (supabase) {
-    const creatorId = params.user_id || params.author_id;
+    const { data: epInserted, error: epErr } = await supabase
+      .from("explore_prompts")
+      .insert([
+        {
+          title: cleanTitle,
+          prompt: cleanPrompt,
+          masked_summary: `${chosenCategory} • Masterpiece • [Secret Recipe Encrypted]`,
+          preview_url: imageUrl,
+          preview_image_url: imageUrl,
+          image_url: imageUrl,
+          model_used: params.model || "FLUX.1 Schnell",
+          category: chosenCategory,
+          author_name: params.author_name || "Creator",
+          author_handle: params.author_handle || "@creator",
+          author_avatar: realAvatar,
+          author_id: creatorId,
+          likes_count: 0,
+          remixes_count: 0,
+          total_remixes: 0,
+          downloads_count: 0,
+          is_marketplace_public: true,
+          base_remix_fee: 4.0,
+          author_royalty_cut: 1.6,
+        },
+      ])
+      .select("id")
+      .single();
+
+    if (!epErr && epInserted?.id) {
+      publishedId = String(epInserted.id);
+    }
+
+    // 4. Mirror to artworks using the exact same id
     try {
       await supabase.from("artworks").insert([
         {
-          ...newArt,
+          id: publishedId,
+          title: cleanTitle,
+          prompt: cleanPrompt,
+          image_url: imageUrl,
+          fallback_url: imageUrl,
+          model: params.model || "FLUX.1 Schnell",
+          category: chosenCategory,
+          likes_count: 0,
+          author_name: params.author_name || "Creator",
+          author_handle: params.author_handle || "@creator",
+          author_avatar: realAvatar,
+          seed: Math.floor(Math.random() * 9000) + 1000,
+          width: 512,
+          height: 512,
           user_id: creatorId,
           author_id: creatorId,
           is_marketplace_public: true,
@@ -1050,29 +1044,35 @@ export async function publishArtwork(params: {
     } catch (err) {
       console.debug("[Supabase] artworks publish sync notice:", err);
     }
+  }
 
+  const newArt: Artwork = {
+    id: publishedId,
+    title: cleanTitle,
+    prompt: cleanPrompt,
+    image_url: imageUrl,
+    fallback_url: imageUrl,
+    model: params.model || "FLUX.1 Schnell",
+    category: chosenCategory,
+    likes_count: 0,
+    author_name: params.author_name || "Creator",
+    author_handle: params.author_handle || "@creator",
+    author_avatar: realAvatar,
+    seed: Math.floor(Math.random() * 9000) + 1000,
+    width: 512,
+    height: 512,
+    created_at: new Date().toISOString(),
+  };
+
+  // Update local Explore Gallery cache
+  if (typeof window !== "undefined") {
     try {
-      await supabase.from("explore_prompts").insert([
-        {
-          title: cleanTitle,
-          prompt: cleanPrompt,
-          masked_summary: `${chosenCategory} • Masterpiece • [Secret Recipe Encrypted]`,
-          preview_url: params.image_url,
-          image_url: params.image_url,
-          model_used: params.model || "FLUX.1 Schnell",
-          category: chosenCategory,
-          author_name: params.author_name || "Creator",
-          author_handle: params.author_handle || "@creator",
-          author_avatar: params.author_avatar || "CR",
-          user_id: creatorId,
-          author_id: creatorId,
-          is_marketplace_public: true,
-          base_remix_fee: 4.0,
-          author_royalty_cut: 1.6,
-        },
-      ]);
-    } catch (err) {
-      console.debug("[Supabase] explore_prompts publish sync notice:", err);
+      const current = await fetchArtworks();
+      const updated = [newArt, ...current.filter((a) => a.id !== newArt.id)];
+      localStorage.setItem(ARTWORKS_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new Event("craftai_artworks_updated"));
+    } catch {
+      // Ignore
     }
   }
 
@@ -1455,14 +1455,6 @@ export async function unlockGenerationDownload(
     window.dispatchEvent(new Event("craftai_generations_updated"));
   }
 
-  try {
-    fetch("/api/jobs", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, is_download_unlocked: true }),
-    }).catch(() => {});
-  } catch {}
-
   const supabase = createClient();
   if (supabase) {
     try {
@@ -1641,4 +1633,68 @@ export async function fetchWalletLedger(userIdentifier?: string): Promise<Wallet
       created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     },
   ];
+}
+
+/* ── Dynamic App Templates (DRM-safe v_public_templates) ─────── */
+export interface PublicTemplateItem {
+  id: string;
+  slug: string;
+  app_mode: "basic" | "pro";
+  category_slug: string;
+  title: string;
+  tagline?: string;
+  cta_label: string;
+  preview_image_url: string;
+  preview_video_url?: string;
+  render_mode: "local_compose" | "ai_face_swap" | "ai_generate" | "retro_print";
+  default_overlay_text?: string;
+  max_photos: number;
+  face_lock: boolean;
+  credit_cost: number;
+  religion_tags: string[];
+  language_codes: string[];
+  is_trending: boolean;
+  sort_order: number;
+}
+
+const PUBLIC_TEMPLATES_KEY = "craftai_db_public_templates_v1";
+
+export async function fetchPublicTemplates(
+  appMode: "basic" | "pro" = "basic",
+  categorySlug?: string
+): Promise<PublicTemplateItem[]> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      let query = supabase
+        .from("v_public_templates")
+        .select(
+          "id,slug,app_mode,category_slug,title,tagline,cta_label,preview_image_url,preview_video_url,render_mode,default_overlay_text,max_photos,face_lock,credit_cost,religion_tags,language_codes,is_trending,sort_order"
+        )
+        .eq("app_mode", appMode);
+
+      if (categorySlug && categorySlug !== "all" && categorySlug !== "ai-trending") {
+        query = query.eq("category_slug", categorySlug);
+      }
+      const { data, error } = await query.order("sort_order", { ascending: true }).limit(50);
+      if (!error && Array.isArray(data)) {
+        const items = data as PublicTemplateItem[];
+        if (!categorySlug && typeof window !== "undefined") {
+          localStorage.setItem(`${PUBLIC_TEMPLATES_KEY}_${appMode}`, JSON.stringify(items));
+        }
+        return items;
+      }
+    } catch {}
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      const cached = localStorage.getItem(`${PUBLIC_TEMPLATES_KEY}_${appMode}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) return parsed as PublicTemplateItem[];
+      }
+    } catch {}
+  }
+  return [];
 }

@@ -5,6 +5,7 @@ import { DrawerProvider } from "@/context/DrawerContext";
 import { UserProvider } from "@/context/UserContext";
 import { LLMConfigProvider } from "@/context/LLMConfigContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { LocaleProvider } from "@/context/LocaleContext";
 import { GenerationProvider } from "@/context/GenerationContext";
 import AppDrawer from "./AppDrawer";
 import TopBar from "./TopBar";
@@ -80,11 +81,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isAuthPage = pathname.startsWith("/auth");
 
   if (isAuthPage) {
-    return <ThemeProvider>{children}</ThemeProvider>;
+    return (
+      <LocaleProvider>
+        <ThemeProvider>{children}</ThemeProvider>
+      </LocaleProvider>
+    );
   }
 
   return (
-    <ThemeProvider>
+    <LocaleProvider>
+      <ThemeProvider>
       <UserProvider>
         {/* LLMConfigProvider fetches GET /api/v1/prompt-engineering/config on mount
             and polls every 60s so the UI always reflects Supabase app_settings changes
@@ -99,5 +105,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </LLMConfigProvider>
       </UserProvider>
     </ThemeProvider>
+    </LocaleProvider>
   );
 }
