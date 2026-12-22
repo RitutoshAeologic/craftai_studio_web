@@ -1216,7 +1216,14 @@ export async function sendRemixChat(
         latency_ms: data.latency_ms || 100,
       };
     }
-  } catch (err) {
+    if (res.status === 429) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.detail || "Refinement limit reached.");
+    }
+  } catch (err: any) {
+    if (err?.message && String(err.message).toLowerCase().includes("limit")) {
+      throw err;
+    }
     console.warn("[sendRemixChat] Fallback:", err);
   }
 

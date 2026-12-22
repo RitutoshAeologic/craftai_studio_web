@@ -55,6 +55,7 @@ export default function RemixWorkspace({
   const [styleWeight, setStyleWeight] = useState(0.55);
   const [generating, setGenerating] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [turnCount, setTurnCount] = useState(0);
   const [quickChips, setQuickChips] = useState<string[]>(QUICK_MODS);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
@@ -185,6 +186,9 @@ export default function RemixWorkspace({
             user_instruction: userInput,
             base_prompt: userInput,
           });
+          if (typeof chatRes.turn_count === "number") {
+            setTurnCount(chatRes.turn_count);
+          }
           if (chatRes.refined_prompt) {
             refinedPrompt = chatRes.refined_prompt;
           }
@@ -194,7 +198,17 @@ export default function RemixWorkspace({
           if (chatRes.suggested_chips && chatRes.suggested_chips.length > 0) {
             setQuickChips(chatRes.suggested_chips);
           }
-        } catch {}
+        } catch (chatErr: any) {
+          if (chatErr?.message && String(chatErr.message).toLowerCase().includes("limit")) {
+            setPromptMod(userInput);
+            setMessages((p) => [
+              ...p,
+              { role: "ai", content: chatErr.message, time: "Just now" },
+            ]);
+            setGenerating(false);
+            return;
+          }
+        }
       }
 
       // Generate remix artwork
@@ -204,7 +218,7 @@ export default function RemixWorkspace({
           prompt: `${refinedPrompt}, style weight ${styleWeight}`,
           face_reference_urls: null, // Avoid passing general scene/cyberpunk artworks to face_reference_urls (§8.4)
           remixed_from_prompt_id: remixedFromPromptId || null, // Auto-triggers 1.60 Credit royalty to original author (§8.3)
-          model: "flux",
+          model: "auto",
           width: 1024,
           height: 1024,
           idempotency_key: safeUUID(),
@@ -226,6 +240,7 @@ export default function RemixWorkspace({
 
       const cleanUrl = await stripWatermark(finalUrl);
       setCurrentImgUrl(cleanUrl);
+      setTurnCount(0);
 
       await saveGeneration({
         prompt: `Remix: ${refinedPrompt}`,
@@ -304,6 +319,9 @@ export default function RemixWorkspace({
             </span>
             <span style={{ fontSize: "12px", color: "#946DF0", background: "rgba(148, 109, 240, 0.12)", padding: "2px 8px", borderRadius: "6px", fontWeight: 600 }}>
               Image-to-Image Remix
+            </span>
+            <span style={{ fontSize: "11px", color: turnCount >= 4 ? "#fb923c" : "#E87DB3", background: "rgba(232, 125, 179, 0.12)", padding: "2px 8px", borderRadius: "999px", fontWeight: 600 }}>
+              {turnCount}/5 Turns
             </span>
           </div>
         </div>

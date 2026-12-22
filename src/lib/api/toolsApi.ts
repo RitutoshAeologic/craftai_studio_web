@@ -77,7 +77,7 @@ export interface BaseToolResponse {
 export interface AiBackgroundPayload {
   imageUrl?: string;
   image_url?: string;
-  mode?: "pure_white" | "smart" | "custom" | string;
+  mode?: "pure_white" | "smart" | "custom" | "edit_image" | string;
   customBackdrop?: string;
   custom_backdrop?: string;
   aspectRatio?: "Auto" | "1:1" | "4:5" | "9:16" | "16:9" | string;
