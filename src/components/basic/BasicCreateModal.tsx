@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   X,
   Upload,
+  Camera,
   Sparkles,
   Film,
   Image as ImageIcon,
@@ -49,8 +50,101 @@ export function BasicCreateModal({
 
   const [outputImageUrl, setOutputImageUrl] = useState<string | null>(null);
   const [outputVideoUrl, setOutputVideoUrl] = useState<string | null>(null);
+  const [previewVideoFailed, setPreviewVideoFailed] = useState(false);
+  const [isWebcamActive, setIsWebcamActive] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopWebcam = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setIsWebcamActive(false);
+  };
+
+  useEffect(() => {
+    if (!isWebcamActive || !streamRef.current || !videoRef.current) return;
+    const videoEl = videoRef.current;
+    videoEl.srcObject = streamRef.current;
+    videoEl.play().catch(() => {});
+  }, [isWebcamActive]);
+
+  useEffect(() => {
+    return () => {
+      stopWebcam();
+    };
+  }, []);
+
+  const startWebcam = async () => {
+    setError(null);
+    try {
+      if (typeof window !== 'undefined' && !window.isSecureContext) {
+        setError('Camera requires HTTPS or localhost. Please upload a photo instead.');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setError('Camera is not supported in this browser. Please upload a photo instead.');
+        return;
+      }
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+      } catch (constraintErr: any) {
+        if (
+          constraintErr?.name === 'OverconstrainedError' ||
+          constraintErr?.name === 'ConstraintNotSatisfiedError'
+        ) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } else {
+          throw constraintErr;
+        }
+      }
+      streamRef.current = stream;
+      setIsWebcamActive(true);
+    } catch (err: any) {
+      const name = String(err?.name || '');
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        setError('Camera permission denied. Please allow camera access in browser & OS settings, or upload a photo.');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        setError('No camera found on this device. Please upload a photo instead.');
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        setError('Camera is busy in another app. Close it and try again, or upload a photo.');
+      } else {
+        setError('Unable to start camera. Please upload a photo instead.');
+      }
+      stopWebcam();
+    }
+  };
+
+  const captureWebcamPhoto = () => {
+    const video = videoRef.current;
+    if (!video || video.readyState < 2 || video.videoWidth === 0) {
+      setError('Camera is still warming up. Please wait a moment and try again.');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    setPhotoDataUrl(dataUrl);
+    canvas.toBlob((blob) => {
+      if (blob) {
+        setPhotoFile(new File([blob], 'selfie.jpg', { type: 'image/jpeg' }));
+      }
+    }, 'image/jpeg', 0.92);
+    stopWebcam();
+  };
 
   useEffect(() => {
     return () => {
@@ -417,14 +511,16 @@ export function BasicCreateModal({
                 alt="Created Output"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
-            ) : activeTab === 'video' && template.preview_video_url ? (
+            ) : activeTab === 'video' && template.preview_video_url && !previewVideoFailed ? (
               <>
                 <video
                   src={template.preview_video_url}
+                  poster={template.preview_image_url}
                   autoPlay
                   loop
                   muted
                   playsInline
+                  onError={() => setPreviewVideoFailed(true)}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
                 {overlayText.trim() && (
@@ -525,6 +621,63 @@ export function BasicCreateModal({
               <div style={{ fontSize: '13px', fontWeight: 600, color: S.textPrimary, marginBottom: '8px' }}>
                 Your Photo
               </div>
+              {isWebcamActive && (
+                <div
+                  style={{
+                    marginBottom: '10px',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    background: '#000',
+                    border: `1px solid ${S.primary}`,
+                    position: 'relative',
+                    aspectRatio: '4 / 3',
+                  }}
+                >
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
+                  />
+                  <div style={{ position: 'absolute', bottom: '10px', left: '10px', right: '10px', display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={captureWebcamPhoto}
+                      style={{
+                        flex: 1,
+                        height: '36px',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        background: 'linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)',
+                        color: '#000000',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Capture Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={stopWebcam}
+                      style={{
+                        height: '36px',
+                        padding: '0 14px',
+                        borderRadius: '9999px',
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        background: 'rgba(0,0,0,0.65)',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
@@ -547,6 +700,29 @@ export function BasicCreateModal({
                 >
                   <Upload size={15} />
                   <span>{photoFile ? photoFile.name : 'Upload Photo'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={isWebcamActive ? stopWebcam : startWebcam}
+                  title="Use Camera"
+                  style={{
+                    height: '44px',
+                    padding: '0 14px',
+                    borderRadius: '12px',
+                    background: S.surfaceLight,
+                    border: `1px solid ${S.border}`,
+                    color: S.textPrimary,
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Camera size={15} />
+                  <span>Camera</span>
                 </button>
                 {photoDataUrl && (
                   <button

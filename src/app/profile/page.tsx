@@ -445,7 +445,11 @@ export default function ProfilePage() {
                     <div style={{ height: "200px", width: "100%", background: S.isDark ? "#000000" : S.surfaceLight, position: "relative" }}>
                       <img
                         src={gen.image_url || "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop"}
-                        alt={gen.prompt}
+                        alt="Creation preview"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src =
+                            "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop";
+                        }}
                         style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       />
                       <button

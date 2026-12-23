@@ -654,6 +654,18 @@ export function getUserGenerationsKey(userIdentifier?: string): string {
 }
 
 /* ── Fetch Generations History (User-Scoped, Connected to live Supabase jobs) ─ */
+function resolveGenerationImageUrl(url?: string): string {
+  if (!url) return "";
+  if (url.startsWith("https://gen.pollinations.ai/image/") && !url.includes("key=")) {
+    const apiKey = process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY || "";
+    if (apiKey) {
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}key=${encodeURIComponent(apiKey)}`;
+    }
+  }
+  return url;
+}
+
 export async function fetchGenerations(userIdentifier?: string): Promise<Generation[]> {
   const key = getUserGenerationsKey(userIdentifier);
 
@@ -665,12 +677,17 @@ export async function fetchGenerations(userIdentifier?: string): Promise<Generat
       if (cached !== null) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
-          cachedGens = parsed.filter((g: Generation) => {
-            if (!g || !g.id) return false;
-            if (["gen-1", "gen-2", "gen-3", "gen-4", "gen-5"].includes(g.id)) return false;
-            const p = (g.prompt || "").trim().toLowerCase();
-            return p.length >= 3 && !p.startsWith("hrll") && !p.startsWith("test");
-          });
+          cachedGens = parsed
+            .filter((g: Generation) => {
+              if (!g || !g.id) return false;
+              if (["gen-1", "gen-2", "gen-3", "gen-4", "gen-5"].includes(g.id)) return false;
+              const p = (g.prompt || "").trim().toLowerCase();
+              return p.length >= 3 && !p.startsWith("hrll") && !p.startsWith("test");
+            })
+            .map((g: Generation) => ({
+              ...g,
+              image_url: resolveGenerationImageUrl(g.image_url),
+            }));
         }
       }
     } catch {
@@ -709,7 +726,9 @@ export async function fetchGenerations(userIdentifier?: string): Promise<Generat
         const mapped: Generation[] = jobs.map((j: any) => ({
           id: j.job_id || j.id,
           prompt: j.prompt,
-          image_url: j.preview_image_url || j.master_image_url || j.preview_url || "",
+          image_url: resolveGenerationImageUrl(
+            j.preview_image_url || j.master_image_url || j.preview_url || ""
+          ),
           model: j.model_used || j.type || "FLUX.1",
           aspect_ratio: j.aspect_ratio || "1:1",
           user_id: j.user_id,
@@ -1087,6 +1106,128 @@ export async function publishArtwork(params: {
 }
 
 /* ── Save Private Artwork / Bookmark ─────────────────────────── */
+export interface CollectionFolder {
+  id: string;
+  name: string;
+  cover_image_url?: string;
+  is_default?: boolean;
+  items: Array<{
+    id: string;
+    image_url: string;
+    explore_prompt_id?: string | null;
+    job_id?: string | null;
+    created_at?: string;
+  }>;
+}
+
+export async function fetchCollections(userId?: string): Promise<CollectionFolder[]> {
+  const supabase = createClient();
+  if (!supabase) return [];
+  let effectiveUserId = userId && !userId.includes("@") && userId !== "default" && userId !== "guest" ? userId : undefined;
+  if (!effectiveUserId) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      effectiveUserId = data?.session?.user?.id;
+    } catch {}
+  }
+  if (!effectiveUserId) return [];
+
+  try {
+    const { data: cols } = await supabase
+      .from("collections")
+      .select("id,name,cover_image_url,is_default,created_at")
+      .eq("user_id", effectiveUserId)
+      .order("created_at", { ascending: true });
+
+    const { data: items } = await supabase
+      .from("collection_items")
+      .select("id,collection_id,image_url,explore_prompt_id,job_id,created_at")
+      .eq("user_id", effectiveUserId)
+      .order("created_at", { ascending: false });
+
+    const byCol: Record<string, CollectionFolder["items"]> = {};
+    (items || []).forEach((it: any) => {
+      const cid = String(it.collection_id || "");
+      if (!byCol[cid]) byCol[cid] = [];
+      byCol[cid].push({
+        id: String(it.id),
+        image_url: String(it.image_url || ""),
+        explore_prompt_id: it.explore_prompt_id || null,
+        job_id: it.job_id || null,
+        created_at: it.created_at,
+      });
+    });
+
+    return (cols || []).map((c: any) => ({
+      id: String(c.id),
+      name: String(c.name || "Saved"),
+      cover_image_url: c.cover_image_url || byCol[String(c.id)]?.[0]?.image_url || undefined,
+      is_default: Boolean(c.is_default),
+      items: byCol[String(c.id)] || [],
+    }));
+  } catch (err) {
+    console.warn("[fetchCollections] notice:", err);
+    return [];
+  }
+}
+
+export async function createCollection(name: string, userId?: string): Promise<CollectionFolder | null> {
+  const cleanName = name.trim();
+  if (!cleanName) return null;
+  const supabase = createClient();
+  if (!supabase) return null;
+  let effectiveUserId = userId && !userId.includes("@") && userId !== "default" && userId !== "guest" ? userId : undefined;
+  if (!effectiveUserId) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      effectiveUserId = data?.session?.user?.id;
+    } catch {}
+  }
+  if (!effectiveUserId) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from("collections")
+      .insert({
+        user_id: effectiveUserId,
+        name: cleanName,
+        is_default: false,
+        is_private: true,
+      })
+      .select("id,name,cover_image_url,is_default")
+      .single();
+    if (!error && data) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("craftai_bookmarks_updated"));
+      }
+      return {
+        id: String(data.id),
+        name: String(data.name),
+        cover_image_url: data.cover_image_url || undefined,
+        is_default: Boolean(data.is_default),
+        items: [],
+      };
+    }
+  } catch (err) {
+    console.warn("[createCollection] notice:", err);
+  }
+  return null;
+}
+
+export async function deleteCollection(collectionId: string): Promise<void> {
+  const supabase = createClient();
+  if (!supabase || !collectionId) return;
+  try {
+    await supabase.from("collection_items").delete().eq("collection_id", collectionId);
+    await supabase.from("collections").delete().eq("id", collectionId);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("craftai_bookmarks_updated"));
+    }
+  } catch (err) {
+    console.warn("[deleteCollection] notice:", err);
+  }
+}
+
 export async function savePrivateArtwork(params: {
   id?: string;
   prompt: string;
@@ -1094,6 +1235,7 @@ export async function savePrivateArtwork(params: {
   model?: string;
   aspect_ratio?: string;
   user_id?: string;
+  collectionId?: string;
 }): Promise<Generation> {
   const cleanPrompt = (params.prompt || "").trim();
   const savedItem: Generation = {
@@ -1140,29 +1282,31 @@ export async function savePrivateArtwork(params: {
 
   if (supabase && effectiveUserId && !effectiveUserId.includes("@") && effectiveUserId !== "default" && effectiveUserId !== "guest") {
     try {
-      // 1. Find or create default "All Saved" collection for this user
-      let collectionId: string | null = null;
-      const { data: defaultCols } = await supabase
-        .from("collections")
-        .select("id")
-        .eq("user_id", effectiveUserId)
-        .eq("name", "All Saved")
-        .limit(1);
-
-      if (defaultCols && defaultCols.length > 0) {
-        collectionId = defaultCols[0].id;
-      } else {
-        const { data: createdCol } = await supabase
+      // 1. Use chosen collectionId or find/create default "All Saved" collection for this user
+      let collectionId: string | null = params.collectionId || null;
+      if (!collectionId) {
+        const { data: defaultCols } = await supabase
           .from("collections")
-          .insert({
-            user_id: effectiveUserId,
-            name: "All Saved",
-            is_default: true,
-            is_private: true,
-          })
           .select("id")
-          .single();
-        if (createdCol) collectionId = createdCol.id;
+          .eq("user_id", effectiveUserId)
+          .eq("name", "All Saved")
+          .limit(1);
+
+        if (defaultCols && defaultCols.length > 0) {
+          collectionId = defaultCols[0].id;
+        } else {
+          const { data: createdCol } = await supabase
+            .from("collections")
+            .insert({
+              user_id: effectiveUserId,
+              name: "All Saved",
+              is_default: true,
+              is_private: true,
+            })
+            .select("id")
+            .single();
+          if (createdCol) collectionId = createdCol.id;
+        }
       }
 
       if (collectionId) {

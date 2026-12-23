@@ -25,6 +25,8 @@ import { useDrawer } from "@/context/DrawerContext";
 import { TemplatePhotoRemixModal } from "@/components/trending/TemplatePhotoRemixModal";
 import { BasicCreateModal } from "@/components/basic/BasicCreateModal";
 import { ThemeLoader } from "@/components/ui/ThemeLoader";
+import { SaveToCollectionModal } from "@/components/collections/SaveToCollectionModal";
+import { copyToClipboard } from "@/lib/utils/browserUtils";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 /* ── Design tokens linked directly to Central Theme Guard ────── */
@@ -86,7 +88,7 @@ function CardDetailModal({
 
   const handleCopyPrompt = () => {
     if (!effectivePrompt) return;
-    navigator.clipboard.writeText(effectivePrompt);
+    void copyToClipboard(effectivePrompt);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -946,6 +948,7 @@ export default function ExplorePage() {
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [selectedTemplateForRemix, setSelectedTemplateForRemix] = useState<Artwork | null>(null);
   const [selectedBasicTemplate, setSelectedBasicTemplate] = useState<PublicTemplateItem | null>(null);
+  const [collectionSaveTarget, setCollectionSaveTarget] = useState<Artwork | null>(null);
   const [lightboxArtwork, setLightboxArtwork] = useState<Artwork | null>(null);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [bookmarkedMap, setBookmarkedMap] = useState<Record<string, boolean>>({});
@@ -1141,14 +1144,7 @@ export default function ExplorePage() {
       removePrivateArtwork(item.image_url);
       setBookmarkedMap((prev) => ({ ...prev, [item.id]: false }));
     } else {
-      savePrivateArtwork({
-        id: item.id,
-        prompt: item.prompt || item.title,
-        image_url: item.image_url,
-        model: item.model,
-        aspect_ratio: item.aspect_ratio || "1:1",
-      });
-      setBookmarkedMap((prev) => ({ ...prev, [item.id]: true }));
+      setCollectionSaveTarget(item);
     }
   };
 
@@ -1726,7 +1722,7 @@ export default function ExplorePage() {
         aspectRatio={lightboxArtwork?.aspect_ratio || "1:1"}
         onShare={() => {
           if (!lightboxArtwork) return;
-          navigator.clipboard.writeText(`${window.location.origin}/explore/${lightboxArtwork.id}`);
+          void copyToClipboard(`${window.location.origin}/explore/${lightboxArtwork.id}`);
           alert("Link copied to clipboard!");
         }}
         onDownload={async () => {
@@ -1769,6 +1765,22 @@ export default function ExplorePage() {
         actionLabel={actionLabel}
         onClose={closeGate}
       />
+
+      {collectionSaveTarget && (
+        <SaveToCollectionModal
+          artwork={{
+            id: collectionSaveTarget.id,
+            prompt: collectionSaveTarget.prompt || collectionSaveTarget.title,
+            image_url: collectionSaveTarget.image_url,
+            model: collectionSaveTarget.model,
+            aspect_ratio: collectionSaveTarget.aspect_ratio || "1:1",
+          }}
+          onSaved={() => {
+            setBookmarkedMap((prev) => ({ ...prev, [collectionSaveTarget.id]: true }));
+          }}
+          onClose={() => setCollectionSaveTarget(null)}
+        />
+      )}
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }

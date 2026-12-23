@@ -26,6 +26,8 @@ import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { BackButton } from "@/components/ui/BackButton";
 import { useTheme } from "@/context/ThemeContext";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
+import { SaveToCollectionModal } from "@/components/collections/SaveToCollectionModal";
+import { copyToClipboard } from "@/lib/utils/browserUtils";
 
 export default function ExploreDetailPage() {
   const router = useRouter();
@@ -39,6 +41,7 @@ export default function ExploreDetailPage() {
   const [loading, setLoading] = useState(true);
   const [liked, setLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const likingRef = useRef(false);
@@ -115,7 +118,7 @@ export default function ExploreDetailPage() {
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
+      void copyToClipboard(window.location.href);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     }
@@ -225,8 +228,7 @@ export default function ExploreDetailPage() {
       removePrivateArtwork(artwork.id);
       setIsBookmarked(false);
     } else {
-      savePrivateArtwork(artwork);
-      setIsBookmarked(true);
+      setCollectionModalOpen(true);
     }
   };
 
@@ -975,6 +977,20 @@ export default function ExploreDetailPage() {
         actionLabel={actionLabel}
         onClose={closeGate}
       />
+
+      {collectionModalOpen && artwork && (
+        <SaveToCollectionModal
+          artwork={{
+            id: artwork.id,
+            prompt: artwork.prompt || artwork.title,
+            image_url: artwork.image_url,
+            model: artwork.model,
+            aspect_ratio: artwork.aspect_ratio || "1:1",
+          }}
+          onSaved={() => setIsBookmarked(true)}
+          onClose={() => setCollectionModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   User, Mountain, Sun, Camera, Palette, Ban, Cpu, Sliders
 } from 'lucide-react';
 import type { StructuredPromptMetadata } from '@/lib/api/backend-client';
+import { copyToClipboard } from '@/lib/utils/browserUtils';
 
 interface PromptInspectorModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export function PromptInspectorModal({
   if (!isOpen) return null;
 
   const copyText = (text: string, isCompiled: boolean) => {
-    navigator.clipboard.writeText(text);
+    void copyToClipboard(text);
     if (isCompiled) {
       setCopiedCompiled(true);
       setTimeout(() => setCopiedCompiled(false), 2000);

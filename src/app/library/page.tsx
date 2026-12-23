@@ -18,13 +18,31 @@ import {
   ArrowLeft,
   Trash2,
   ZoomIn,
+  Bookmark,
+  Image as ImageIcon,
+  FolderHeart,
+  FolderPlus,
 } from "lucide-react";
-import { fetchGenerations, deleteGeneration, unlockGenerationDownload, fetchWallet, type Generation, type Wallet } from "@/lib/supabase/db";
+import {
+  fetchGenerations,
+  deleteGeneration,
+  unlockGenerationDownload,
+  fetchWallet,
+  fetchBookmarks,
+  fetchCollections,
+  createCollection,
+  deleteCollection,
+  removePrivateArtwork,
+  type Generation,
+  type Wallet,
+  type CollectionFolder,
+} from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
+import { downloadMediaFile } from "@/lib/utils/browserUtils";
 
 const S = theme.colors;
 
@@ -52,17 +70,23 @@ function getAspectRatioValue(aspectRatio?: string): string {
 
 export default function LibraryPage() {
   const router = useRouter();
-  const { colors: S } = useTheme();
+  const { colors: S, appMode } = useTheme();
   const { profile, user } = useUser();
   const userKey = user?.id || profile.email || "default";
 
   const [generations, setGenerations] = useState<Generation[]>([]);
+  const [savedItems, setSavedItems] = useState<Generation[]>([]);
+  const [collections, setCollections] = useState<CollectionFolder[]>([]);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+  const [newCollectionName, setNewCollectionName] = useState("");
+  const [creatingCollection, setCreatingCollection] = useState(false);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [selectedJob, setSelectedJob] = useState<Generation | null>(null);
   const [paywallModalJob, setPaywallModalJob] = useState<Generation | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [unlocking, setUnlocking] = useState(false);
-  const [filterTab, setFilterTab] = useState<"all" | "unlocked" | "cloud">("all");
+  const [filterTab, setFilterTab] = useState<"all" | "unlocked" | "cloud" | "saved">("all");
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [lightboxJob, setLightboxJob] = useState<Generation | null>(null);
   const [deleteModalJob, setDeleteModalJob] = useState<Generation | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -81,13 +105,23 @@ export default function LibraryPage() {
   }, []);
 
   const loadData = async () => {
-    const [gens, w] = await Promise.all([
+    const [gens, w, bookmarks, cols] = await Promise.all([
       fetchGenerations(userKey),
       fetchWallet(userKey),
+      fetchBookmarks(userKey).catch(() => [] as Generation[]),
+      fetchCollections(userKey).catch(() => [] as CollectionFolder[]),
     ]);
     setGenerations(gens);
     setWallet(w);
+    setSavedItems(bookmarks);
+    setCollections(cols);
   };
+
+  useEffect(() => {
+    if (appMode === "basic" && filterTab !== "all") {
+      setFilterTab("all");
+    }
+  }, [appMode, filterTab]);
 
   useEffect(() => {
     loadData();
@@ -102,9 +136,9 @@ export default function LibraryPage() {
   // Handle Download Logic (Rule 1: Download Paywall Gate)
   const handleDownloadClick = async (job: Generation, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (job.is_download_unlocked) {
-      // Idempotent re-download is 100% free!
-      triggerLosslessDownload(job.image_url, `craftai-${job.id}-4k.png`);
+    if (appMode === "basic" || job.is_download_unlocked) {
+      // Basic mode & unlocked 4K re-downloads are free
+      triggerLosslessDownload(job.image_url, `craftai-${job.id}.png`);
     } else {
       // Open Paywall Modal
       setPaywallModalJob(job);
@@ -131,13 +165,7 @@ export default function LibraryPage() {
   };
 
   const triggerLosslessDownload = (url: string, filename: string) => {
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    void downloadMediaFile(url, filename);
   };
 
   const filtered = generations.filter((g) => {
@@ -186,10 +214,12 @@ export default function LibraryPage() {
         <div>
           <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: S.textPrimary, display: "flex", alignItems: "center", gap: "8px" }}>
             <Layers size={20} style={{ color: S.cyan }} />
-            Cloud Library
+            {appMode === "basic" ? "Library" : "Cloud Library"}
           </h1>
           <p style={{ margin: "4px 0 0", fontSize: "12px", color: S.textSecondary }}>
-            All your studio creations, cloud storage &amp; lossless 4K export downloads.
+            {appMode === "basic"
+              ? "Your saved creations and instant downloads."
+              : "All your studio creations, saved bookmarks & lossless 4K export downloads."}
           </p>
         </div>
 
@@ -216,7 +246,7 @@ export default function LibraryPage() {
           </Link>
 
           <Link
-            href="/studio"
+            href={appMode === "basic" ? "/explore" : "/studio"}
             style={{
               display: "flex",
               alignItems: "center",
@@ -231,7 +261,7 @@ export default function LibraryPage() {
             }}
           >
             <Sparkles size={14} />
-            Create New
+            {appMode === "basic" ? "Explore Templates" : "Create New"}
           </Link>
         </div>
       </div>
@@ -248,9 +278,12 @@ export default function LibraryPage() {
           gap: "12px",
         }}
       >
-        {/* Tabs */}
-        <div style={{ display: "flex", gap: "6px" }}>
-          {(["all", "unlocked", "cloud"] as const).map((tab) => (
+        {/* Tabs (Unified Creations + Saved in Pro Mode; Creations only in Basic Mode) */}
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          {(appMode === "basic"
+            ? (["all"] as const)
+            : (["all", "saved", "unlocked", "cloud"] as const)
+          ).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilterTab(tab)}
@@ -266,7 +299,13 @@ export default function LibraryPage() {
                 textTransform: "capitalize",
               }}
             >
-              {tab === "all" ? `All Creations (${generations.length})` : tab === "unlocked" ? "Unlocked 4K" : "Cloud Saved (Free)"}
+              {tab === "all"
+                ? `All Creations (${generations.length})`
+                : tab === "saved"
+                ? `Saved (${savedItems.length})`
+                : tab === "unlocked"
+                ? "Unlocked 4K"
+                : "Cloud Saved (Free)"}
             </button>
           ))}
         </div>
@@ -294,9 +333,222 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* ── Grid of User Creations ───────────────────────────── */}
+      {/* ── Grid of User Creations / Saved ───────────────────── */}
       <div style={{ flex: 1, padding: "clamp(14px, 3vw, 28px)" }}>
-        {filtered.length === 0 ? (
+        {filterTab === "saved" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            {/* ── Collection Folders Bar (Mobile LibraryScreen Parity) ── */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCollectionId(null)}
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: "9999px",
+                    border: selectedCollectionId === null ? "none" : `1px solid ${S.borderLight}`,
+                    background: selectedCollectionId === null ? S.primary : S.surface,
+                    color: selectedCollectionId === null ? "#ffffff" : S.textSecondary,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  All Saved ({savedItems.length})
+                </button>
+                {collections.map((col) => (
+                  <div key={col.id} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCollectionId(col.id)}
+                      style={{
+                        padding: "7px 12px",
+                        borderRadius: "9999px",
+                        border: selectedCollectionId === col.id ? "none" : `1px solid ${S.borderLight}`,
+                        background: selectedCollectionId === col.id ? S.primary : S.surface,
+                        color: selectedCollectionId === col.id ? "#ffffff" : S.textSecondary,
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                      }}
+                    >
+                      <FolderHeart size={13} />
+                      <span>{col.name} ({col.items.length})</span>
+                    </button>
+                    {!col.is_default && (
+                      <button
+                        type="button"
+                        title={`Delete ${col.name}`}
+                        onClick={async () => {
+                          await deleteCollection(col.id);
+                          if (selectedCollectionId === col.id) setSelectedCollectionId(null);
+                          await loadData();
+                        }}
+                        style={{
+                          width: "26px",
+                          height: "26px",
+                          borderRadius: "50%",
+                          border: `1px solid ${S.borderLight}`,
+                          background: S.surface,
+                          color: S.textMuted,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", gap: "8px" }}>
+                <input
+                  type="text"
+                  value={newCollectionName}
+                  onChange={(e) => setNewCollectionName(e.target.value)}
+                  placeholder="New collection..."
+                  style={{
+                    height: "34px",
+                    padding: "0 12px",
+                    borderRadius: "9999px",
+                    background: S.surface,
+                    border: `1px solid ${S.borderLight}`,
+                    color: S.textPrimary,
+                    fontSize: "12px",
+                    outline: "none",
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={!newCollectionName.trim() || creatingCollection}
+                  onClick={async () => {
+                    if (!newCollectionName.trim()) return;
+                    setCreatingCollection(true);
+                    try {
+                      await createCollection(newCollectionName.trim(), userKey);
+                      setNewCollectionName("");
+                      await loadData();
+                    } finally {
+                      setCreatingCollection(false);
+                    }
+                  }}
+                  style={{
+                    height: "34px",
+                    padding: "0 14px",
+                    borderRadius: "9999px",
+                    border: "none",
+                    background: newCollectionName.trim()
+                      ? "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)"
+                      : S.surface,
+                    color: newCollectionName.trim() ? "#000000" : S.textMuted,
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: newCollectionName.trim() ? "pointer" : "not-allowed",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  <FolderPlus size={13} />
+                  <span>New Collection</span>
+                </button>
+              </div>
+            </div>
+
+            {(() => {
+              const activeFolder = selectedCollectionId
+                ? collections.find((c) => c.id === selectedCollectionId)
+                : null;
+              const displayedSaved = activeFolder
+                ? activeFolder.items.map((it) => ({
+                    id: it.explore_prompt_id || it.job_id || it.id,
+                    prompt: activeFolder.name,
+                    image_url: it.image_url,
+                    aspect_ratio: "1:1",
+                    created_at: it.created_at || new Date().toISOString(),
+                  }))
+                : savedItems;
+              const visibleSaved = displayedSaved.filter(
+                (s) => !searchQuery || s.prompt.toLowerCase().includes(searchQuery.toLowerCase())
+              );
+
+              if (visibleSaved.length === 0) {
+                return (
+                  <div style={{ padding: "48px 20px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
+                    <Bookmark size={40} style={{ color: S.textMuted }} />
+                    <h3 style={{ margin: 0, fontSize: "16px", color: S.textPrimary }}>No saved artworks in this collection</h3>
+                    <p style={{ margin: 0, fontSize: "13px", color: S.textSecondary, maxWidth: "380px" }}>
+                      Save artworks from Explore and organize them into collections right here.
+                    </p>
+                  </div>
+                );
+              }
+
+              return (
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${colCount}, 1fr)`, gap: "16px" }}>
+                  {visibleSaved.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        background: S.surface,
+                        border: `1px solid ${S.borderLight}`,
+                        borderRadius: "14px",
+                        overflow: "hidden",
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
+                    >
+                      <div style={{ position: "relative", aspectRatio: getAspectRatioValue(item.aspect_ratio), background: S.isDark ? "#08080c" : S.surfaceLight }}>
+                        {failedImages[item.id] ? (
+                          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: S.textMuted }}>
+                            <ImageIcon size={28} />
+                          </div>
+                        ) : (
+                          <img
+                            src={item.image_url}
+                            alt="Saved artwork"
+                            onError={() => setFailedImages((p) => ({ ...p, [item.id]: true }))}
+                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                          />
+                        )}
+                      </div>
+                      <div style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                        <p style={{ margin: 0, fontSize: "12px", color: S.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {item.prompt}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await removePrivateArtwork(item.id);
+                            await loadData();
+                          }}
+                          style={{
+                            padding: "7px",
+                            borderRadius: "8px",
+                            background: "rgba(239, 68, 68, 0.12)",
+                            border: "1px solid rgba(239, 68, 68, 0.3)",
+                            color: "#f87171",
+                            fontSize: "11px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                          }}
+                        >
+                          Remove from Saved
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
+        ) : filtered.length === 0 ? (
           <div
             style={{
               padding: "60px 20px",
@@ -372,34 +624,56 @@ export default function LibraryPage() {
                         overflow: "hidden",
                       }}
                     >
-                      <img
-                        src={item.image_url}
-                        alt={item.prompt}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-                      {/* Status Pill Badge */}
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: "10px",
-                          left: "10px",
-                          padding: "3px 8px",
-                          borderRadius: "6px",
-                          background: "rgba(0,0,0,0.75)",
-                          backdropFilter: "blur(6px)",
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: item.is_download_unlocked ? S.success : S.cyan,
-                          border: `1px solid ${item.is_download_unlocked ? "rgba(16,185,129,0.4)" : "rgba(232, 125, 179,0.4)"}`,
-                        }}
-                      >
-                        {item.is_download_unlocked ? "Unlocked (4K Ready)" : "Cloud Saved (Free)"}
-                      </div>
+                      {failedImages[item.id] || !item.image_url ? (
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "8px",
+                            color: S.textMuted,
+                            padding: "16px",
+                            textAlign: "center",
+                          }}
+                        >
+                          <ImageIcon size={28} />
+                          <span style={{ fontSize: "11px" }}>Preview unavailable</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={item.image_url}
+                          alt="Creation preview"
+                          onError={() => setFailedImages((p) => ({ ...p, [item.id]: true }))}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            display: "block",
+                          }}
+                        />
+                      )}
+                      {appMode === "pro" && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "10px",
+                            left: "10px",
+                            padding: "3px 8px",
+                            borderRadius: "6px",
+                            background: "rgba(0,0,0,0.75)",
+                            backdropFilter: "blur(6px)",
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: item.is_download_unlocked ? S.success : S.cyan,
+                            border: `1px solid ${item.is_download_unlocked ? "rgba(16,185,129,0.4)" : "rgba(232, 125, 179,0.4)"}`,
+                          }}
+                        >
+                          {item.is_download_unlocked ? "Unlocked (4K Ready)" : "Cloud Saved (Free)"}
+                        </div>
+                      )}
 
                       {/* Quick Zoom Button */}
                       <button
@@ -479,16 +753,22 @@ export default function LibraryPage() {
                             gap: "6px",
                             padding: "8px",
                             borderRadius: "8px",
-                            background: item.is_download_unlocked ? "rgba(16, 185, 129, 0.15)" : S.primary,
-                            border: item.is_download_unlocked ? "1px solid rgba(16, 185, 129, 0.4)" : "none",
-                            color: item.is_download_unlocked ? S.success : "#ffffff",
+                            background: appMode === "basic" || item.is_download_unlocked ? "rgba(16, 185, 129, 0.15)" : S.primary,
+                            border: appMode === "basic" || item.is_download_unlocked ? "1px solid rgba(16, 185, 129, 0.4)" : "none",
+                            color: appMode === "basic" || item.is_download_unlocked ? S.success : "#ffffff",
                             fontSize: "11px",
                             fontWeight: 700,
                             cursor: "pointer",
                           }}
                         >
                           <Download size={13} />
-                          <span>{item.is_download_unlocked ? "Re-Download (Free $0.00)" : "Download 4K (2 Cr)"}</span>
+                          <span>
+                            {appMode === "basic"
+                              ? "Download"
+                              : item.is_download_unlocked
+                              ? "Re-Download (Free $0.00)"
+                              : "Download 4K (2 Cr)"}
+                          </span>
                         </button>
 
                         <button

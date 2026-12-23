@@ -18,6 +18,7 @@ export default function BasicVideoComposePage() {
   const [templates, setTemplates] = useState<PublicTemplateItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTemplate, setSelectedTemplate] = useState<PublicTemplateItem | null>(null);
+  const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -77,7 +78,7 @@ export default function BasicVideoComposePage() {
                 }}
               >
                 <div style={{ position: 'relative', aspectRatio: '4 / 5', background: '#050507' }}>
-                  {tpl.preview_video_url ? (
+                  {tpl.preview_video_url && !failedVideos[tpl.id] ? (
                     <video
                       src={tpl.preview_video_url}
                       poster={tpl.preview_image_url}
@@ -85,6 +86,7 @@ export default function BasicVideoComposePage() {
                       loop
                       muted
                       playsInline
+                      onError={() => setFailedVideos((p) => ({ ...p, [tpl.id]: true }))}
                       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                   ) : (

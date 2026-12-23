@@ -51,46 +51,81 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
   }, []);
 
   useEffect(() => {
+    if (!isWebcamActive || !streamRef.current || !videoRef.current) return;
+    const videoEl = videoRef.current;
+    videoEl.srcObject = streamRef.current;
+    videoEl.play().catch(() => {});
+  }, [isWebcamActive]);
+
+  useEffect(() => {
     return () => {
       stopWebcam();
     };
   }, [stopWebcam]);
 
-  // Start Webcam stream
+  // Start Webcam stream (Mac, Windows, Chrome, Safari, Edge, Firefox compatible)
   const startWebcam = async () => {
     setCameraError(null);
     try {
+      if (typeof window !== 'undefined' && !window.isSecureContext) {
+        setCameraError('Camera requires HTTPS or localhost. Please upload a photo instead.');
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Camera access not supported on this device/browser');
+        setCameraError('Camera is not supported in this browser. Please upload a photo instead.');
+        return;
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'user',
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'user' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+      } catch (constraintErr: any) {
+        // Fallback for Windows/Mac external webcams that reject ideal/facingMode constraints
+        if (
+          constraintErr?.name === 'OverconstrainedError' ||
+          constraintErr?.name === 'ConstraintNotSatisfiedError'
+        ) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+        } else {
+          throw constraintErr;
+        }
+      }
+
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
       setIsWebcamActive(true);
     } catch (err: any) {
       console.warn('Webcam start failed:', err);
-      setCameraError(
-        err?.message?.includes('Permission')
-          ? 'Camera permission denied. Please allow camera in browser settings or upload a file.'
-          : 'Unable to start camera. Please upload an image file instead.'
-      );
+      const name = String(err?.name || '');
+      const msg = String(err?.message || '').toLowerCase();
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || msg.includes('permission')) {
+        setCameraError('Camera permission denied. Please allow camera access in your browser & OS settings, or upload a photo.');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        setCameraError('No camera found on this device. Please upload a photo instead.');
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        setCameraError('Camera is busy in another app (e.g. Zoom/Meet). Close it and try again, or upload a photo.');
+      } else {
+        setCameraError('Unable to start camera. Please upload a photo instead.');
+      }
       stopWebcam();
     }
   };
 
   // Capture frame from webcam
   const capturePhoto = () => {
-    if (!videoRef.current) return;
+    if (!videoRef.current || videoRef.current.readyState < 2 || videoRef.current.videoWidth === 0) {
+      setCameraError('Camera is still warming up. Please wait a moment and try again.');
+      return;
+    }
     const video = videoRef.current;
     const canvas = canvasRef.current || document.createElement('canvas');
     canvasRef.current = canvas;

@@ -29,6 +29,7 @@ import {
 } from "@/lib/api/backend-client";
 import { PromptInspectorModal } from "@/components/studio/PromptInspectorModal";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
+import { copyToClipboard } from "@/lib/utils/browserUtils";
 import ArtisticPresetDropdown from "@/components/studio/ArtisticPresetDropdown";
 import AspectRatioDropdown from "@/components/studio/AspectRatioDropdown";
 import StyleBoostersDropdown, { STYLE_BOOSTERS } from "@/components/studio/StyleBoostersDropdown";
@@ -1073,7 +1074,7 @@ function StudioContent() {
   }
 
   const handleCopyPrompt = () => {
-    navigator.clipboard.writeText(promptRecipe);
+    void copyToClipboard(promptRecipe);
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 2000);
   };

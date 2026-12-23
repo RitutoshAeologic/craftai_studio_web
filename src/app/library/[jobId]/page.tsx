@@ -41,6 +41,7 @@ import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal
 import { BackButton } from "@/components/ui/BackButton";
 import { useTheme } from "@/context/ThemeContext";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
+import { copyToClipboard, downloadMediaFile } from "@/lib/utils/browserUtils";
 
 export default function JobDetailPage() {
   const router = useRouter();
@@ -135,13 +136,7 @@ export default function JobDetailPage() {
   };
 
   const triggerLosslessDownload = (url: string, filename: string) => {
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    void downloadMediaFile(url, filename);
   };
 
   const handleOpenPublishModal = () => {
@@ -185,7 +180,7 @@ export default function JobDetailPage() {
 
   const handleCopy = () => {
     if (!job) return;
-    navigator.clipboard.writeText(job.prompt);
+    void copyToClipboard(job.prompt);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

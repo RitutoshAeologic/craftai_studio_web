@@ -288,6 +288,7 @@ function ToolsContent() {
   };
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [tabAspectRatios, setTabAspectRatios] = useState<Record<string, string>>({});
   const [viewMode, setViewMode] = useState<"slider" | "result" | "original">("slider");
   const [sliderPos, setSliderPos] = useState<number>(50);
 
@@ -422,6 +423,16 @@ function ToolsContent() {
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+          setTabAspectRatios((prev) => ({
+            ...prev,
+            [activeTab]: `${probe.naturalWidth} / ${probe.naturalHeight}`,
+          }));
+        }
+      };
+      probe.src = dataUrl;
       setTabImages((prev) => ({ ...prev, [activeTab]: dataUrl }));
       setTabOutputs((prev) => ({ ...prev, [activeTab]: null }));
       if (activeTab === "cutout") setCutoutOutput(null);
@@ -1095,7 +1106,8 @@ function ToolsContent() {
                 )}
               </div>
 
-              {/* Toggle Buttons: Split Slider vs Result Only */}
+              {/* Toggle Buttons: Split Slider vs Result Only (shown once output exists) */}
+              {(Boolean(currentOutput) || (activeTab === "relight" && Boolean(sourceImage))) && (
               <div
                 style={{
                   display: "flex",
@@ -1145,13 +1157,14 @@ function ToolsContent() {
                   <span>Result</span>
                 </button>
               </div>
+              )}
             </div>
 
             {/* Canvas Display Container */}
             <div
               ref={containerRef}
-              onPointerDown={sourceImage ? handlePointerDown : undefined}
-              onPointerMove={sourceImage ? handlePointerMove : undefined}
+              onPointerDown={sourceImage && (Boolean(currentOutput) || activeTab === "relight") ? handlePointerDown : undefined}
+              onPointerMove={sourceImage && (Boolean(currentOutput) || activeTab === "relight") ? handlePointerMove : undefined}
               onPointerUp={sourceImage ? handlePointerUp : undefined}
               onPointerCancel={sourceImage ? handlePointerUp : undefined}
               style={{
@@ -1160,14 +1173,15 @@ function ToolsContent() {
                 borderRadius: "14px",
                 overflow: "hidden",
                 background: S.isDark ? "#08080c" : S.surfaceLight,
-                aspectRatio: "1/1",
+                aspectRatio: sourceImage ? (tabAspectRatios[activeTab] || "1/1") : "1/1",
+                maxHeight: "70vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 boxShadow: "0 12px 36px rgba(0,0,0,0.7)",
                 userSelect: "none",
                 touchAction: "none",
-                cursor: !sourceImage ? "default" : viewMode === "slider" ? "ew-resize" : "default",
+                cursor: !sourceImage ? "default" : viewMode === "slider" && (Boolean(currentOutput) || activeTab === "relight") ? "ew-resize" : "default",
               }}
             >
               {isProcessing && (
@@ -1248,7 +1262,7 @@ function ToolsContent() {
                   <img
                     src={sourceImage}
                     alt="Original"
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
                   />
                   {viewMode === "slider" ? (
                     <>
@@ -1432,13 +1446,22 @@ function ToolsContent() {
                   <img
                     src={sourceImage}
                     alt="Source"
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    onLoad={(e) => {
+                      const img = e.currentTarget;
+                      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                        const nextRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+                        setTabAspectRatios((prev) =>
+                          prev[activeTab] === nextRatio ? prev : { ...prev, [activeTab]: nextRatio }
+                        );
+                      }
+                    }}
+                    style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
                   />
                 </div>
               )}
 
-              {/* Slider Handle */}
-              {viewMode === "slider" && (
+              {/* Slider Handle (only when before/after comparison exists) */}
+              {viewMode === "slider" && (Boolean(currentOutput) || activeTab === "relight") && (
                 <div
                   style={{
                     position: "absolute",
