@@ -107,8 +107,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Cyberpunk",
-    likes_count: 1240,
-    remix_count: 485,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Kaito Vance",
@@ -131,8 +131,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Photorealism",
-    likes_count: 1890,
-    remix_count: 720,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Elena Rostova",
@@ -155,8 +155,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Commercial",
-    likes_count: 950,
-    remix_count: 310,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Studio Lux",
@@ -179,8 +179,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Wildlife",
-    likes_count: 2150,
-    remix_count: 890,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Wild Horizon",
@@ -203,8 +203,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Anime",
-    likes_count: 1680,
-    remix_count: 640,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Sora Anime",
@@ -227,8 +227,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Architecture",
-    likes_count: 1420,
-    remix_count: 390,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "ArchDaily AI",
@@ -251,8 +251,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Concept Art",
-    likes_count: 1340,
-    remix_count: 520,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Velocity Lab",
@@ -275,8 +275,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1484406566174-9da000fda645?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Wildlife",
-    likes_count: 1780,
-    remix_count: 610,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Mythic Dreamer",
@@ -299,8 +299,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Photorealism",
-    likes_count: 1420,
-    remix_count: 530,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Chloe Laurent",
@@ -323,8 +323,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Surrealism",
-    likes_count: 1550,
-    remix_count: 480,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Dreamscape AI",
@@ -347,8 +347,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Cyberpunk",
-    likes_count: 1920,
-    remix_count: 780,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Kurogane Lab",
@@ -371,8 +371,8 @@ export const SEED_ARTWORKS: Artwork[] = [
     fallback_url: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&auto=format&fit=crop",
     model: "FLUX.1 Schnell",
     category: "Architecture",
-    likes_count: 1100,
-    remix_count: 360,
+    likes_count: 0,
+    remix_count: 0,
     remix_fee: 4.0,
     creator_royalty_cut: 1.6,
     author_name: "Nordic Spaces",
@@ -434,43 +434,20 @@ export const SEED_GENERATIONS: Generation[] = [
 ];
 
 /* ── Local Storage Cache Keys for Zero-Latency ───────────────── */
-const ARTWORKS_KEY = "craftai_db_artworks_v2";
+const ARTWORKS_KEY = "craftai_db_artworks_v5";
 const GENERATIONS_KEY = "craftai_db_generations_v1";
 
-/* ── Fetch Artworks with 0-Latency Optimistic Cache & Case-Insensitive PostgREST Filter ── */
+/* ── Fetch Artworks directly from Supabase (explore_prompts primary), with offline cache fallback ── */
 export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]> {
   const isFiltered = Boolean(categoryFilter && categoryFilter.toLowerCase() !== "all");
 
-  // 1. Check local cache first for 0ms instant render (when unfiltered)
-  if (!isFiltered && typeof window !== "undefined") {
-    try {
-      const cached = localStorage.getItem(ARTWORKS_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          syncArtworksFromSupabase();
-          return parsed;
-        }
-      }
-    } catch {
-      // Ignore localStorage error
-    }
-  }
-
-  // 2. Try fetching from Supabase DB with case-insensitive category matching (.ilike)
+  // 1. Fetch live from Supabase DB first (`explore_prompts` is the single source of truth matching Mobile)
   const supabase = createClient();
   if (supabase) {
     try {
-      let query = supabase.from("artworks").select("*");
-      if (isFiltered && categoryFilter) {
-        query = query.ilike("category", categoryFilter);
-      }
-      const { data, error } = await query.order("created_at", { ascending: false });
-
-      // Cross-query explore_prompts with explicit columns (avoids pulling prompt_embedding/cipher)
       let epQuery = supabase
         .from("explore_prompts")
-        .select("id,title,prompt,negative_prompt,tags,is_trending,masked_prompt_summary,masked_summary,image_url,preview_url,preview_image_url,model_used,model,category,likes_count,downloads_count,total_remixes,remixes_count,base_remix_fee,remix_fee,author_royalty_cut,creator_royalty_cut,author_name,author_handle,author_avatar,seed,aspect_ratio,created_at");
+        .select("*");
       if (isFiltered && categoryFilter) {
         epQuery = epQuery.ilike("category", categoryFilter);
       }
@@ -479,14 +456,6 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
       const combined: Artwork[] = [];
       const seenIds = new Set<string>();
       const seenUrls = new Set<string>();
-
-      if (!error && Array.isArray(data)) {
-        for (const item of data) {
-          combined.push(item as Artwork);
-          if (item.id) seenIds.add(String(item.id));
-          if (item.image_url) seenUrls.add(String(item.image_url));
-        }
-      }
 
       if (!epError && Array.isArray(epData)) {
         for (const ep of epData) {
@@ -507,22 +476,46 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
             masked_summary: ep.masked_prompt_summary || ep.masked_summary || "",
             image_url: imgUrl,
             fallback_url: imgUrl,
-            model: ep.model_used || ep.model || "FLUX.1 Schnell",
+            model: ep.model_used || "FLUX.1 Schnell",
             category: ep.category || "Photorealism",
-            likes_count: Number(ep.likes_count ?? 1),
+            likes_count: Number(ep.likes_count ?? 0),
             downloads_count: Number(ep.downloads_count ?? 0),
             remix_count: Number(ep.total_remixes ?? ep.remixes_count ?? 0),
-            remix_fee: Number(ep.base_remix_fee ?? ep.remix_fee ?? 4.0),
-            creator_royalty_cut: Number(ep.author_royalty_cut ?? ep.creator_royalty_cut ?? 1.6),
+            remix_fee: Number(ep.base_remix_fee ?? 4.0),
+            creator_royalty_cut: Number(ep.author_royalty_cut ?? 1.6),
             author_name: ep.author_name || "Creator",
-            author_handle: ep.author_handle || "@creator",
-            author_avatar: ep.author_avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop",
+            author_handle: String(ep.author_handle || "creator").replace(/^@+/, ""),
+            author_avatar: ep.author_avatar || "",
             seed: ep.seed || 42,
             aspect_ratio: ep.aspect_ratio || "1:1",
-            width: ep.width || 512,
-            height: ep.height || 512,
+            width: 512,
+            height: 512,
             created_at: ep.created_at || new Date().toISOString(),
           });
+        }
+      }
+
+      // Fallback to legacy `artworks` table ONLY if `explore_prompts` returned 0 rows
+      if (combined.length === 0) {
+        let query = supabase.from("artworks").select("*");
+        if (isFiltered && categoryFilter) {
+          query = query.ilike("category", categoryFilter);
+        }
+        const { data, error } = await query.order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          for (const item of data) {
+            const itemId = String(item.id || "");
+            const itemUrl = String(item.image_url || "");
+            if ((itemId && seenIds.has(itemId)) || (itemUrl && seenUrls.has(itemUrl))) {
+              continue;
+            }
+            if (itemId) seenIds.add(itemId);
+            if (itemUrl) seenUrls.add(itemUrl);
+            combined.push({
+              ...(item as Artwork),
+              author_handle: String((item as Artwork).author_handle || "creator").replace(/^@+/, ""),
+            });
+          }
         }
       }
 
@@ -563,7 +556,20 @@ export async function fetchArtworks(categoryFilter?: string): Promise<Artwork[]>
     }
   }
 
-  // 3. Fallback to seed data and store in cache
+  // 3. Offline/error fallback: return last cached artworks if available, else SEED_ARTWORKS
+  if (!isFiltered && typeof window !== "undefined") {
+    try {
+      const cached = localStorage.getItem(ARTWORKS_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore localStorage error
+    }
+  }
   let fallbackList = SEED_ARTWORKS;
   if (isFiltered && categoryFilter) {
     fallbackList = SEED_ARTWORKS.filter(
@@ -622,6 +628,9 @@ export async function trackArtworkDownload(id: string): Promise<number> {
   if (!supabase) return -1;
 
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return -1;
+
     const { data: rpcCount, error: rpcErr } = await supabase.rpc("increment_prompt_download", {
       prompt_id: id,
     });
@@ -991,6 +1000,7 @@ export async function publishArtwork(params: {
           title: cleanTitle,
           prompt: cleanPrompt,
           masked_summary: `${chosenCategory} • Masterpiece • [Secret Recipe Encrypted]`,
+          masked_prompt_summary: `${chosenCategory} • Masterpiece • [Secret Recipe Encrypted]`,
           preview_url: imageUrl,
           preview_image_url: imageUrl,
           image_url: imageUrl,
@@ -1012,11 +1022,12 @@ export async function publishArtwork(params: {
       .select("id")
       .single();
 
-    if (!epErr && epInserted?.id) {
-      publishedId = String(epInserted.id);
+    if (epErr || !epInserted?.id) {
+      throw new Error(epErr?.message || "Failed to publish creation to Explore.");
     }
+    publishedId = String(epInserted.id);
 
-    // 4. Mirror to artworks using the exact same id
+    // 4. Mirror to artworks using the exact same id (valid columns only)
     try {
       await supabase.from("artworks").insert([
         {
@@ -1024,10 +1035,10 @@ export async function publishArtwork(params: {
           title: cleanTitle,
           prompt: cleanPrompt,
           image_url: imageUrl,
-          fallback_url: imageUrl,
           model: params.model || "FLUX.1 Schnell",
           category: chosenCategory,
           likes_count: 0,
+          remixes_count: 0,
           author_name: params.author_name || "Creator",
           author_handle: params.author_handle || "@creator",
           author_avatar: realAvatar,
@@ -1035,10 +1046,6 @@ export async function publishArtwork(params: {
           width: 512,
           height: 512,
           user_id: creatorId,
-          author_id: creatorId,
-          is_marketplace_public: true,
-          base_remix_fee: 4.0,
-          author_royalty_cut: 1.6,
         },
       ]);
     } catch (err) {
@@ -1166,17 +1173,25 @@ export async function savePrivateArtwork(params: {
           collection_id: collectionId,
           user_id: effectiveUserId,
           image_url: params.image_url,
-          item_id: itemId,
         };
         if (isUuid) {
-          payload.job_id = itemId;
+          // Determine whether itemId belongs to `jobs` or `explore_prompts` to satisfy FK constraints
+          const { data: jobRow } = await supabase
+            .from("jobs")
+            .select("id")
+            .eq("id", itemId)
+            .limit(1)
+            .maybeSingle();
+          if (jobRow?.id) {
+            payload.job_id = itemId;
+          } else {
+            payload.explore_prompt_id = itemId;
+          }
         }
 
-        try {
-          await supabase.from("collection_items").insert(payload);
-        } catch {
-          // If duplicate or target constraint notice, fallback safe insert
-          await supabase.from("collection_items").upsert(payload);
+        const { error: insertErr } = await supabase.from("collection_items").insert(payload);
+        if (insertErr) {
+          console.warn("[savePrivateArtwork] collection_items insert error:", insertErr.message);
         }
 
         // Update collection cover image if null
@@ -1223,11 +1238,15 @@ export async function removePrivateArtwork(imageUrlOrId: string, userId?: string
 
   if (supabase && effectiveUserId && !effectiveUserId.includes("@") && effectiveUserId !== "default" && effectiveUserId !== "guest") {
     try {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(imageUrlOrId);
+      const orFilter = isUuid
+        ? `image_url.eq.${imageUrlOrId},explore_prompt_id.eq.${imageUrlOrId},job_id.eq.${imageUrlOrId}`
+        : `image_url.eq.${imageUrlOrId}`;
       await supabase
         .from("collection_items")
         .delete()
         .eq("user_id", effectiveUserId)
-        .or(`image_url.eq.${imageUrlOrId},item_id.eq.${imageUrlOrId},job_id.eq.${imageUrlOrId}`);
+        .or(orFilter);
     } catch (err) {
       console.warn("[removePrivateArtwork] Supabase delete notice:", err);
     }
@@ -1277,8 +1296,8 @@ export async function fetchBookmarks(userIdentifier?: string): Promise<Generatio
 
       if (!error && Array.isArray(data)) {
         const mapped: Generation[] = data.map((item: any) => ({
-          id: item.item_id || item.job_id || item.explore_prompt_id || item.id,
-          original_id: item.job_id || item.explore_prompt_id || item.item_id,
+          id: item.job_id || item.explore_prompt_id || item.id,
+          original_id: item.job_id || item.explore_prompt_id || item.id,
           prompt: "Saved Collection Item",
           image_url: item.image_url,
           model: "Collection Bookmark",
@@ -1363,7 +1382,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         .from("wallets")
         .select("*")
         .eq("user_id", effectiveUserId)
-        .single();
+        .maybeSingle();
       if (data) {
         const freeDaily = Number(data.free_daily_balance ?? 0);
         const purchased = Number(data.purchased_balance ?? 0);
@@ -1378,6 +1397,27 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         if (typeof window !== "undefined")
           localStorage.setItem(key, JSON.stringify(resolved));
         return resolved;
+      } else {
+        // Initialize new user wallet in Supabase with 500 free credits (matches Mobile)
+        await supabase.from("wallets").upsert(
+          {
+            user_id: effectiveUserId,
+            free_daily_balance: 500.0,
+            purchased_balance: 0.0,
+            earned_royalty_balance: 0.0,
+          },
+          { onConflict: "user_id" }
+        );
+        const initWallet: Wallet = {
+          user_id: effectiveUserId,
+          credits: 500,
+          purchased_balance: 0,
+          earned_royalty_balance: 0,
+        };
+        if (typeof window !== "undefined") {
+          localStorage.setItem(key, JSON.stringify(initWallet));
+        }
+        return initWallet;
       }
     } catch {}
   }
@@ -1458,18 +1498,30 @@ export async function unlockGenerationDownload(
   const supabase = createClient();
   if (supabase) {
     try {
-      if (userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")) {
+      let effectiveUid =
+        userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")
+          ? userIdentifier
+          : undefined;
+      if (!effectiveUid) {
+        const { data } = await supabase.auth.getSession();
+        effectiveUid = data?.session?.user?.id;
+      }
+      if (effectiveUid) {
         await supabase.rpc("deduct_user_credits", {
-          p_user_id: userIdentifier,
+          p_user_id: effectiveUid,
           p_amount: 2.0,
           p_task_id: id,
           p_reason: "download_4k_master",
         });
       }
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
       await supabase
         .from("jobs")
         .update({ is_download_unlocked: true })
-        .eq("job_id", id);
+        .or(isUuid ? `id.eq.${id},job_id.eq.${id}` : `job_id.eq.${id}`);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("craftai_wallet_updated"));
+      }
     } catch {}
   }
 
@@ -1659,6 +1711,18 @@ export interface PublicTemplateItem {
 
 const PUBLIC_TEMPLATES_KEY = "craftai_db_public_templates_v1";
 
+function normalizePublicTemplate(item: PublicTemplateItem): PublicTemplateItem {
+  return {
+    ...item,
+    preview_image_url: item.preview_image_url?.startsWith("asset://")
+      ? item.preview_image_url.replace(/^asset:\/\//, "/")
+      : item.preview_image_url,
+    preview_video_url: item.preview_video_url?.startsWith("asset://")
+      ? item.preview_video_url.replace(/^asset:\/\//, "/")
+      : item.preview_video_url,
+  };
+}
+
 export async function fetchPublicTemplates(
   appMode: "basic" | "pro" = "basic",
   categorySlug?: string
@@ -1678,7 +1742,7 @@ export async function fetchPublicTemplates(
       }
       const { data, error } = await query.order("sort_order", { ascending: true }).limit(50);
       if (!error && Array.isArray(data)) {
-        const items = data as PublicTemplateItem[];
+        const items = (data as PublicTemplateItem[]).map(normalizePublicTemplate);
         if (!categorySlug && typeof window !== "undefined") {
           localStorage.setItem(`${PUBLIC_TEMPLATES_KEY}_${appMode}`, JSON.stringify(items));
         }
@@ -1692,7 +1756,7 @@ export async function fetchPublicTemplates(
       const cached = localStorage.getItem(`${PUBLIC_TEMPLATES_KEY}_${appMode}`);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) return parsed as PublicTemplateItem[];
+        if (Array.isArray(parsed)) return (parsed as PublicTemplateItem[]).map(normalizePublicTemplate);
       }
     } catch {}
   }

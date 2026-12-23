@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Bookmark,
   ZoomIn,
+  Download,
 } from "lucide-react";
 import { fetchArtworkById, fetchArtworks, savePrivateArtwork, removePrivateArtwork, isArtworkBookmarked, toggleArtworkLike, trackArtworkDownload, type Artwork } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
@@ -124,8 +125,71 @@ export default function ExploreDetailPage() {
     if (!isAuthenticated) {
       setLiked(false);
       setIsBookmarked(false);
+      return;
     }
-  }, [isAuthenticated]);
+    if (!artworkId) return;
+    let active = true;
+    let channel: any = null;
+    let sbClient: any = null;
+
+    import("@/lib/supabase/client").then(({ createClient }) => {
+      if (!active) return;
+      sbClient = createClient();
+      if (!sbClient) return;
+      sbClient.auth.getUser().then(({ data }: { data: { user: { id: string } | null } }) => {
+        const uid = data?.user?.id;
+        if (!active || !uid) return;
+        channel = sbClient
+          .channel(`explore_detail_${artworkId}_${uid}_${Date.now()}`)
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "explore_prompts", filter: `id=eq.${artworkId}` },
+            (payload: any) => {
+              const row = payload?.new;
+              if (!row) return;
+              setArtwork((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      likes_count: Number(row.likes_count ?? prev.likes_count ?? 0),
+                      downloads_count: Number(row.downloads_count ?? prev.downloads_count ?? 0),
+                      remix_count: Number(row.total_remixes ?? row.remixes_count ?? prev.remix_count ?? 0),
+                    }
+                  : prev
+              );
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "prompt_likes", filter: `user_id=eq.${uid}` },
+            (payload: any) => {
+              if (String(payload?.new?.prompt_id || "") === artworkId) {
+                setLiked(true);
+              }
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "DELETE", schema: "public", table: "prompt_likes", filter: `user_id=eq.${uid}` },
+            (payload: any) => {
+              if (String(payload?.old?.prompt_id || "") === artworkId) {
+                setLiked(false);
+              }
+            }
+          )
+          .subscribe();
+      });
+    });
+
+    return () => {
+      active = false;
+      if (sbClient && channel) {
+        try {
+          sbClient.removeChannel(channel);
+        } catch {}
+      }
+    };
+  }, [isAuthenticated, artworkId]);
 
   const handleLikeToggle = async () => {
     if (!requireAuth("like creations")) return;
@@ -163,6 +227,36 @@ export default function ExploreDetailPage() {
     } else {
       savePrivateArtwork(artwork);
       setIsBookmarked(true);
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!requireAuth("download creations")) return;
+    if (!artwork) return;
+    void trackArtworkDownload(artwork.id).then((nextDownloads) => {
+      if (nextDownloads >= 0) {
+        setArtwork((prev) => (prev ? { ...prev, downloads_count: nextDownloads } : prev));
+      }
+    });
+    try {
+      const resp = await fetch(artwork.image_url);
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `craftai-${artwork.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } catch {
+      const a = document.createElement("a");
+      a.href = artwork.image_url;
+      a.download = `craftai-${artwork.id}.png`;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
   };
 
@@ -470,16 +564,21 @@ export default function ExploreDetailPage() {
                     justifyContent: "center",
                     fontSize: "15px",
                     fontWeight: 700,
+                    overflow: "hidden",
                   }}
                 >
-                  {artwork.author_avatar || "CA"}
+                  {artwork.author_avatar && (artwork.author_avatar.startsWith("http") || artwork.author_avatar.startsWith("/")) ? (
+                    <img src={artwork.author_avatar} alt={artwork.author_name || "Creator"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  ) : (
+                    (artwork.author_avatar || artwork.author_name || artwork.author_handle || "CA").replace(/^@+/, "").slice(0, 2).toUpperCase()
+                  )}
                 </div>
                 <div>
                   <h1 style={{ margin: 0, fontSize: "20px", color: S.textPrimary, fontWeight: 700 }}>
                     {artwork.title || "Community Artwork"}
                   </h1>
                   <p style={{ margin: "2px 0 0", fontSize: "13px", color: S.textSecondary }}>
-                    by @{artwork.author_handle}
+                    by @{String(artwork.author_handle || "creator").replace(/^@+/, "")}
                   </p>
                 </div>
               </div>
@@ -648,35 +747,66 @@ export default function ExploreDetailPage() {
               </button>
             </div>
 
-            {/* Save to Collection / Gallery Button */}
-            <button
-              id="btn-save-to-gallery-action"
-              onClick={handleBookmarkToggle}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px",
-                padding: "11px",
-                borderRadius: "11px",
-                background: isBookmarked ? "rgba(232, 125, 179, 0.15)" : "rgba(255, 255, 255, 0.04)",
-                border: isBookmarked ? "1px solid rgba(232, 125, 179, 0.45)" : `1px solid ${S.borderLight}`,
-                color: isBookmarked ? S.cyan : S.textPrimary,
-                fontSize: "13px",
-                fontWeight: 600,
-                cursor: "pointer",
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(232, 125, 179, 0.45)" : S.borderLight;
-              }}
-            >
-              <Bookmark size={15} style={{ fill: isBookmarked ? S.cyan : "none" }} />
-              <span>{isBookmarked ? "Saved in Your Gallery (Tap to Remove)" : "Save Generation to My Gallery"}</span>
-            </button>
+            {/* Save to Collection & Download Action Row */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <button
+                id="btn-save-to-gallery-action"
+                onClick={handleBookmarkToggle}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  padding: "11px",
+                  borderRadius: "11px",
+                  background: isBookmarked ? "rgba(232, 125, 179, 0.15)" : "rgba(255, 255, 255, 0.04)",
+                  border: isBookmarked ? "1px solid rgba(232, 125, 179, 0.45)" : `1px solid ${S.borderLight}`,
+                  color: isBookmarked ? S.cyan : S.textPrimary,
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = S.cyan;
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = isBookmarked ? "rgba(232, 125, 179, 0.45)" : S.borderLight;
+                }}
+              >
+                <Bookmark size={15} style={{ fill: isBookmarked ? S.cyan : "none" }} />
+                <span>{isBookmarked ? "Saved" : "Save"}</span>
+              </button>
+
+              <button
+                id="btn-download-artwork-action"
+                onClick={handleDownload}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  padding: "11px",
+                  borderRadius: "11px",
+                  background: "rgba(255, 255, 255, 0.04)",
+                  border: `1px solid ${S.borderLight}`,
+                  color: S.textPrimary,
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = S.primary;
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = S.borderLight;
+                }}
+              >
+                <Download size={15} />
+                <span>Download ({artwork.downloads_count ?? 0})</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -815,7 +945,9 @@ export default function ExploreDetailPage() {
                 }}
               >
                 <span style={{ fontSize: "11.5px", color: "#e2e8f0", fontWeight: 600 }}>
-                  @{item.author_handle}
+                  {item.author_name && item.author_name !== "Creator"
+                    ? item.author_name
+                    : `@${String(item.author_handle || "creator").replace(/^@+/, "")}`}
                 </span>
                 <span style={{ fontSize: "10.5px", color: S.cyan }}>
                   ⚡ {item.remix_count ?? 0}
@@ -835,20 +967,7 @@ export default function ExploreDetailPage() {
         subtitle={`${artwork.model || "FLUX.1 Schnell"} • By @${artwork.author_handle || "artist"}`}
         aspectRatio={artwork.aspect_ratio || "1:1"}
         onShare={handleShare}
-        onDownload={() => {
-          void trackArtworkDownload(artwork.id).then((nextDownloads) => {
-            if (nextDownloads >= 0) {
-              setArtwork((prev) => (prev ? { ...prev, downloads_count: nextDownloads } : prev));
-            }
-          });
-          const a = document.createElement("a");
-          a.href = artwork.image_url;
-          a.download = `craftai-${artwork.id}.png`;
-          a.target = "_blank";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }}
+        onDownload={handleDownload}
       />
 
       <GuestAuthGateModal

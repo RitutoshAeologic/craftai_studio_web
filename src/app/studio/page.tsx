@@ -9,6 +9,7 @@ import {
   ScanSearch,
 } from "lucide-react";
 import { generateFreeImage, stripWatermark, type ImageModel, type AspectRatio } from "@/lib/api/generate";
+import { GenerationOrb } from "@/components/studio/GenerationOrb";
 import {
   dispatchGeneration,
   subscribeGenerationProgress,
@@ -1408,54 +1409,12 @@ function StudioContent() {
             overflow: "hidden",
             padding: "20px",
           }}>
-            {/* Live Progress Card (WebSocket stream) */}
+            {/* Live Generation Orb */}
             {generating && (
-              <div
-                style={{
-                  width: "min(520px, 92%)",
-                  background: S.isDark ? "rgba(14, 14, 14, 0.95)" : S.surface,
-                  border: `1px solid ${S.primary}`,
-                  borderRadius: "16px",
-                  padding: "24px",
-                  boxShadow: "0 0 40px rgba(148, 109, 240, 0.25)",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  textAlign: "center",
-                  zIndex: 20,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: S.cyan, fontSize: "12px", fontWeight: 700, textTransform: "uppercase" }}>
-                  <Sparkles size={14} />
-                  <span>Studio Locked • Diffusion in Progress</span>
-                </div>
-
-                {/* Percentage Counter */}
-                <div style={{ fontSize: "36px", fontWeight: 800, color: S.textPrimary, marginBottom: "8px" }}>
-                  {progressPercent}%
-                </div>
-
-                {/* Progress Bar */}
-                <div style={{
-                  width: "100%",
-                  height: "8px",
-                  borderRadius: "4px",
-                  background: "#1C1C1C",
-                  overflow: "hidden",
-                  marginBottom: "12px",
-                }}>
-                  <div style={{
-                    width: `${progressPercent}%`,
-                    height: "100%",
-                    background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-                    transition: "width 0.3s ease",
-                  }} />
-                </div>
-
-                <p style={{ margin: 0, fontSize: "13px", color: S.textSecondary }}>
-                  {progressMessage || "Compiling diffusion latents..."}
-                </p>
-              </div>
+              <GenerationOrb
+                progressPercent={progressPercent}
+                message={progressMessage || "Creating your artwork..."}
+              />
             )}
 
             {/* Error Card with Actionable Recovery */}

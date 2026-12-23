@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { saveGeneration } from "@/lib/supabase/db";
 import { generateFreeImage, stripWatermark } from "@/lib/api/generate";
-import { initRemixSession, sendRemixChat, dispatchGeneration } from "@/lib/api/backend-client";
+import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGenerationProgress } from "@/lib/api/backend-client";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { safeUUID } from "@/lib/utils/uuid";
@@ -226,6 +226,28 @@ export default function RemixWorkspace({
         });
         if (dispatchRes.direct_image_url) {
           finalUrl = dispatchRes.direct_image_url;
+        } else if (dispatchRes.task_id) {
+          await new Promise<void>((resolve) => {
+            const unsubscribe = subscribeGenerationProgress(
+              dispatchRes.task_id,
+              (event) => {
+                if (event.output_url) finalUrl = event.output_url;
+              },
+              (outputUrl) => {
+                if (outputUrl) finalUrl = outputUrl;
+                unsubscribe();
+                resolve();
+              },
+              () => {
+                unsubscribe();
+                resolve();
+              }
+            );
+            setTimeout(() => {
+              unsubscribe();
+              resolve();
+            }, 90000);
+          });
         }
       } catch {}
 

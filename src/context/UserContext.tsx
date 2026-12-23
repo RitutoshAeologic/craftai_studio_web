@@ -43,7 +43,7 @@ function clearUserScopedStorage() {
       if (!k) continue;
       if (
         k === USER_STORAGE_KEY ||
-        k === "craftai_db_artworks_v1" ||
+        k.startsWith("craftai_db_artworks_") ||
         k === "craftai_db_bookmarks_v1" ||
         k === "craftai_db_generations_v1" ||
         k.startsWith("craftai_generations_") ||
@@ -203,9 +203,97 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("craftai_wallet_updated", handleWalletUpdated);
 
+    // 5. Cross-device Realtime (wallets) + Focus/Visibility Auth & Wallet Sync (15s cooldown)
+    let realtimeChannel: any = null;
+    let lastFocusSync = 0;
+
+    const setupRealtimeForUser = (uid: string) => {
+      if (realtimeChannel) {
+        try {
+          supabase.removeChannel(realtimeChannel);
+        } catch {}
+        realtimeChannel = null;
+      }
+      realtimeChannel = supabase
+        .channel(`user_sync_${uid}_${Date.now()}`)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "wallets", filter: `user_id=eq.${uid}` },
+          (payload: any) => {
+            const row = payload?.new;
+            if (row) {
+              const total =
+                Number(row.purchased_balance ?? 0) +
+                Number(row.earned_royalty_balance ?? 0) +
+                Number(row.free_daily_balance ?? 0);
+              setProfile((prev) => ({ ...prev, credits: total }));
+              window.dispatchEvent(new Event("craftai_wallet_updated"));
+            }
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "jobs", filter: `user_id=eq.${uid}` },
+          (payload: any) => {
+            const nextStatus = String(payload?.new?.status || "").toLowerCase();
+            if (payload?.eventType === "DELETE" || nextStatus === "completed") {
+              window.dispatchEvent(new Event("craftai_generations_updated"));
+            }
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "DELETE", schema: "public", table: "wallets", filter: `user_id=eq.${uid}` },
+          async () => {
+            await supabase.auth.signOut().catch(() => {});
+            clearUserScopedStorage();
+            setUser(null);
+            setProfile(DEFAULT_PROFILE);
+          }
+        )
+        .subscribe();
+    };
+
+    supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => {
+      if (data?.user?.id) setupRealtimeForUser(data.user.id);
+    });
+
+    const handleVisibilityOrFocus = async () => {
+      if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      if (now - lastFocusSync < 15000) return;
+      lastFocusSync = now;
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error || !data?.user) {
+          // Account deleted or session revoked on another device
+          const { data: sessData } = await supabase.auth.getSession();
+          if (sessData?.session) {
+            await supabase.auth.signOut().catch(() => {});
+            clearUserScopedStorage();
+            setUser(null);
+            setProfile(DEFAULT_PROFILE);
+          }
+          return;
+        }
+        const w = await fetchWallet(data.user.id);
+        setProfile((prev) => ({ ...prev, credits: w.credits }));
+      } catch {}
+    };
+
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
     return () => {
       subscription?.unsubscribe();
       window.removeEventListener("craftai_wallet_updated", handleWalletUpdated);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      if (realtimeChannel) {
+        try {
+          supabase.removeChannel(realtimeChannel);
+        } catch {}
+      }
     };
   }, []);
 

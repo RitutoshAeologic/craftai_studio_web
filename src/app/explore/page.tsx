@@ -14,6 +14,8 @@ import {
   type Artwork,
   toggleArtworkLike,
   trackArtworkDownload,
+  fetchPublicTemplates,
+  type PublicTemplateItem,
 } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { ExploreFilterBar } from "@/components/explore/ExploreFilterBar";
@@ -21,6 +23,8 @@ import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { useTheme } from "@/context/ThemeContext";
 import { useDrawer } from "@/context/DrawerContext";
 import { TemplatePhotoRemixModal } from "@/components/trending/TemplatePhotoRemixModal";
+import { BasicCreateModal } from "@/components/basic/BasicCreateModal";
+import { ThemeLoader } from "@/components/ui/ThemeLoader";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 /* ── Design tokens linked directly to Central Theme Guard ────── */
@@ -283,16 +287,21 @@ function CardDetailModal({
                       justifyContent: "center",
                       fontSize: "13px",
                       fontWeight: 700,
+                      overflow: "hidden",
                     }}
                   >
-                    {item.author_avatar || "CA"}
+                    {item.author_avatar && (item.author_avatar.startsWith("http") || item.author_avatar.startsWith("/")) ? (
+                      <img src={item.author_avatar} alt={item.author_name || "Creator"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : (
+                      (item.author_avatar || item.author_name || item.author_handle || "CA").replace(/^@+/, "").slice(0, 2).toUpperCase()
+                    )}
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: "15px", color: S.textPrimary, fontWeight: 700 }}>
                       {item.title || "Community Artwork"}
                     </h3>
                     <p style={{ margin: 0, fontSize: "12px", color: S.textSecondary }}>
-                      by @{item.author_handle}
+                      by @{String(item.author_handle || "creator").replace(/^@+/, "")}
                     </p>
                   </div>
                 </div>
@@ -884,12 +893,19 @@ function GalleryCard({
               fontSize: "11px",
               fontWeight: 700,
               flexShrink: 0,
+              overflow: "hidden",
             }}
           >
-            {item.author_avatar || "CA"}
+            {item.author_avatar && (item.author_avatar.startsWith("http") || item.author_avatar.startsWith("/")) ? (
+              <img src={item.author_avatar} alt={item.author_name || "Creator"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              (item.author_avatar || item.author_name || item.author_handle || "CA").replace(/^@+/, "").slice(0, 2).toUpperCase()
+            )}
           </div>
           <span style={{ fontSize: "12px", color: "#e5e7eb", fontWeight: 500 }}>
-            @{item.author_handle}
+            {item.author_name && item.author_name !== "Creator"
+              ? item.author_name
+              : `@${String(item.author_handle || "creator").replace(/^@+/, "")}`}
           </span>
         </div>
 
@@ -904,12 +920,24 @@ function GalleryCard({
 /* ═══════════════════════════════════════════════════════════════
    MAIN EXPLORE PAGE COMPONENT
 ═══════════════════════════════════════════════════════════════ */
+const BASIC_THEME_STYLES = [
+  { label: "AI Trending", slug: "ai-trending", preview: "/assets/images/basic/theme_ai_trending.png" },
+  { label: "Pre-Wedding", slug: "prewedding", preview: "/assets/images/basic/theme_prewedding.png" },
+  { label: "Valentine's Day", slug: "valentines-day", preview: "/assets/images/basic/theme_valentine.png" },
+  { label: "Birthday’s", slug: "birthdays", preview: "/assets/images/basic/theme_birthday.png" },
+  { label: "Love", slug: "love", preview: "/assets/images/basic/theme_love.png" },
+];
+
 export default function ExplorePage() {
   const router = useRouter();
-  const { colors: S } = useTheme();
+  const { colors: S, appMode } = useTheme();
   const { openTrending } = useDrawer();
   const { isAuthenticated, gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const [items, setItems] = useState<Artwork[]>([]);
+  const [basicTemplates, setBasicTemplates] = useState<PublicTemplateItem[]>([]);
+  const [basicLoading, setBasicLoading] = useState<boolean>(false);
+  const [basicCategory, setBasicCategory] = useState<string>("AI Trending");
+  const [basicSearch, setBasicSearch] = useState<string>("");
   const [category, setCategory] = useState("All");
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>(CANONICAL_CATEGORIES);
   const [selectedModel, setSelectedModel] = useState("All Models");
@@ -917,12 +945,17 @@ export default function ExplorePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [selectedTemplateForRemix, setSelectedTemplateForRemix] = useState<Artwork | null>(null);
+  const [selectedBasicTemplate, setSelectedBasicTemplate] = useState<PublicTemplateItem | null>(null);
   const [lightboxArtwork, setLightboxArtwork] = useState<Artwork | null>(null);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [bookmarkedMap, setBookmarkedMap] = useState<Record<string, boolean>>({});
   const likingInFlightRef = useRef<Set<string>>(new Set());
 
-  const syncBookmarks = (artworksList: Artwork[]) => {
+  const syncBookmarks = async (artworksList: Artwork[]) => {
+    try {
+      const { fetchBookmarks } = await import("@/lib/supabase/db");
+      await fetchBookmarks();
+    } catch {}
     const bMap: Record<string, boolean> = {};
     artworksList.forEach((item) => {
       bMap[item.id] = isArtworkBookmarked(item.id, item.image_url);
@@ -954,9 +987,30 @@ export default function ExplorePage() {
       });
     };
 
+    let lastFocusSync = Date.now();
+    const syncOnFocus = () => {
+      if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      if (now - lastFocusSync < 15000) return;
+      lastFocusSync = now;
+      fetchArtworks().then((data) => {
+        setItems(data);
+        const lMap: Record<string, boolean> = {};
+        data.forEach((item) => {
+          if (item.is_liked) lMap[item.id] = true;
+        });
+        setLikedMap(lMap);
+        syncBookmarks(data);
+      });
+    };
+
     window.addEventListener("craftai_bookmarks_updated", handleUpdate);
+    window.addEventListener("focus", syncOnFocus);
+    document.addEventListener("visibilitychange", syncOnFocus);
     return () => {
       window.removeEventListener("craftai_bookmarks_updated", handleUpdate);
+      window.removeEventListener("focus", syncOnFocus);
+      document.removeEventListener("visibilitychange", syncOnFocus);
     };
   }, []);
 
@@ -964,7 +1018,88 @@ export default function ExplorePage() {
     if (!isAuthenticated) {
       setLikedMap({});
       setBookmarkedMap({});
+      return;
     }
+    let active = true;
+    let channel: any = null;
+    let sbClient: any = null;
+
+    import("@/lib/supabase/client").then(({ createClient }) => {
+      if (!active) return;
+      sbClient = createClient();
+      if (!sbClient) return;
+      sbClient.auth.getUser().then(({ data }: { data: { user: { id: string } | null } }) => {
+        const uid = data?.user?.id;
+        if (!active || !uid) return;
+        channel = sbClient
+          .channel(`explore_live_${uid}_${Date.now()}`)
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "explore_prompts" },
+            (payload: any) => {
+              const row = payload?.new;
+              if (!row?.id) return;
+              const pid = String(row.id);
+              setItems((prev) =>
+                prev.map((item) =>
+                  item.id === pid
+                    ? {
+                        ...item,
+                        likes_count: Number(row.likes_count ?? item.likes_count ?? 0),
+                        downloads_count: Number(row.downloads_count ?? item.downloads_count ?? 0),
+                        remix_count: Number(row.total_remixes ?? row.remixes_count ?? item.remix_count ?? 0),
+                      }
+                    : item
+                )
+              );
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "prompt_likes", filter: `user_id=eq.${uid}` },
+            (payload: any) => {
+              const pid = payload?.new?.prompt_id ? String(payload.new.prompt_id) : "";
+              if (!pid) return;
+              setLikedMap((prev) => ({ ...prev, [pid]: true }));
+              setItems((prev) =>
+                prev.map((item) => (item.id === pid ? { ...item, is_liked: true } : item))
+              );
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "DELETE", schema: "public", table: "prompt_likes", filter: `user_id=eq.${uid}` },
+            (payload: any) => {
+              const pid = payload?.old?.prompt_id ? String(payload.old.prompt_id) : "";
+              if (!pid) return;
+              setLikedMap((prev) => ({ ...prev, [pid]: false }));
+              setItems((prev) =>
+                prev.map((item) => (item.id === pid ? { ...item, is_liked: false } : item))
+              );
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "collection_items", filter: `user_id=eq.${uid}` },
+            () => {
+              setItems((currentItems) => {
+                syncBookmarks(currentItems);
+                return currentItems;
+              });
+            }
+          )
+          .subscribe();
+      });
+    });
+
+    return () => {
+      active = false;
+      if (sbClient && channel) {
+        try {
+          sbClient.removeChannel(channel);
+        } catch {}
+      }
+    };
   }, [isAuthenticated]);
 
   const handleLikeToggle = async (id: string) => {
@@ -1018,8 +1153,12 @@ export default function ExplorePage() {
   };
 
   const filtered = useMemo(() => {
+    const normalize = (val: string) => val.toLowerCase().replace(/[^a-z0-9]/g, "");
     let result = items;
-    if (category !== "All") result = result.filter((i) => i.category.toLowerCase() === category.toLowerCase());
+    if (category !== "All") {
+      const targetCat = normalize(category);
+      result = result.filter((i) => normalize(i.category || "") === targetCat);
+    }
 
     if (selectedModel !== "All Models") {
       result = result.filter((i) => {
@@ -1059,7 +1198,9 @@ export default function ExplorePage() {
         (i) =>
           (i.title && i.title.toLowerCase().includes(q)) ||
           (i.masked_summary && i.masked_summary.toLowerCase().includes(q)) ||
-          (i.author_handle && i.author_handle.toLowerCase().includes(q))
+          (i.author_handle && i.author_handle.toLowerCase().includes(q)) ||
+          (i.category && i.category.toLowerCase().includes(q)) ||
+          (i.model && i.model.toLowerCase().includes(q))
       );
     }
     return result;
@@ -1080,6 +1221,63 @@ export default function ExplorePage() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  useEffect(() => {
+    if (appMode !== "basic") return;
+    setBasicCategory("AI Trending");
+    setBasicSearch("");
+    let mounted = true;
+    setBasicLoading(true);
+    fetchPublicTemplates("basic")
+      .then((templates) => {
+        if (mounted) setBasicTemplates(templates);
+      })
+      .finally(() => {
+        if (mounted) setBasicLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [appMode]);
+
+  const filteredBasicTemplates = useMemo(() => {
+    const normalize = (val: string) => val.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const selectedStyle = BASIC_THEME_STYLES.find((s) => s.label === basicCategory);
+    let result = basicTemplates;
+
+    if (basicCategory === "AI Trending") {
+      result = result.filter(
+        (t) => t.is_trending || normalize(t.category_slug) === "aitrending"
+      );
+    } else if (selectedStyle) {
+      const targetSlug = normalize(selectedStyle.slug);
+      const targetLabel = normalize(basicCategory);
+      result = result.filter((t) => {
+        const tplCat = normalize(t.category_slug || "");
+        return (
+          tplCat === targetSlug ||
+          tplCat === targetLabel ||
+          (targetSlug === "birthdays" && tplCat === "birthday") ||
+          (targetSlug === "valentinesday" && tplCat.includes("valentine"))
+        );
+      });
+    }
+
+    if (basicSearch.trim()) {
+      const q = basicSearch.trim().toLowerCase();
+      result = result.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          (t.tagline || "").toLowerCase().includes(q) ||
+          t.category_slug.toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [basicTemplates, basicCategory, basicSearch]);
+
+  const handleBasicTemplateCreate = (tpl: PublicTemplateItem) => {
+    setSelectedBasicTemplate(tpl);
+  };
+
   const cols = useMemo(() => {
     const arr: Artwork[][] = Array.from({ length: colCount }, () => []);
     filtered.forEach((item, i) => {
@@ -1087,6 +1285,281 @@ export default function ExplorePage() {
     });
     return arr;
   }, [filtered, colCount]);
+
+  if (appMode === "basic") {
+    return (
+      <div style={{ minHeight: "100%", background: S.background, display: "flex", flexDirection: "column" }}>
+        {/* ── Basic Mode Theme Style Header & Selector ─────────── */}
+        <div
+          style={{
+            padding: "18px clamp(14px, 3vw, 28px) 14px",
+            borderBottom: `1px solid ${S.borderLight}`,
+            display: "flex",
+            flexDirection: "column",
+            gap: "14px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+            <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: S.textPrimary }}>
+              Theme style
+            </h2>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "0 12px",
+                height: "36px",
+                borderRadius: "9999px",
+                background: S.surface,
+                border: `1px solid ${S.border}`,
+                minWidth: "220px",
+              }}
+            >
+              <Search size={14} style={{ color: S.textMuted, flexShrink: 0 }} />
+              <input
+                type="text"
+                value={basicSearch}
+                onChange={(e) => setBasicSearch(e.target.value)}
+                placeholder="Search theme or idea..."
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+                  color: S.textPrimary,
+                  fontSize: "13px",
+                  width: "100%",
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "18px", overflowX: "auto", paddingBottom: "4px" }}>
+            {BASIC_THEME_STYLES.map((styleItem) => {
+              const active = basicCategory === styleItem.label;
+              const thumbUrl = styleItem.preview;
+              return (
+                <button
+                  key={styleItem.slug}
+                  type="button"
+                  onClick={() => setBasicCategory(styleItem.label)}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "7px",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    flexShrink: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "66px",
+                      height: "66px",
+                      borderRadius: "50%",
+                      padding: "2px",
+                      background: active
+                        ? "linear-gradient(135deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)"
+                        : S.border,
+                      transition: "transform 0.15s ease",
+                    }}
+                  >
+                    <img
+                      src={thumbUrl}
+                      alt={styleItem.label}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                    />
+                  </div>
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: active ? 700 : 500,
+                      color: active ? S.textPrimary : S.textSecondary,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {styleItem.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Basic Mode Suggestions Grid (No Like Icon) ───────── */}
+        <div style={{ padding: "18px clamp(14px, 3vw, 28px) 96px", flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+            <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: S.textPrimary }}>
+              Suggestions
+            </h3>
+            <span style={{ fontSize: "12px", color: S.textSecondary }}>
+              {filteredBasicTemplates.length} templates
+            </span>
+          </div>
+
+          {basicLoading ? (
+            <ThemeLoader size="lg" label="Loading templates..." sublabel="Fetching Basic Mode styles for you" />
+          ) : filteredBasicTemplates.length === 0 ? (
+            <div style={{ color: S.textSecondary, fontSize: "13px", padding: "40px 16px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
+              <div>No templates available in {basicCategory} right now.</div>
+              {basicCategory !== "AI Trending" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBasicCategory("AI Trending");
+                    setBasicSearch("");
+                  }}
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: "9999px",
+                    background: S.surfaceLight,
+                    border: `1px solid ${S.border}`,
+                    color: S.textPrimary,
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Show AI Trending
+                </button>
+              )}
+            </div>
+          ) : (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+                gap: "16px",
+              }}
+            >
+              {filteredBasicTemplates.map((tpl) => {
+                const isAi = tpl.render_mode !== "local_compose" || tpl.face_lock;
+                return (
+                  <div
+                    key={tpl.id}
+                    style={{
+                      borderRadius: "18px",
+                      overflow: "hidden",
+                      background: S.surface,
+                      border: `1px solid ${S.border}`,
+                      position: "relative",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    <div style={{ position: "relative", aspectRatio: "4 / 5", background: S.surfaceLight }}>
+                      <img
+                        src={tpl.preview_image_url}
+                        alt={tpl.title}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                      />
+                      {isAi && (
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: "10px",
+                            left: "10px",
+                            padding: "4px 9px",
+                            borderRadius: "9999px",
+                            background: "rgba(15, 23, 42, 0.72)",
+                            border: "1px solid rgba(255, 255, 255, 0.18)",
+                            color: "#ffffff",
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
+                          <Sparkles size={11} />
+                          AI
+                        </span>
+                      )}
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: "auto 0 0 0",
+                          padding: "36px 12px 12px",
+                          background: "linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.82) 100%)",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "8px",
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff", lineHeight: 1.25 }}>
+                            {tpl.title}
+                          </div>
+                          {tpl.tagline && (
+                            <div style={{ fontSize: "11.5px", color: "rgba(255, 255, 255, 0.78)", marginTop: "2px" }}>
+                              {tpl.tagline}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleBasicTemplateCreate(tpl)}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            borderRadius: "9999px",
+                            border: "none",
+                            background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                            color: "#000000",
+                            fontSize: "12.5px",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          <Sparkles size={13} />
+                          <span>
+                            {tpl.cta_label || "Create"} | {tpl.credit_cost} Cr
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {selectedBasicTemplate && (
+          <BasicCreateModal
+            template={selectedBasicTemplate}
+            onClose={() => setSelectedBasicTemplate(null)}
+          />
+        )}
+
+        {selectedTemplateForRemix && (
+          <TemplatePhotoRemixModal
+            template={selectedTemplateForRemix}
+            onClose={() => setSelectedTemplateForRemix(null)}
+          />
+        )}
+
+        <GuestAuthGateModal
+          open={gateOpen}
+          actionLabel={actionLabel}
+          onClose={closeGate}
+        />
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: "100%", background: S.background, display: "flex", flexDirection: "column" }}>
@@ -1256,7 +1729,8 @@ export default function ExplorePage() {
           navigator.clipboard.writeText(`${window.location.origin}/explore/${lightboxArtwork.id}`);
           alert("Link copied to clipboard!");
         }}
-        onDownload={() => {
+        onDownload={async () => {
+          if (!requireAuth("download creations")) return;
           if (!lightboxArtwork) return;
           void trackArtworkDownload(lightboxArtwork.id).then((nextDownloads) => {
             if (nextDownloads >= 0) {
@@ -1267,13 +1741,26 @@ export default function ExplorePage() {
               );
             }
           });
-          const a = document.createElement("a");
-          a.href = lightboxArtwork.image_url;
-          a.download = `craftai-${lightboxArtwork.id}.png`;
-          a.target = "_blank";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+          try {
+            const resp = await fetch(lightboxArtwork.image_url);
+            const blob = await resp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = blobUrl;
+            a.download = `craftai-${lightboxArtwork.id}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+          } catch {
+            const a = document.createElement("a");
+            a.href = lightboxArtwork.image_url;
+            a.download = `craftai-${lightboxArtwork.id}.png`;
+            a.target = "_blank";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }
         }}
       />
 

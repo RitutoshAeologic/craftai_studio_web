@@ -36,8 +36,12 @@ const MAIN_NAV_ITEMS: NavDockItem[] = [
 
 export default function BottomNavDock() {
   const pathname = usePathname();
-  const { colors } = useTheme();
+  const { colors, appMode } = useTheme();
   const { openTrending } = useDrawer();
+  const visibleNavItems =
+    appMode === 'basic'
+      ? MAIN_NAV_ITEMS.filter((item) => item.id === 'explore' || item.id === 'history')
+      : MAIN_NAV_ITEMS;
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [generateHovered, setGenerateHovered] = useState(false);
   const [trendingHovered, setTrendingHovered] = useState(false);
@@ -88,7 +92,7 @@ export default function BottomNavDock() {
             : '0 12px 32px rgba(15, 23, 42, 0.10), 0 0 1px rgba(148, 109, 240, 0.20)',
         }}
       >
-        {MAIN_NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const active = isItemActive(item.href);
           const isHovered = hoveredItem === item.id;
           const Icon = item.icon;
@@ -179,7 +183,8 @@ export default function BottomNavDock() {
         })}
       </nav>
 
-      {/* ── Trending & Templates Quick Button (ChatGPT Parity) ── */}
+      {/* ── Trending & Templates Quick Button (Pro Mode Only) ── */}
+      {appMode === 'pro' && (
       <div
         style={{
           position: 'relative',
@@ -257,8 +262,10 @@ export default function BottomNavDock() {
           <NavTrendingIcon size={19} />
         </button>
       </div>
+      )}
 
-      {/* ── 2. Separated Generate Image Action Container ────────────── */}
+      {/* ── 2. Separated Generate Image Action Container (Pro Mode Only) ── */}
+      {appMode === 'pro' && (
       <div
         style={{
           position: 'relative',
@@ -334,6 +341,7 @@ export default function BottomNavDock() {
           <span>Generate</span>
         </Link>
       </div>
+      )}
     </div>
   );
 }

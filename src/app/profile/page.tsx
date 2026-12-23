@@ -39,6 +39,39 @@ export default function ProfilePage() {
   const [safeMode, setSafeMode] = useState(true);
   const [savedNotice, setSavedNotice] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteAccount = async () => {
+    if (isDeletingAccount) return;
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      const sessionRes = supabase ? await supabase.auth.getSession() : null;
+      const token = sessionRes?.data?.session?.access_token;
+      const backendUrl =
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://130.210.0.250/api/v1";
+      const res = await fetch(`${backendUrl}/auth/account`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.detail || "Could not delete account right now.");
+      }
+      setDeleteOpen(false);
+      await signOut();
+    } catch (e: any) {
+      setDeleteError(e?.message || "Could not delete account right now.");
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
   const [displayNameInput, setDisplayNameInput] = useState(profile.name);
 
   useEffect(() => {
@@ -754,6 +787,31 @@ export default function ProfilePage() {
                 <LogOut size={16} />
                 <span>Sign Out of Account</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null);
+                  setDeleteOpen(true);
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  width: "100%",
+                  marginTop: "10px",
+                  padding: "10px",
+                  borderRadius: "10px",
+                  background: "transparent",
+                  border: "1px solid rgba(239, 68, 68, 0.25)",
+                  color: "#fca5a5",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <span>Delete Account Permanently</span>
+              </button>
             </div>
           </div>
         )}
@@ -767,6 +825,80 @@ export default function ProfilePage() {
           signOut();
         }}
       />
+
+      {deleteOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(0,0,0,0.7)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "400px",
+              background: S.surface,
+              border: `1px solid ${S.borderLight}`,
+              borderRadius: "16px",
+              padding: "24px",
+            }}
+          >
+            <h3 style={{ margin: "0 0 8px", fontSize: "18px", fontWeight: 700, color: "#f87171" }}>
+              Delete Account Permanently?
+            </h3>
+            <p style={{ margin: "0 0 14px", fontSize: "13px", color: S.textSecondary, lineHeight: 1.5 }}>
+              This will permanently remove your account, wallet credits, collections, and Cloud Library creations. This action cannot be undone.
+            </p>
+            {deleteError && (
+              <p style={{ margin: "0 0 12px", fontSize: "12px", color: "#f87171" }}>
+                {deleteError}
+              </p>
+            )}
+            <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => setDeleteOpen(false)}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: "10px",
+                  background: S.surfaceLight,
+                  border: `1px solid ${S.borderLight}`,
+                  color: S.textPrimary,
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={handleDeleteAccount}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: "10px",
+                  background: "#ef4444",
+                  border: "none",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: isDeletingAccount ? "not-allowed" : "pointer",
+                }}
+              >
+                {isDeletingAccount ? "Deleting..." : "Delete Forever"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Palette, CheckCircle2 } from "lucide-react";
 import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
@@ -13,6 +13,7 @@ import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function TopBar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { profile, signOut } = useUser();
   const { colors, preset, setPreset, appMode, setAppMode } = useTheme();
   const { locale, setLocale } = useLocale();
@@ -163,7 +164,11 @@ export default function TopBar() {
           <button
             type="button"
             id="topbar-mode-toggle-btn"
-            onClick={() => setAppMode(appMode === "pro" ? "basic" : "pro")}
+            onClick={() => {
+              const nextMode = appMode === "pro" ? "basic" : "pro";
+              setAppMode(nextMode);
+              router.push("/explore");
+            }}
             title={`Switch to ${appMode === "pro" ? "Basic" : "Pro"} Mode`}
             style={{
               height: "32px",

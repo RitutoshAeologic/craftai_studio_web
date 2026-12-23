@@ -42,6 +42,9 @@ import { type ProductPackResponse } from "@/lib/api/toolsApi";
 import { saveGeneration } from "@/lib/supabase/db";
 import { theme } from "@/lib/theme/themeGuard";
 import { useTheme } from "@/context/ThemeContext";
+import { ThemeLoader } from "@/components/ui/ThemeLoader";
+import { toFriendlyErrorMessage } from "@/lib/utils/friendlyError";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 const S = theme.colors;
 
@@ -227,17 +230,15 @@ function ToolsContent() {
   const queryImage = searchParams.get("image");
   const queryAction = searchParams.get("action");
   const { user, profile } = useUser();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
 
   const parseInitialTab = (): ToolTab => {
-    if (queryAction === "magic_grab" || queryAction === "grab") return "magic_grab";
     if (queryAction === "object_eraser" || queryAction === "erase" || queryAction === "remove-object") return "object_eraser";
     if (queryAction === "colorizer" || queryAction === "colorize") return "colorizer";
     if (queryAction === "ai_background" || queryAction === "background") return "ai_background";
     if (queryAction === "ai_expand" || queryAction === "expand") return "ai_expand";
     if (queryAction === "upscale") return "upscale";
-    if (queryAction === "product_detail" || queryAction === "product") return "product_detail";
     if (queryAction === "marketing_poster" || queryAction === "poster") return "marketing_poster";
-    if (queryAction === "relight") return "relight";
     return "cutout";
   };
 
@@ -412,7 +413,15 @@ function ToolsContent() {
   };
 
   const handleFileUpload = (file: File) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrorMessage("Please choose a valid photo (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setErrorMessage("This photo is larger than 15 MB. Please choose a smaller image.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
@@ -423,6 +432,9 @@ function ToolsContent() {
       setErrorMessage(null);
       setViewMode("slider");
       setSliderPos(50);
+    };
+    reader.onerror = () => {
+      setErrorMessage("Could not read this photo. Please try another image.");
     };
     reader.readAsDataURL(file);
   };
@@ -509,7 +521,7 @@ function ToolsContent() {
       }
     } catch (err: any) {
       console.error("Product pack failed:", err);
-      setErrorMessage(err?.message || "Failed to generate 4-pack listing.");
+      setErrorMessage(toFriendlyErrorMessage(err, "Could not generate product pack right now."));
     } finally {
       setIsGeneratingPack(false);
     }
@@ -518,6 +530,7 @@ function ToolsContent() {
     /* ── Unified Tool Execution Handler ────────────────────────── */
   const handleExecuteActiveTool = async () => {
     if (!sourceImage || isProcessing) return;
+    if (!requireAuth("use AI tools")) return;
     setIsProcessing(true);
     setErrorMessage(null);
 
@@ -665,22 +678,40 @@ function ToolsContent() {
       }
     } catch (err: any) {
       console.error("Tool execution error:", err);
-      setErrorMessage(err?.message || "Tool processing failed. Please check network or try a different image.");
+      setErrorMessage(
+        toFriendlyErrorMessage(
+          err,
+          "Could not process this image right now. Please try again in a moment."
+        )
+      );
     } finally {
       setIsProcessing(false);
     }
   };
 
   // Download Trigger
-  const triggerDownload = (url: string) => {
-    const a = document.createElement("a");
-    a.href = url;
+  const triggerDownload = async (url: string) => {
     const ext = `${activeTab}.png`;
-    a.download = `craftai-${ext}`;
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    try {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `craftai-${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } catch {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `craftai-${ext}`;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   };
 
   const activePresetObj = RELIGHT_PRESETS.find(p => p.id === selectedRelightPreset);
@@ -804,28 +835,7 @@ function ToolsContent() {
             }}
           >
             <Scissors size={15} style={{ color: S.purple }} />
-            <span>Remove BG (Free)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("magic_grab"); setViewMode("result"); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "magic_grab" ? "rgba(232, 125, 179, 0.22)" : S.card,
-              border: activeTab === "magic_grab" ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "magic_grab" ? "#ffffff" : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "magic_grab" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <Scissors size={15} style={{ color: S.cyan }} />
-            <span>Magic Grab (Canva Style - Free)</span>
+            <span>Remove Background (Free)</span>
           </button>
 
           <button
@@ -846,7 +856,7 @@ function ToolsContent() {
             }}
           >
             <Zap size={15} style={{ color: S.purple }} />
-            <span>Magic Eraser (Free)</span>
+            <span>Magic Object Eraser (Free)</span>
           </button>
 
           <button
@@ -867,7 +877,7 @@ function ToolsContent() {
             }}
           >
             <Palette size={15} style={{ color: S.primary }} />
-            <span>Vintage Colorizer (Free)</span>
+            <span>Vintage Photo Colorizer (Free)</span>
           </button>
 
           <button
@@ -888,7 +898,7 @@ function ToolsContent() {
             }}
           >
             <Sparkles size={15} style={{ color: S.cyan }} />
-            <span>AI Backgrounds (Free)</span>
+            <span>AI Backgrounds (10 Cr)</span>
           </button>
 
           <button
@@ -909,7 +919,7 @@ function ToolsContent() {
             }}
           >
             <Layers size={15} style={{ color: "#946DF0" }} />
-            <span>AI Expand (Free)</span>
+            <span>AI Expand (10 Cr)</span>
           </button>
 
           <button
@@ -930,28 +940,7 @@ function ToolsContent() {
             }}
           >
             <Maximize2 size={15} style={{ color: S.success }} />
-            <span>Upscale 4K (Free)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("product_detail"); setViewMode("result"); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "product_detail" ? "rgba(244, 114, 182, 0.18)" : S.card,
-              border: activeTab === "product_detail" ? "1px solid #f472b6" : `1px solid ${S.borderLight}`,
-              color: activeTab === "product_detail" ? S.textPrimary : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "product_detail" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <Box size={15} style={{ color: "#f472b6" }} />
-            <span>Product Detail (Free)</span>
+            <span>Upscale 4K (2 Cr)</span>
           </button>
 
           <button
@@ -972,28 +961,7 @@ function ToolsContent() {
             }}
           >
             <FileText size={15} style={{ color: "#fb923c" }} />
-            <span>Marketing Poster (Free)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("relight"); setViewMode("slider"); setSliderPos(50); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "relight" ? "rgba(245, 158, 11, 0.18)" : S.card,
-              border: activeTab === "relight" ? "1px solid #f59e0b" : `1px solid ${S.borderLight}`,
-              color: activeTab === "relight" ? "#ffffff" : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "relight" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <SunMedium size={15} style={{ color: "#f59e0b" }} />
-            <span>Portrait Relighting (Free)</span>
+            <span>Marketing Poster (10 Cr)</span>
           </button>
         </div>
 
@@ -1226,6 +1194,14 @@ function ToolsContent() {
                 cursor: !sourceImage ? "default" : viewMode === "slider" ? "ew-resize" : "default",
               }}
             >
+              {isProcessing && (
+                <ThemeLoader
+                  overlay
+                  size="lg"
+                  label="Processing your photo..."
+                  sublabel="Please wait while AI finishes this edit."
+                />
+              )}
               {!sourceImage ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
@@ -2040,7 +2016,9 @@ function ToolsContent() {
                       ? "Synthesizing Studio Backdrop..."
                       : !sourceImage
                       ? "Upload Image to Generate Backdrop"
-                      : `Generate Backdrop (${bgMode === "pure_white" ? "Free 0 Cr" : "10 Credits"})`}
+                      : bgMode === "pure_white"
+                      ? "Generate Backdrop (Free / 0 Cr)"
+                      : "Generate Backdrop (10 Credits)"}
                   </span>
                 </button>
               </>
@@ -2324,7 +2302,7 @@ function ToolsContent() {
                       ? "Synthesizing Super-Resolution..."
                       : !sourceImage
                       ? "Upload Image to Upscale"
-                      : "Upscale Image (Free / 0 Tokens)"}
+                      : "Upscale Image (2 Credits)"}
                   </span>
                 </button>
               </>
@@ -2867,13 +2845,19 @@ function ToolsContent() {
           setViewMode("result");
         }}
       />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
+      />
     </div>
   );
 }
 
 export default function ToolsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: "40px", color: "#64748b" }}>Loading Creative Tools...</div>}>
+    <Suspense fallback={<ThemeLoader size="lg" label="Loading Creative Tools..." />}>
       <ToolsContent />
     </Suspense>
   );

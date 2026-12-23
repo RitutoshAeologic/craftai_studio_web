@@ -236,12 +236,19 @@ function CategoryArtworkCard({
               justifyContent: "center",
               fontSize: "10px",
               fontWeight: 700,
+              overflow: "hidden",
             }}
           >
-            {item.author_avatar || "CA"}
+            {item.author_avatar && (item.author_avatar.startsWith("http") || item.author_avatar.startsWith("/")) ? (
+              <img src={item.author_avatar} alt={item.author_name || "Creator"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              (item.author_avatar || item.author_name || item.author_handle || "CA").replace(/^@+/, "").slice(0, 2).toUpperCase()
+            )}
           </div>
           <span style={{ fontSize: "12px", color: "#e5e7eb", fontWeight: 600 }}>
-            @{item.author_handle}
+            {item.author_name && item.author_name !== "Creator"
+              ? item.author_name
+              : `@${String(item.author_handle || "creator").replace(/^@+/, "")}`}
           </span>
         </div>
 

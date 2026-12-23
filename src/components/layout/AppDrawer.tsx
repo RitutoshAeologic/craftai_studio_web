@@ -51,7 +51,7 @@ export default function AppDrawer() {
     };
   }, [userKey]);
 
-  const navItems = [
+  const allNavItems = [
     { href: "/explore", label: "Explore Community", icon: NavExploreIcon },
     { href: "/library", label: "Generation History & Library", icon: NavLibraryIcon },
     { href: "/saved", label: "Saved Gallery", icon: NavSavedIcon },
@@ -59,6 +59,11 @@ export default function AppDrawer() {
     { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: NavWalletIcon },
     { href: "/remix", label: "Remix Lab", icon: NavRemixIcon },
   ];
+
+  const navItems =
+    appMode === "basic"
+      ? allNavItems.filter((item) => item.href === "/explore" || item.href === "/library")
+      : allNavItems;
 
   const isActive = (item: typeof navItems[0]) => {
     return pathname.startsWith(item.href);
@@ -128,7 +133,8 @@ export default function AppDrawer() {
         </Link>
       </div>
 
-      {/* ── New Generation Action Button ────────────────────── */}
+      {/* ── New Generation Action Button (Pro Mode Only) ────── */}
+      {appMode === "pro" && (
       <div style={{ padding: "14px 0 10px", width: "100%", display: "flex", justifyContent: "center" }}>
         <button
           id="drawer-new-gen-btn"
@@ -161,6 +167,7 @@ export default function AppDrawer() {
           <NavPlusIcon size={20} />
         </button>
       </div>
+      )}
 
       {/* ── Main Navigation Icons ──────────────────────────── */}
       <nav
@@ -174,7 +181,8 @@ export default function AppDrawer() {
           flex: 1,
         }}
       >
-        {/* ── Trending Templates Drawer Trigger (ChatGPT Flow) ── */}
+        {/* ── Trending Templates Drawer Trigger (Pro Mode Only) ── */}
+        {appMode === "pro" && (
         <button
           id="drawer-trending-templates-btn"
           onClick={openTrending}
@@ -212,6 +220,7 @@ export default function AppDrawer() {
         >
           <NavTrendingIcon size={20} />
         </button>
+        )}
 
         {appMode === "basic" && (
           <Link
