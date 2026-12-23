@@ -1343,36 +1343,15 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
   const cleanKey = getUserGenerationsKey(userIdentifier);
   const key = `${WALLET_KEY_PREFIX}${cleanKey}`;
 
-  if (typeof window !== "undefined") {
-    try {
-      const cached = localStorage.getItem(key);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed && typeof parsed === "object") {
-          return {
-            user_id: parsed.user_id || userIdentifier || "user_default",
-            credits: typeof parsed.credits === "number" ? parsed.credits : 0,
-            purchased_balance:
-              typeof parsed.purchased_balance === "number"
-                ? parsed.purchased_balance
-                : 0,
-            earned_royalty_balance:
-              typeof parsed.earned_royalty_balance === "number"
-                ? parsed.earned_royalty_balance
-                : 0,
-          };
-        }
-      }
-    } catch {}
-  }
-
-  // Try Supabase wallets table if available
+  // Try Supabase wallets table FIRST when authenticated so balance is never stale
   const supabase = createClient();
   let effectiveUserId = userIdentifier;
-  if (!effectiveUserId && supabase) {
+  if ((!effectiveUserId || effectiveUserId.includes("default") || effectiveUserId.includes("@")) && supabase) {
     try {
       const { data } = await supabase.auth.getSession();
-      effectiveUserId = data.session?.user?.id;
+      if (data.session?.user?.id) {
+        effectiveUserId = data.session.user.id;
+      }
     } catch {}
   }
 
@@ -1397,41 +1376,40 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         if (typeof window !== "undefined")
           localStorage.setItem(key, JSON.stringify(resolved));
         return resolved;
-      } else {
-        // Initialize new user wallet in Supabase with 500 free credits (matches Mobile)
-        await supabase.from("wallets").upsert(
-          {
-            user_id: effectiveUserId,
-            free_daily_balance: 500.0,
-            purchased_balance: 0.0,
-            earned_royalty_balance: 0.0,
-          },
-          { onConflict: "user_id" }
-        );
-        const initWallet: Wallet = {
-          user_id: effectiveUserId,
-          credits: 500,
-          purchased_balance: 0,
-          earned_royalty_balance: 0,
-        };
-        if (typeof window !== "undefined") {
-          localStorage.setItem(key, JSON.stringify(initWallet));
-        }
-        return initWallet;
       }
     } catch {}
   }
 
-  // Default initial wallet
+  if (typeof window !== "undefined") {
+    try {
+      const cached = localStorage.getItem(key);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === "object") {
+          return {
+            user_id: parsed.user_id || userIdentifier || "user_default",
+            credits: typeof parsed.credits === "number" ? parsed.credits : 0,
+            purchased_balance:
+              typeof parsed.purchased_balance === "number"
+                ? parsed.purchased_balance
+                : 0,
+            earned_royalty_balance:
+              typeof parsed.earned_royalty_balance === "number"
+                ? parsed.earned_royalty_balance
+                : 0,
+          };
+        }
+      }
+    } catch {}
+  }
+
+  // Default initial wallet (do not attempt client-side RLS-blocked upsert)
   const defaultWallet: Wallet = {
     user_id: effectiveUserId || userIdentifier || "user_default",
     credits: 0,
     purchased_balance: 0,
     earned_royalty_balance: 0,
   };
-  if (typeof window !== "undefined") {
-    localStorage.setItem(key, JSON.stringify(defaultWallet));
-  }
   return defaultWallet;
 }
 
@@ -1559,9 +1537,9 @@ export const CANONICAL_CREDIT_PACKAGES: CreditPackage[] = [
     package_id: "pack_pro_499",
     name: "Pro Studio",
     price_inr: 499,
-    credits: 600,
+    credits: 500,
     bonus_credits: 150,
-    badge: "Best Value • 25% Bonus",
+    badge: "Best Value • 30% Bonus",
     is_popular: false,
     sort_order: 3,
     is_active: true,
@@ -1571,9 +1549,9 @@ export const CANONICAL_CREDIT_PACKAGES: CreditPackage[] = [
     package_id: "pack_master_999",
     name: "Agency / Master",
     price_inr: 999,
-    credits: 1500,
+    credits: 1000,
     bonus_credits: 500,
-    badge: "Mega Saver • 33% Bonus",
+    badge: "Mega Saver • 50% Bonus",
     is_popular: false,
     sort_order: 4,
     is_active: true,

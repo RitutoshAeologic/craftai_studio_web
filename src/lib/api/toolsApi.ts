@@ -573,7 +573,19 @@ export const toolsApi = {
     try {
       const res = await fetch(url, { headers });
       if (res.ok) {
-        return (await res.json()) as ToolHistoryItem[];
+        const rows = (await res.json()) as any[];
+        return rows.map((r) => ({
+          id: String(r.id || r.job_id || ""),
+          user_id: String(r.user_id || userId),
+          status: String(r.status || "completed"),
+          tool_type: String(r.tool_type || r.tool_applied || "tool"),
+          input_image_url: r.input_image_url || undefined,
+          output_image_url: String(r.output_image_url || r.preview_image_url || r.master_url || ""),
+          prompt: r.prompt || r.prompt_text || undefined,
+          preset: r.preset || undefined,
+          credits_consumed: Number(r.credits_consumed ?? r.actual_cost ?? 0),
+          created_at: String(r.created_at || new Date().toISOString()),
+        }));
       }
     } catch (err) {
       console.warn("[toolsApi.getHistory] Error fetching history:", err);
@@ -619,11 +631,11 @@ export const toolsApi = {
     }
     return [
       { id: "pure_white", name: "Pure White Studio", title: "Pure white", description: "High-key, shadowless e-commerce white background", subtitle: "Commercial Cyclo", credit_cost: 0, credits: 0, prompt_suffix: "clean seamless infinite pure white studio backdrop, soft high-key commercial lighting", backdrop: "", icon: "⚪" },
-      { id: "smart", name: "Smart Contextual AI", title: "Smart Studio", description: "AI automatically analyzes product subject and generates the optimal aesthetic scene", subtitle: "Product Keylight", credit_cost: 1, credits: 1, prompt_suffix: "photorealistic studio setting with organic shadows matching product geometry", backdrop: "commercial photorealistic studio keylight", icon: "🏢" },
-      { id: "marble", name: "Luxury Marble Podium", title: "Luxury Marble", description: "Italian Carrara marble pedestal with soft window illumination", subtitle: "Studio Pedestal", credit_cost: 1, credits: 1, prompt_suffix: "luxurious white Carrara marble pedestal, architectural minimalist interior, soft window dappled sunlight", backdrop: "luxury marble pedestal overhead soft spotlight", icon: "🏛️" },
-      { id: "wood", name: "Rustic Natural Wood", title: "Warm Wood", description: "Warm artisanal oak tabletop with morning bokeh", subtitle: "Cozy Cafe Table", credit_cost: 1, credits: 1, prompt_suffix: "warm rustic oak timber tabletop, warm morning daylight, soft blurred kitchen background", backdrop: "warm wooden tabletop cafe ambient lighting", icon: "🪵" },
-      { id: "neon", name: "Cyberpunk Neon", title: "Cyber Neon", description: "Futuristic moody reflections with vibrant edge lighting", subtitle: "Futuristic Glow", credit_cost: 1, credits: 1, prompt_suffix: "dark reflective acrylic floor, vibrant cyan and magenta neon edge rim lighting, futuristic studio", backdrop: "cyberpunk neon city illumination reflections", icon: "🌆" },
-      { id: "custom", name: "Custom User Prompt", title: "Custom Backdrop", description: "Describe your own custom studio backdrop and lighting", subtitle: "Write Any Prompt", credit_cost: 1, credits: 1, prompt_suffix: "", backdrop: "", icon: "✍️" },
+      { id: "smart", name: "Smart Contextual AI", title: "Smart Studio", description: "AI automatically analyzes product subject and generates the optimal aesthetic scene", subtitle: "Product Keylight", credit_cost: 10, credits: 10, prompt_suffix: "photorealistic studio setting with organic shadows matching product geometry", backdrop: "commercial photorealistic studio keylight", icon: "🏢" },
+      { id: "marble", name: "Luxury Marble Podium", title: "Luxury Marble", description: "Italian Carrara marble pedestal with soft window illumination", subtitle: "Studio Pedestal", credit_cost: 10, credits: 10, prompt_suffix: "luxurious white Carrara marble pedestal, architectural minimalist interior, soft window dappled sunlight", backdrop: "luxury marble pedestal overhead soft spotlight", icon: "🏛️" },
+      { id: "wood", name: "Rustic Natural Wood", title: "Warm Wood", description: "Warm artisanal oak tabletop with morning bokeh", subtitle: "Cozy Cafe Table", credit_cost: 10, credits: 10, prompt_suffix: "warm rustic oak timber tabletop, warm morning daylight, soft blurred kitchen background", backdrop: "warm wooden tabletop cafe ambient lighting", icon: "🪵" },
+      { id: "neon", name: "Cyberpunk Neon", title: "Cyber Neon", description: "Futuristic moody reflections with vibrant edge lighting", subtitle: "Futuristic Glow", credit_cost: 10, credits: 10, prompt_suffix: "dark reflective acrylic floor, vibrant cyan and magenta neon edge rim lighting, futuristic studio", backdrop: "cyberpunk neon city illumination reflections", icon: "🌆" },
+      { id: "custom", name: "Custom User Prompt", title: "Custom Backdrop", description: "Describe your own custom studio backdrop and lighting", subtitle: "Write Any Prompt", credit_cost: 10, credits: 10, prompt_suffix: "", backdrop: "", icon: "✍️" },
     ];
   },
 
@@ -633,14 +645,18 @@ export const toolsApi = {
     overlay: Blob | File;
     filename?: string;
   }): Promise<{ blob: Blob; url: string }> => {
-    const headers = await getRequestHeaders();
+    const reqHeaders = await getRequestHeaders();
+    const multipartHeaders: Record<string, string> = {};
+    if (reqHeaders.Authorization) {
+      multipartHeaders.Authorization = reqHeaders.Authorization;
+    }
     const formData = new FormData();
     formData.append("video", params.video, params.filename || "template.mp4");
     formData.append("overlay", params.overlay, "overlay.png");
 
     const res = await fetch(`${API_BASE}/tools/compose-video`, {
       method: "POST",
-      headers,
+      headers: multipartHeaders,
       body: formData,
     });
 

@@ -28,6 +28,7 @@ import { useRazorpayCheckout } from "@/lib/hooks/useRazorpayCheckout";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 const S = theme.colors;
 
@@ -63,6 +64,7 @@ export default function WalletPage() {
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
 
   const { startCheckout, isProcessing } = useRazorpayCheckout();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
 
   const loadAllData = async () => {
     try {
@@ -91,6 +93,7 @@ export default function WalletPage() {
   }, [userKey]);
 
   const handlePurchase = (pkg: CreditPackage) => {
+    if (!requireAuth("purchase credits")) return;
     setPurchaseError(null);
     const totalCredits = pkg.credits + (pkg.bonus_credits || 0);
     startCheckout(
@@ -479,6 +482,12 @@ export default function WalletPage() {
           </div>
         </div>
       </div>
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
+      />
     </div>
   );
 }

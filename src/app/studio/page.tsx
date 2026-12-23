@@ -28,6 +28,7 @@ import {
   type StructuredPromptMetadata,
 } from "@/lib/api/backend-client";
 import { PromptInspectorModal } from "@/components/studio/PromptInspectorModal";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 import ArtisticPresetDropdown from "@/components/studio/ArtisticPresetDropdown";
 import AspectRatioDropdown from "@/components/studio/AspectRatioDropdown";
 import StyleBoostersDropdown, { STYLE_BOOSTERS } from "@/components/studio/StyleBoostersDropdown";
@@ -104,6 +105,7 @@ function StudioContent() {
   const router = useRouter();
   const { colors: S } = useTheme();
   const { profile, user } = useUser();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   // ── Multi-LLM Config from Supabase (via backend ConfigService) ──────────
   const { llmConfig, isLoadingConfig } = useLLMConfig();
   const userKey = user?.id || profile.email || "default";
@@ -119,6 +121,7 @@ function StudioContent() {
   const queryFaceLock = searchParams.get("faceLock") === "true";
   const queryAspectRatio = searchParams.get("aspectRatio");
   const queryPreset = searchParams.get("preset");
+  const queryMode = searchParams.get("mode");
 
   const activeSessionId = useRef<string | null>(querySessionId);
   const remixedFromPromptId = useRef<string | null>(queryRemixId);
@@ -151,8 +154,19 @@ function StudioContent() {
           suggestedChips: ["Make it cinematic", "Photorealistic 8K", "Add golden hour", "Cyberpunk neon street"],
         },
       ]);
+    } else if (queryMode === "edit") {
+      setChatMessages([
+        {
+          id: `msg-edit-${Date.now()}`,
+          role: "assistant",
+          content: "Edit Image mode ready: upload a reference photo in the left panel or describe the exact edit you want (e.g. 'change the wall color to warm yellow').",
+          timestamp: "Just now",
+          status: "completed",
+          suggestedChips: ["Change background color", "Warm golden hour lighting", "Remove unwanted clutter", "Studio portrait look"],
+        },
+      ]);
     }
-  }, [queryPrompt, querySessionId, queryRemixId, queryImage]);
+  }, [queryPrompt, querySessionId, queryRemixId, queryImage, queryMode]);
 
   // Messages in Chat Copilot
   const [chatMessages, setChatMessages] = useState<StudioChatMessage[]>(() => {
@@ -1004,6 +1018,7 @@ function StudioContent() {
   }
 
   function handleGenerate() {
+    if (!requireAuth("generate AI creations")) return;
     if (isBusy) return;
     const textToRun = promptRecipe.trim();
     if (!textToRun) return;
@@ -2339,6 +2354,12 @@ function StudioContent() {
           activeSeedRef.current = Math.floor(Math.random() * 900_000) + 100_000;
           executeGenerate(refined, { isModification: false, seed: activeSeedRef.current });
         }}
+      />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
       />
     </div>
   );

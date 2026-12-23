@@ -222,11 +222,23 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           (payload: any) => {
             const row = payload?.new;
             if (row) {
-              const total =
-                Number(row.purchased_balance ?? 0) +
-                Number(row.earned_royalty_balance ?? 0) +
-                Number(row.free_daily_balance ?? 0);
+              const purchased = Number(row.purchased_balance ?? 0);
+              const royalties = Number(row.earned_royalty_balance ?? 0);
+              const freeDaily = Number(row.free_daily_balance ?? 0);
+              const total = purchased + royalties + freeDaily;
               setProfile((prev) => ({ ...prev, credits: total }));
+              try {
+                const cleanKey = uid.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+                localStorage.setItem(
+                  `craftai_wallet_craftai_generations_${cleanKey}`,
+                  JSON.stringify({
+                    user_id: uid,
+                    credits: total,
+                    purchased_balance: purchased,
+                    earned_royalty_balance: royalties,
+                  })
+                );
+              } catch {}
               window.dispatchEvent(new Event("craftai_wallet_updated"));
             }
           }
