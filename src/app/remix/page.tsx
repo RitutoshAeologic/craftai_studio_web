@@ -57,6 +57,7 @@ function RemixLaunchpadContent() {
 
   const handleFileUpload = (file: File) => {
     if (!file || !file.type.startsWith("image/")) return;
+    if (file.size > 15 * 1024 * 1024) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       const dataUrl = e.target?.result as string;

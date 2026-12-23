@@ -18,6 +18,8 @@ import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGeneratio
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { safeUUID } from "@/lib/utils/uuid";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
+import { toFriendlyErrorMessage } from "@/lib/utils/friendlyError";
 
 interface ChatMsg {
   role: "ai" | "user";
@@ -46,6 +48,7 @@ export default function RemixWorkspace({
 }) {
   const { colors: S } = useTheme();
   const { profile, user } = useUser();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const userKey = user?.id || profile.email || "default";
 
   const [currentImgUrl, setCurrentImgUrl] = useState(referenceImage);
@@ -163,7 +166,19 @@ export default function RemixWorkspace({
   }, []);
 
   async function handleSend() {
+    if (!requireAuth("use Remix Lab")) return;
     if (!promptMod.trim() || generating) return;
+    if (turnCount >= 5) {
+      setMessages((p) => [
+        ...p,
+        {
+          role: "ai",
+          content: "5/5 turn limit reached for this remix session. Start a new remix session to continue.",
+          time: "Just now",
+        },
+      ]);
+      return;
+    }
     setGenerating(true);
 
     const userInput = promptMod;
@@ -199,11 +214,16 @@ export default function RemixWorkspace({
             setQuickChips(chatRes.suggested_chips);
           }
         } catch (chatErr: any) {
-          if (chatErr?.message && String(chatErr.message).toLowerCase().includes("limit")) {
+          const msg = String(chatErr?.message || "").toLowerCase();
+          if (msg.includes("limit") || msg.includes("429") || msg.includes("402") || msg.includes("daily")) {
             setPromptMod(userInput);
             setMessages((p) => [
               ...p,
-              { role: "ai", content: chatErr.message, time: "Just now" },
+              {
+                role: "ai",
+                content: toFriendlyErrorMessage(chatErr, "Turn or daily remix limit reached. Please try again later."),
+                time: "Just now",
+              },
             ]);
             setGenerating(false);
             return;
@@ -262,7 +282,8 @@ export default function RemixWorkspace({
 
       const cleanUrl = await stripWatermark(finalUrl);
       setCurrentImgUrl(cleanUrl);
-      setTurnCount(0);
+      setTurnCount((prev) => Math.min(5, prev + 1));
+      window.dispatchEvent(new Event("craftai_wallet_updated"));
 
       await saveGeneration({
         prompt: `Remix: ${refinedPrompt}`,
@@ -751,31 +772,43 @@ export default function RemixWorkspace({
 
             <button
               onClick={handleSend}
-              disabled={generating || !promptMod.trim()}
+              disabled={generating || !promptMod.trim() || turnCount >= 5}
               style={{
                 width: "100%",
                 padding: "12px",
                 borderRadius: "10px",
-                background: generating ? "rgba(232, 125, 179, 0.35)" : "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-                color: generating ? "#ffffff" : "#000000",
+                background: generating || turnCount >= 5 ? "rgba(232, 125, 179, 0.35)" : "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                color: generating || turnCount >= 5 ? "#ffffff" : "#000000",
                 border: "none",
                 fontSize: "13px",
                 fontWeight: 700,
-                cursor: generating ? "not-allowed" : "pointer",
+                cursor: generating || turnCount >= 5 ? "not-allowed" : "pointer",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                boxShadow: generating ? "none" : "0 0 16px rgba(148, 109, 240, 0.4)",
+                boxShadow: generating || turnCount >= 5 ? "none" : "0 0 16px rgba(148, 109, 240, 0.4)",
                 transition: "all 0.15s",
               }}
             >
               <Wand2 size={14} />
-              <span>{generating ? "Generating Variation..." : "Generate Remix"}</span>
+              <span>
+                {turnCount >= 5
+                  ? "5/5 Turns Reached"
+                  : generating
+                  ? "Generating Variation..."
+                  : "Generate Remix"}
+              </span>
             </button>
           </div>
         </div>
       </div>
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
+      />
     </div>
   );
 }
