@@ -233,10 +233,7 @@ function ToolsContent() {
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
 
   const parseInitialTab = (): ToolTab => {
-    if (queryAction === "object_eraser" || queryAction === "erase" || queryAction === "remove-object") return "object_eraser";
-    if (queryAction === "colorizer" || queryAction === "colorize") return "colorizer";
     if (queryAction === "ai_background" || queryAction === "background") return "ai_background";
-    if (queryAction === "ai_expand" || queryAction === "expand") return "ai_expand";
     if (queryAction === "upscale") return "upscale";
     if (queryAction === "marketing_poster" || queryAction === "poster") return "marketing_poster";
     return "cutout";
@@ -818,6 +815,48 @@ function ToolsContent() {
           }}
         >
           <button
+            onClick={() => router.push("/studio")}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "8px 14px",
+              borderRadius: "10px",
+              background: S.card,
+              border: `1px solid ${S.borderLight}`,
+              color: S.textSecondary,
+              fontSize: "12.5px",
+              fontWeight: 500,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <Wand2 size={15} style={{ color: S.primary }} />
+            <span>AI Generation</span>
+          </button>
+
+          <button
+            onClick={() => router.push("/studio?mode=edit")}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "8px 14px",
+              borderRadius: "10px",
+              background: S.card,
+              border: `1px solid ${S.borderLight}`,
+              color: S.textSecondary,
+              fontSize: "12.5px",
+              fontWeight: 500,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <ImageIcon size={15} style={{ color: S.cyan }} />
+            <span>Edit Image</span>
+          </button>
+
+          <button
             onClick={() => { setActiveTab("cutout"); setViewMode("slider"); setSliderPos(50); }}
             style={{
               display: "flex",
@@ -836,48 +875,6 @@ function ToolsContent() {
           >
             <Scissors size={15} style={{ color: S.purple }} />
             <span>Remove Background (Free)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("object_eraser"); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "object_eraser" ? "rgba(168, 85, 247, 0.22)" : S.card,
-              border: activeTab === "object_eraser" ? `1px solid ${S.purple}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "object_eraser" ? "#ffffff" : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "object_eraser" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <Zap size={15} style={{ color: S.purple }} />
-            <span>Magic Object Eraser (Free)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("colorizer"); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "colorizer" ? "rgba(148, 109, 240, 0.22)" : S.card,
-              border: activeTab === "colorizer" ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "colorizer" ? "#ffffff" : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "colorizer" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <Palette size={15} style={{ color: S.primary }} />
-            <span>Vintage Photo Colorizer (Free)</span>
           </button>
 
           <button
@@ -902,24 +899,24 @@ function ToolsContent() {
           </button>
 
           <button
-            onClick={() => { setActiveTab("ai_expand"); setViewMode("slider"); setSliderPos(50); }}
+            onClick={() => { setActiveTab("marketing_poster"); setViewMode("result"); }}
             style={{
               display: "flex",
               alignItems: "center",
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: activeTab === "ai_expand" ? "rgba(148, 109, 240, 0.18)" : S.card,
-              border: activeTab === "ai_expand" ? `1px solid ${S.primary}` : `1px solid ${S.borderLight}`,
-              color: activeTab === "ai_expand" ? S.textPrimary : S.textSecondary,
+              background: activeTab === "marketing_poster" ? "rgba(251, 146, 60, 0.18)" : S.card,
+              border: activeTab === "marketing_poster" ? "1px solid #fb923c" : `1px solid ${S.borderLight}`,
+              color: activeTab === "marketing_poster" ? S.textPrimary : S.textSecondary,
               fontSize: "12.5px",
-              fontWeight: activeTab === "ai_expand" ? 700 : 500,
+              fontWeight: activeTab === "marketing_poster" ? 700 : 500,
               cursor: "pointer",
               whiteSpace: "nowrap",
             }}
           >
-            <Layers size={15} style={{ color: "#946DF0" }} />
-            <span>AI Expand (10 Cr)</span>
+            <FileText size={15} style={{ color: "#fb923c" }} />
+            <span>Marketing Poster (10 Cr)</span>
           </button>
 
           <button
@@ -940,28 +937,7 @@ function ToolsContent() {
             }}
           >
             <Maximize2 size={15} style={{ color: S.success }} />
-            <span>Upscale 4K (2 Cr)</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab("marketing_poster"); setViewMode("result"); }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: activeTab === "marketing_poster" ? "rgba(251, 146, 60, 0.18)" : S.card,
-              border: activeTab === "marketing_poster" ? "1px solid #fb923c" : `1px solid ${S.borderLight}`,
-              color: activeTab === "marketing_poster" ? S.textPrimary : S.textSecondary,
-              fontSize: "12.5px",
-              fontWeight: activeTab === "marketing_poster" ? 700 : 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <FileText size={15} style={{ color: "#fb923c" }} />
-            <span>Marketing Poster (10 Cr)</span>
+            <span>4K Upscale (2 Cr)</span>
           </button>
         </div>
 
