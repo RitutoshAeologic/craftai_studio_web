@@ -1,4 +1,5 @@
 import { createClient } from "./client";
+import { safeUUID } from "@/lib/utils/uuid";
 import {
   deleteLibraryAsset,
   fetchCategories,
@@ -899,7 +900,7 @@ export async function saveGeneration(
   }
 
   if (!targetId) {
-    targetId = `gen_${Date.now()}`;
+    targetId = safeUUID();
   }
 
   // Persist any non-Supabase image URL (data URI, Pollinations fallback, etc.) into `user_generations`
@@ -955,19 +956,27 @@ export async function saveGeneration(
   const supabase = createClient();
   if (supabase && resolvedUserId) {
     try {
-      await supabase.from("jobs").upsert(
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const dbId = uuidRegex.test(targetId) ? targetId : safeUUID();
+      const { error: jobErr } = await supabase.from("jobs").upsert(
         {
-          id: targetId,
+          id: dbId,
+          job_id: targetId,
           user_id: resolvedUserId,
           type: gen.type || "IMAGE_GEN",
           status: "completed",
           prompt: cleanPrompt,
+          prompt_text: cleanPrompt,
           preview_image_url: savedGen.image_url,
+          preview_url: savedGen.image_url,
           credits_deducted: gen.credits_deducted || 0,
           is_download_unlocked: gen.is_download_unlocked || false,
         },
-        { onConflict: "id" }
+        { onConflict: "job_id" }
       );
+      if (jobErr) {
+        console.warn("Supabase job sync error:", jobErr.message);
+      }
     } catch (e) {
       console.warn("Supabase job sync error:", e);
     }

@@ -234,25 +234,27 @@ export default function LibraryPage() {
 
         {/* Right Info: Wallet balance indicator */}
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <Link
-            href="/wallet"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "6px 12px",
-              borderRadius: "9999px",
-              background: "rgba(232, 125, 179, 0.08)",
-              border: "1px solid rgba(232, 125, 179, 0.25)",
-              color: S.cyan,
-              fontSize: "12px",
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            <Coins size={14} />
-            <span>{wallet?.credits !== undefined && wallet?.credits !== null ? `${wallet.credits} Credits` : "— Credits"}</span>
-          </Link>
+          {appMode !== "basic" && (
+            <Link
+              href="/wallet"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "6px 12px",
+                borderRadius: "9999px",
+                background: "rgba(232, 125, 179, 0.08)",
+                border: "1px solid rgba(232, 125, 179, 0.25)",
+                color: S.cyan,
+                fontSize: "12px",
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              <Coins size={14} />
+              <span>{wallet?.credits !== undefined && wallet?.credits !== null ? `${wallet.credits} Credits` : "— Credits"}</span>
+            </Link>
+          )}
 
           <Link
             href={appMode === "basic" ? "/explore" : "/studio"}

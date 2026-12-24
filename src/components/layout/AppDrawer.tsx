@@ -54,8 +54,7 @@ export default function AppDrawer() {
 
   const allNavItems = [
     { href: "/explore", label: "Explore Community", icon: NavExploreIcon },
-    { href: "/library", label: "Generation History & Library", icon: NavLibraryIcon },
-    { href: "/saved", label: "Saved Gallery", icon: NavSavedIcon },
+    { href: "/library", label: "Library & Saved", icon: NavLibraryIcon },
     { href: "/tools", label: "Creative Tools", icon: NavToolsIcon },
     { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: NavWalletIcon },
     { href: "/remix", label: "Remix Lab", icon: NavRemixIcon },

@@ -29,9 +29,8 @@ interface NavDockItem {
 const MAIN_NAV_ITEMS: NavDockItem[] = [
   { id: 'home', label: 'Home', href: '/', icon: NavHomeIcon },
   { id: 'explore', label: 'Explore Community', href: '/explore', icon: NavExploreIcon },
-  { id: 'favorites', label: 'Saved Favorites', href: '/saved', icon: NavHeartIcon },
   { id: 'tools', label: 'Creative Tools', href: '/tools', icon: NavToolsIcon },
-  { id: 'history', label: 'Generation History', href: '/library', icon: NavHistoryIcon },
+  { id: 'history', label: 'Library & Saved', href: '/library', icon: NavHistoryIcon },
 ];
 
 export default function BottomNavDock() {

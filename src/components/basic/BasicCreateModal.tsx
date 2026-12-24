@@ -17,6 +17,8 @@ import {
 import { type PublicTemplateItem } from '@/lib/supabase/db';
 import { uploadReferenceDataUri } from '@/lib/api/backend-client';
 import { toolsApi } from '@/lib/api/toolsApi';
+import { saveGeneration } from '@/lib/supabase/db';
+import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeLoader } from '@/components/ui/ThemeLoader';
 import { toFriendlyErrorMessage } from '@/lib/utils/friendlyError';
@@ -35,6 +37,7 @@ export function BasicCreateModal({
 }: BasicCreateModalProps) {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { user, profile } = useUser();
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const hasVideoTemplate = Boolean(template.preview_video_url);
   const [activeTab, setActiveTab] = useState<'image' | 'video'>(
@@ -255,6 +258,22 @@ export function BasicCreateModal({
         const blob = await buildOverlayPng(1080, 1350, true);
         const url = URL.createObjectURL(blob);
         setOutputImageUrl(url);
+        if (user?.id) {
+          saveGeneration(
+            {
+              prompt: overlayText.trim() || template.title,
+              image_url: url,
+              model: 'Basic Template',
+              aspect_ratio: '4:5',
+              user_id: user.id,
+              user_email: profile.email,
+              type: 'BASIC_IMAGE',
+              credits_deducted: 0,
+              is_download_unlocked: true,
+            },
+            user.id
+          ).catch((e) => console.warn('[BasicCreate] Library save notice:', e));
+        }
       } else {
         if (!photoDataUrl) {
           setError('Please upload your photo first for this AI template.');
