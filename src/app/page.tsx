@@ -192,7 +192,7 @@ export default function HomePage() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "clamp(20px, 4vw, 40px) clamp(14px, 3vw, 24px) 60px",
+        padding: "clamp(20px, 4vw, 40px) clamp(14px, 3vw, 24px) 116px",
         position: "relative",
       }}
     >
@@ -681,12 +681,11 @@ export default function HomePage() {
 
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))",
-                gap: "12px",
+                columnWidth: "164px",
+                columnGap: "12px",
               }}
             >
-              {trendingIdeas.slice(0, 4).map((item) => (
+              {trendingIdeas.slice(0, 8).map((item) => (
                 <div
                   key={item.id}
                   onClick={() => handleUseTrendingIdea(item, false)}
@@ -699,55 +698,60 @@ export default function HomePage() {
                     }
                   }}
                   style={{
-                    borderRadius: "14px",
+                    breakInside: "avoid",
+                    marginBottom: "12px",
+                    position: "relative",
+                    borderRadius: "16px",
                     overflow: "hidden",
                     background: colors.surface,
                     border: `1px solid ${colors.borderLight}`,
                     cursor: "pointer",
-                    transition: "transform 0.15s, border-color 0.15s",
-                    display: "flex",
-                    flexDirection: "column",
+                    transition: "transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease",
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.borderColor = colors.primary;
                     e.currentTarget.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "0 10px 26px rgba(0,0,0,0.38)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = colors.borderLight;
                     e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "none";
                   }}
                 >
-                  <div style={{ position: "relative", aspectRatio: "4/3", background: colors.surfaceLight }}>
-                    <img
-                      src={item.image_url}
-                      alt={item.title}
-                      loading="lazy"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        display: "block",
-                      }}
-                    />
-                    <span
-                      style={{
-                        position: "absolute",
-                        top: "8px",
-                        left: "8px",
-                        padding: "2px 7px",
-                        borderRadius: "9999px",
-                        background: "rgba(0,0,0,0.65)",
-                        color: "#fff",
-                        fontSize: "10px",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.category || "Trending"}
-                    </span>
-                  </div>
+                  <img
+                    src={item.image_url}
+                    alt={item.title}
+                    loading="lazy"
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      display: "block",
+                    }}
+                  />
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "8px",
+                      left: "8px",
+                      padding: "3px 8px",
+                      borderRadius: "9999px",
+                      background: "rgba(0,0,0,0.62)",
+                      backdropFilter: "blur(6px)",
+                      color: "#fff",
+                      fontSize: "10px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {item.category || "Trending"}
+                  </span>
                   <div
                     style={{
-                      padding: "8px 10px",
+                      position: "absolute",
+                      insetInline: 0,
+                      bottom: 0,
+                      padding: "24px 10px 10px",
+                      background: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.85) 100%)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
@@ -758,7 +762,7 @@ export default function HomePage() {
                       style={{
                         fontSize: "12px",
                         fontWeight: 600,
-                        color: colors.textPrimary,
+                        color: "#ffffff",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
@@ -775,11 +779,11 @@ export default function HomePage() {
                       }}
                       style={{
                         flexShrink: 0,
-                        padding: "4px 8px",
+                        padding: "4px 9px",
                         borderRadius: "9999px",
-                        background: "rgba(232, 125, 179, 0.14)",
-                        border: "1px solid rgba(232, 125, 179, 0.35)",
-                        color: "#E87DB3",
+                        background: "rgba(232, 125, 179, 0.24)",
+                        border: "1px solid rgba(232, 125, 179, 0.55)",
+                        color: "#ffffff",
                         fontSize: "10px",
                         fontWeight: 700,
                         cursor: "pointer",
