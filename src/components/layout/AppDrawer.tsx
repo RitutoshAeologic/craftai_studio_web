@@ -104,8 +104,8 @@ export default function AppDrawer() {
         }}
       >
         <Link
-          href="/"
-          title="CraftAI Studio Home"
+          href={appMode === "basic" ? "/explore" : "/"}
+          title={appMode === "basic" ? "Explore Templates" : "CraftAI Studio Home"}
           style={{
             display: "flex",
             alignItems: "center",

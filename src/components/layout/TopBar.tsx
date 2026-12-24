@@ -7,6 +7,7 @@ import { LogIn, LogOut, Palette, CheckCircle2 } from "lucide-react";
 import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useDrawer } from "@/context/DrawerContext";
 import { useLocale } from "@/context/LocaleContext";
 import { LOCALE_LABELS, type AppLocale } from "@/lib/i18n/translations";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
@@ -16,6 +17,7 @@ export default function TopBar() {
   const router = useRouter();
   const { user, profile, loading, signOut } = useUser();
   const { colors, preset, setPreset, appMode, setAppMode } = useTheme();
+  const { closeTrending } = useDrawer();
   const { locale, setLocale } = useLocale();
   const [notifOpen, setNotifOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
@@ -166,6 +168,7 @@ export default function TopBar() {
             id="topbar-mode-toggle-btn"
             onClick={() => {
               const nextMode = appMode === "pro" ? "basic" : "pro";
+              closeTrending();
               setAppMode(nextMode);
               router.push("/explore");
             }}

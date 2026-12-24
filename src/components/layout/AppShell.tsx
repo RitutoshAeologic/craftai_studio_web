@@ -1,6 +1,7 @@
 'use client'
 
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { DrawerProvider } from "@/context/DrawerContext";
 import { UserProvider } from "@/context/UserContext";
 import { LLMConfigProvider } from "@/context/LLMConfigContext";
@@ -17,7 +18,26 @@ import { useTheme } from "@/context/ThemeContext";
 
 function AppShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { colors } = useTheme();
+  const router = useRouter();
+  const { colors, appMode } = useTheme();
+
+  useEffect(() => {
+    if (appMode === "basic") {
+      const isProRoute =
+        pathname === "/" ||
+        pathname.startsWith("/studio") ||
+        pathname.startsWith("/tools") ||
+        pathname.startsWith("/remix") ||
+        pathname.startsWith("/saved") ||
+        pathname.startsWith("/wallet") ||
+        pathname.startsWith("/explore/");
+      if (isProRoute) {
+        router.replace("/explore");
+      }
+    } else if (appMode === "pro" && pathname.startsWith("/basic-video")) {
+      router.replace("/explore");
+    }
+  }, [appMode, pathname, router]);
 
   return (
     <div

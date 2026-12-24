@@ -30,7 +30,7 @@ const CATEGORIES = [
 
 export function TrendingTemplatesDrawer() {
   const { isTrendingOpen, closeTrending } = useDrawer();
-  const { colors: S } = useTheme();
+  const { colors: S, appMode } = useTheme();
 
   const [templates, setTemplates] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -67,7 +67,7 @@ export function TrendingTemplatesDrawer() {
     return nonTrending.length > 0 ? nonTrending : templates;
   }, [templates, activeTab]);
 
-  if (!isTrendingOpen) return null;
+  if (!isTrendingOpen || appMode === "basic") return null;
 
   return (
     <>

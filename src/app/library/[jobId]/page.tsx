@@ -466,93 +466,97 @@ export default function JobDetailPage() {
           </div>
         </div>
 
-        {/* Prompt Description */}
-        <div
-          style={{
-            width: "100%",
-            background: S.surface,
-            border: `1px solid ${S.borderLight}`,
-            borderRadius: "12px",
-            padding: "16px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase", marginBottom: "6px" }}>
-            Clean User Prompt
-          </div>
-          <p
+        {/* Prompt Description (Pro Mode only) */}
+        {appMode !== "basic" && (
+          <div
             style={{
-              margin: 0,
-              fontSize: "13px",
-              color: S.textPrimary,
-              lineHeight: 1.6,
-              display: showFullPrompt ? "block" : "-webkit-box",
-              WebkitLineClamp: showFullPrompt ? "unset" : 3,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
+              width: "100%",
+              background: S.surface,
+              border: `1px solid ${S.borderLight}`,
+              borderRadius: "12px",
+              padding: "16px",
+              boxSizing: "border-box",
             }}
           >
-            {job.prompt}
-          </p>
-          {job.prompt.length > 140 && (
-            <button
-              onClick={() => setShowFullPrompt(!showFullPrompt)}
+            <div style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase", marginBottom: "6px" }}>
+              Clean User Prompt
+            </div>
+            <p
               style={{
-                marginTop: "8px",
-                background: "transparent",
-                border: "none",
-                color: S.cyan,
-                fontSize: "11px",
-                fontWeight: 600,
-                cursor: "pointer",
-                padding: 0,
+                margin: 0,
+                fontSize: "13px",
+                color: S.textPrimary,
+                lineHeight: 1.6,
+                display: showFullPrompt ? "block" : "-webkit-box",
+                WebkitLineClamp: showFullPrompt ? "unset" : 3,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
               }}
             >
-              {showFullPrompt ? "Show Less" : "Show More"}
-            </button>
-          )}
-        </div>
+              {job.prompt}
+            </p>
+            {job.prompt.length > 140 && (
+              <button
+                onClick={() => setShowFullPrompt(!showFullPrompt)}
+                style={{
+                  marginTop: "8px",
+                  background: "transparent",
+                  border: "none",
+                  color: S.cyan,
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                {showFullPrompt ? "Show Less" : "Show More"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* ══ FLOATING BOTTOM ACTION PILL: ✏️ Edit image ═════════ */}
-      <div
-        style={{
-          position: "fixed",
-          bottom: "92px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 55,
-        }}
-      >
-        <button
-          id="btn-edit-image-pill"
-          onClick={() => setEditSheetOpen(true)}
+      {/* ══ FLOATING BOTTOM ACTION PILL: ✏️ Edit image (Pro Mode only) ═════════ */}
+      {appMode !== "basic" && (
+        <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "12px 24px",
-            borderRadius: "9999px",
-            background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-            color: "#000000",
-            border: "none",
-            fontSize: "14px",
-            fontWeight: 700,
-            cursor: "pointer",
-            boxShadow: "0 8px 30px rgba(232, 125, 179, 0.4)",
-            transition: "transform 0.15s, box-shadow 0.15s",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
+            position: "fixed",
+            bottom: "92px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 55,
           }}
         >
-          <Edit3 size={16} />
-          <span>✏️ Edit image</span>
-        </button>
-      </div>
+          <button
+            id="btn-edit-image-pill"
+            onClick={() => setEditSheetOpen(true)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "12px 24px",
+              borderRadius: "9999px",
+              background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+              color: "#000000",
+              border: "none",
+              fontSize: "14px",
+              fontWeight: 700,
+              cursor: "pointer",
+              boxShadow: "0 8px 30px rgba(232, 125, 179, 0.4)",
+              transition: "transform 0.15s, box-shadow 0.15s",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
+            }}
+          >
+            <Edit3 size={16} />
+            <span>✏️ Edit image</span>
+          </button>
+        </div>
+      )}
 
       {/* ══ EDIT ACTIONS SHEET (MeiGen 5-Action Modal) ═════════ */}
       {editSheetOpen && (
