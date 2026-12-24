@@ -1559,7 +1559,7 @@ export default function ExplorePage() {
 
   return (
     <div style={{ minHeight: "100%", background: S.background, display: "flex", flexDirection: "column" }}>
-      {/* ── Top Filter Bar ───────────────────────────────────── */}
+      {/* ── Top Filter Bar & Trending Ideas (Mobile Pro Parity) ── */}
       <div
         style={{
           borderBottom: `1px solid ${S.borderLight}`,
@@ -1570,6 +1570,96 @@ export default function ExplorePage() {
           gap: "12px",
         }}
       >
+        {items.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: S.textPrimary }}>
+                Trending Ideas
+              </span>
+              <button
+                type="button"
+                onClick={openTrending}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: S.primary,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                See all
+              </button>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                gap: "12px",
+                overflowX: "auto",
+                paddingBottom: "4px",
+              }}
+            >
+              {(items.filter((a) => a.is_trending || a.id.startsWith("10000000-")).length > 0
+                ? items.filter((a) => a.is_trending || a.id.startsWith("10000000-"))
+                : items
+              )
+                .slice(0, 10)
+                .map((idea) => (
+                  <button
+                    key={idea.id}
+                    type="button"
+                    onClick={() => setSelectedTemplateForRemix(idea)}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "6px",
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      padding: 0,
+                      width: "76px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "72px",
+                        height: "72px",
+                        borderRadius: "16px",
+                        overflow: "hidden",
+                        border: `1px solid ${S.borderLight}`,
+                        background: S.surface,
+                      }}
+                    >
+                      <img
+                        src={idea.image_url}
+                        alt={idea.title}
+                        loading="lazy"
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        width: "76px",
+                        fontSize: "11px",
+                        fontWeight: 600,
+                        color: S.textSecondary,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        textAlign: "center",
+                      }}
+                    >
+                      {idea.title}
+                    </span>
+                  </button>
+                ))}
+            </div>
+          </div>
+        )}
+
         <ExploreFilterBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}

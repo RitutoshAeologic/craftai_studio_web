@@ -47,6 +47,7 @@ import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAut
 const S = theme.colors;
 
 type ToolTab =
+  | "edit_image"
   | "cutout"
   | "magic_grab"
   | "object_eraser"
@@ -231,6 +232,7 @@ function ToolsContent() {
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
 
   const parseInitialTab = (): ToolTab => {
+    if (queryAction === "edit_image" || queryAction === "edit") return "edit_image";
     if (queryAction === "ai_background" || queryAction === "background") return "ai_background";
     if (queryAction === "upscale") return "upscale";
     if (queryAction === "marketing_poster" || queryAction === "poster") return "marketing_poster";
@@ -243,6 +245,7 @@ function ToolsContent() {
   const [tabImages, setTabImages] = useState<Record<ToolTab, string | null>>(() => {
     const initialTab = parseInitialTab();
     const map: Record<ToolTab, string | null> = {
+      edit_image: null,
       cutout: null,
       magic_grab: null,
       object_eraser: null,
@@ -256,13 +259,12 @@ function ToolsContent() {
     };
     if (queryImage) {
       map[initialTab] = queryImage;
-    } else {
-      map.cutout = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600";
     }
     return map;
   });
 
   const [tabOutputs, setTabOutputs] = useState<Record<ToolTab, string | null>>({
+    edit_image: null,
     cutout: null,
     magic_grab: null,
     object_eraser: null,
@@ -289,6 +291,10 @@ function ToolsContent() {
   const [tabAspectRatios, setTabAspectRatios] = useState<Record<string, string>>({});
   const [viewMode, setViewMode] = useState<"slider" | "result" | "original">("slider");
   const [sliderPos, setSliderPos] = useState<number>(50);
+
+  // Edit Image State (Mobile ToolScreen.edit parity)
+  const [editPrompt, setEditPrompt] = useState<string>("");
+  const [editStrength, setEditStrength] = useState<"subtle" | "balanced" | "creative">("balanced");
 
   // AI Backgrounds State
   const [bgMode, setBgMode] = useState<"pure_white" | "smart" | "custom">("pure_white");
@@ -356,23 +362,6 @@ function ToolsContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-
-  // Auto-generate cutout for initial demo image so comparison slider works immediately
-  useEffect(() => {
-    let isMounted = true;
-    if (!cutoutOutput && sourceImage && sourceImage.includes("unsplash.com")) {
-      toolsApi.removeBackground(sourceImage, user?.id)
-        .then((res) => {
-          if (isMounted && res?.cutout_url && res.cutout_url !== sourceImage) {
-            setCutoutOutput(res.cutout_url);
-          }
-        })
-        .catch(() => {});
-    }
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   // Handle Dragging of Comparison Slider with Sub-Pixel Precision
   const handleSliderMove = useCallback((clientX: number) => {
@@ -544,7 +533,24 @@ function ToolsContent() {
     try {
       let res: BaseToolResponse | null = null;
 
-      if (activeTab === "cutout") {
+      if (activeTab === "edit_image") {
+        if (!editPrompt.trim()) {
+          setErrorMessage("Please describe what you want to change in your photo.");
+          setIsProcessing(false);
+          return;
+        }
+        res = await toolsApi.generateAiBackground({
+          imageUrl: sourceImage,
+          mode: "edit_image",
+          customBackdrop: `${editPrompt.trim()} (edit strength: ${editStrength})`,
+          aspectRatio: "Auto",
+          userId: user?.id,
+        });
+        const url = res.output_url || res.image_url;
+        setToolOutput(url);
+        setViewMode("slider");
+        setSliderPos(50);
+      } else if (activeTab === "cutout") {
         res = await toolsApi.removeBackground(sourceImage, user?.id);
         const url = res.cutout_url || res.output_url || res.image_url;
         setCutoutOutput(url);
@@ -846,18 +852,18 @@ function ToolsContent() {
           </button>
 
           <button
-            onClick={() => router.push("/studio?mode=edit")}
+            onClick={() => { setActiveTab("edit_image"); setViewMode("slider"); setSliderPos(50); setErrorMessage(null); }}
             style={{
               display: "flex",
               alignItems: "center",
               gap: "8px",
               padding: "8px 14px",
               borderRadius: "10px",
-              background: S.card,
-              border: `1px solid ${S.borderLight}`,
-              color: S.textSecondary,
+              background: activeTab === "edit_image" ? "rgba(6, 182, 212, 0.14)" : S.card,
+              border: activeTab === "edit_image" ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
+              color: activeTab === "edit_image" ? "#ffffff" : S.textSecondary,
               fontSize: "12.5px",
-              fontWeight: 500,
+              fontWeight: activeTab === "edit_image" ? 700 : 500,
               cursor: "pointer",
               whiteSpace: "nowrap",
             }}
@@ -1688,6 +1694,105 @@ function ToolsContent() {
               gap: "20px",
             }}
           >
+            {/* ── 1. REMOVE BACKGROUND CONTROLS ──────────────── */}
+            {/* ── 0. EDIT IMAGE CONTROLS (Mobile ToolScreen.edit parity) ── */}
+            {activeTab === "edit_image" && (
+              <>
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: S.cyan, fontSize: "14px", fontWeight: 700 }}>
+                    <ImageIcon size={18} />
+                    <span>Edit Image</span>
+                  </div>
+                  <p style={{ margin: "6px 0 0", fontSize: "12px", color: S.textSecondary, lineHeight: 1.5 }}>
+                    Change anything in your photo by describing it while preserving subject identity.
+                  </p>
+                </div>
+
+                <div>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
+                    Describe Your Edit
+                  </span>
+                  <textarea
+                    value={editPrompt}
+                    onChange={(e) => setEditPrompt(e.target.value)}
+                    rows={3}
+                    placeholder="e.g. Change jacket to navy blue, add warm golden hour rim lighting"
+                    style={{
+                      width: "100%",
+                      background: S.surfaceLight,
+                      border: `1px solid ${S.borderLight}`,
+                      borderRadius: "8px",
+                      padding: "10px 12px",
+                      color: S.textPrimary,
+                      fontSize: "12.5px",
+                      marginTop: "6px",
+                      resize: "none",
+                      outline: "none",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
+                    Edit Strength
+                  </span>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginTop: "8px" }}>
+                    {(["subtle", "balanced", "creative"] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setEditStrength(s)}
+                        style={{
+                          padding: "8px",
+                          borderRadius: "8px",
+                          background: editStrength === s ? "rgba(6, 182, 212, 0.14)" : S.surfaceLight,
+                          border: editStrength === s ? `1px solid ${S.cyan}` : `1px solid ${S.borderLight}`,
+                          color: editStrength === s ? "#ffffff" : S.textSecondary,
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => (!sourceImage ? fileInputRef.current?.click() : handleExecuteActiveTool())}
+                  disabled={isProcessing || (Boolean(sourceImage) && !editPrompt.trim())}
+                  style={{
+                    width: "100%",
+                    padding: "13px",
+                    borderRadius: "10px",
+                    background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+                    border: "none",
+                    color: "#ffffff",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    cursor: isProcessing || (Boolean(sourceImage) && !editPrompt.trim()) ? "not-allowed" : "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    opacity: Boolean(sourceImage) && !editPrompt.trim() ? 0.6 : 1,
+                  }}
+                >
+                  {!sourceImage ? <Upload size={16} /> : <Sparkles size={16} />}
+                  <span>
+                    {isProcessing
+                      ? "Applying Image Edit..."
+                      : !sourceImage
+                      ? "Upload Photo to Edit"
+                      : "Apply Edit"}
+                  </span>
+                </button>
+              </>
+            )}
+
             {/* ── 1. REMOVE BACKGROUND CONTROLS ──────────────── */}
             {activeTab === "cutout" && (
               <>
