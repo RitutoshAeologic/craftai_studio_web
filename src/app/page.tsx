@@ -623,22 +623,22 @@ export default function HomePage() {
           })}
         </div>
 
-        {/* AI Trending Ideas Masonry Waterfall */}
+        {/* AI Trending Ideas Horizontal Strip (Dynamic Aspect Ratios) */}
         {trendingIdeas.length > 0 && (
-          <div style={{ marginTop: "42px", textAlign: "left" }}>
+          <div style={{ marginTop: "32px", textAlign: "left" }}>
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                marginBottom: "12px",
+                marginBottom: "10px",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <Flame size={15} style={{ color: "#E87DB3" }} />
                 <span
                   style={{
-                    fontSize: "14px",
+                    fontSize: "13.5px",
                     fontWeight: 700,
                     color: colors.textPrimary,
                   }}
@@ -676,8 +676,11 @@ export default function HomePage() {
 
             <div
               style={{
-                columnWidth: "164px",
-                columnGap: "12px",
+                display: "flex",
+                alignItems: "stretch",
+                gap: "12px",
+                overflowX: "auto",
+                paddingBottom: "6px",
               }}
             >
               {trendingIdeas.slice(0, 8).map((item) => (
@@ -693,10 +696,10 @@ export default function HomePage() {
                     }
                   }}
                   style={{
-                    breakInside: "avoid",
-                    marginBottom: "12px",
                     position: "relative",
-                    borderRadius: "16px",
+                    height: "148px",
+                    flexShrink: 0,
+                    borderRadius: "14px",
                     overflow: "hidden",
                     background: colors.surface,
                     border: `1px solid ${colors.borderLight}`,
@@ -706,7 +709,7 @@ export default function HomePage() {
                   onMouseEnter={(e) => {
                     e.currentTarget.style.borderColor = colors.primary;
                     e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 10px 26px rgba(0,0,0,0.38)";
+                    e.currentTarget.style.boxShadow = "0 10px 24px rgba(0,0,0,0.35)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = colors.borderLight;
@@ -719,8 +722,11 @@ export default function HomePage() {
                     alt={item.title}
                     loading="lazy"
                     style={{
-                      width: "100%",
-                      height: "auto",
+                      height: "100%",
+                      width: "auto",
+                      minWidth: "112px",
+                      maxWidth: "240px",
+                      objectFit: "cover",
                       display: "block",
                     }}
                   />
@@ -729,7 +735,7 @@ export default function HomePage() {
                       position: "absolute",
                       top: "8px",
                       left: "8px",
-                      padding: "3px 8px",
+                      padding: "2px 7px",
                       borderRadius: "9999px",
                       background: "rgba(0,0,0,0.62)",
                       backdropFilter: "blur(6px)",
@@ -745,7 +751,7 @@ export default function HomePage() {
                       position: "absolute",
                       insetInline: 0,
                       bottom: 0,
-                      padding: "24px 10px 10px",
+                      padding: "22px 9px 8px",
                       background: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.85) 100%)",
                       display: "flex",
                       alignItems: "center",
@@ -755,7 +761,7 @@ export default function HomePage() {
                   >
                     <span
                       style={{
-                        fontSize: "12px",
+                        fontSize: "11.5px",
                         fontWeight: 600,
                         color: "#ffffff",
                         overflow: "hidden",
@@ -774,7 +780,7 @@ export default function HomePage() {
                       }}
                       style={{
                         flexShrink: 0,
-                        padding: "4px 9px",
+                        padding: "3px 8px",
                         borderRadius: "9999px",
                         background: "rgba(232, 125, 179, 0.24)",
                         border: "1px solid rgba(232, 125, 179, 0.55)",
