@@ -30,22 +30,22 @@ import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAut
 const QUICK_PROMPTS = [
   {
     icon: ImageIcon,
-    label: "Create an image or sticker",
+    label: "Sticker",
     prompt: "high quality vector sticker of a cute cybernetic red panda astronaut, holographic outline, vibrant colors",
   },
   {
     icon: Sparkles,
-    label: "Surreal cosmic monolith landscape",
+    label: "Cosmic",
     prompt: "surreal cosmic landscape, glowing iridescent nebula clouds, glowing geometric obsidian monolith centered, reflections on dark water",
   },
   {
     icon: PenTool,
-    label: "Cyberpunk samurai neon warrior",
+    label: "Cyberpunk",
     prompt: "cyberpunk warrior dark armor glowing neon eyes futuristic tokyo city night rain reflections 8k",
   },
   {
     icon: Globe,
-    label: "Ghibli anime cottage on green hills",
+    label: "Ghibli",
     prompt: "storybook countryside cottage rolling green hills fluffy summer clouds studio ghibli anime aesthetic watercolor",
   },
 ];
@@ -211,32 +211,38 @@ export default function HomePage() {
       />
 
       {/* Center Main Content */}
-      <div style={{ width: "100%", maxWidth: "720px", textAlign: "center", position: "relative", zIndex: 1 }}>
-        {/* Headline matching ChatGPT style */}
+      <div style={{ width: "100%", maxWidth: "700px", textAlign: "center", position: "relative", zIndex: 1 }}>
+        {/* Editorial Greeting Header (Reference Layout Parity) */}
         <h1
           style={{
-            fontSize: "clamp(22px, 4.5vw, 36px)",
-            fontWeight: 700,
+            fontSize: "clamp(24px, 4vw, 34px)",
+            fontWeight: 600,
             color: colors.textPrimary,
             letterSpacing: "-0.02em",
-            marginBottom: "clamp(20px, 3vw, 24px)",
+            marginBottom: "22px",
             fontFamily: "var(--font-outfit, Outfit, sans-serif)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "10px",
+            flexWrap: "wrap",
           }}
         >
-          What would you like to create today?
+          <Sparkles size={24} style={{ color: "#E87DB3", flexShrink: 0 }} />
+          <span>What will you create today?</span>
         </h1>
 
-        {/* Central Input Pill Bar */}
+        {/* Central Composer Card */}
         <div
           style={{
             width: "100%",
             background: colors.surface,
             border: `1px solid ${colors.border}`,
-            borderRadius: "20px",
-            padding: "12px 14px 10px",
+            borderRadius: "18px",
+            padding: "14px 16px 12px",
             boxShadow: colors.isDark
-              ? "0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(232, 125, 179, 0.08)"
-              : "0 12px 32px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 109, 240, 0.12)",
+              ? "0 14px 40px rgba(0, 0, 0, 0.45)"
+              : "0 12px 32px rgba(15, 23, 42, 0.08)",
             transition: "border-color 0.2s, box-shadow 0.2s",
             display: "flex",
             flexDirection: "column",
@@ -562,13 +568,15 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* Quick Action Prompt Chips (Matching ChatGPT Screenshot) */}
+        {/* Compact Inline Quick-Action Pills (Reference Layout Parity) */}
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))",
-            gap: "10px",
-            marginTop: "24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexWrap: "wrap",
+            gap: "8px",
+            marginTop: "16px",
           }}
         >
           {QUICK_PROMPTS.map((item, idx) => {
@@ -583,54 +591,41 @@ export default function HomePage() {
                   handleSubmit(item.prompt);
                 }}
                 style={{
-                  display: "flex",
+                  display: "inline-flex",
                   alignItems: "center",
-                  gap: "12px",
-                  padding: "12px 16px",
-                  borderRadius: "14px",
+                  gap: "7px",
+                  padding: "7px 14px",
+                  borderRadius: "10px",
                   background: colors.surface,
                   border: `1px solid ${colors.borderLight}`,
                   color: colors.textSecondary,
-                  fontSize: "13px",
-                  textAlign: "left",
+                  fontSize: "12.5px",
+                  fontWeight: 500,
                   cursor: "pointer",
                   transition: "all 0.15s",
+                  whiteSpace: "nowrap",
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.borderColor = colors.primary;
                   (e.currentTarget as HTMLButtonElement).style.background = colors.surfaceHover;
-                  (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+                  (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.borderColor = colors.borderLight;
                   (e.currentTarget as HTMLButtonElement).style.background = colors.surface;
-                  (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                  (e.currentTarget as HTMLButtonElement).style.color = colors.textSecondary;
                 }}
               >
-                <div
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "8px",
-                    background: "rgba(232, 125, 179, 0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon size={14} style={{ color: "#E87DB3" }} />
-                </div>
-                <span style={{ fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {item.label}
-                </span>
+                <Icon size={13} style={{ color: "#E87DB3", flexShrink: 0 }} />
+                <span>{item.label}</span>
               </button>
             );
           })}
         </div>
-        {/* AI Trending Ideas Strip (Matches Mobile Pro Mode) */}
+
+        {/* AI Trending Ideas Masonry Waterfall */}
         {trendingIdeas.length > 0 && (
-          <div style={{ marginTop: "30px", textAlign: "left" }}>
+          <div style={{ marginTop: "42px", textAlign: "left" }}>
             <div
               style={{
                 display: "flex",
