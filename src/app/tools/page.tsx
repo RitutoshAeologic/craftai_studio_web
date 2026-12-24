@@ -22,8 +22,6 @@ import {
   RefreshCw,
   Sun,
   Camera,
-  ChevronLeft,
-  ChevronRight,
   History,
   Layers,
   Box,
@@ -1461,33 +1459,7 @@ function ToolsContent() {
                 </div>
               )}
 
-              {/* Slider Handle (only when before/after comparison exists) */}
-              {viewMode === "slider" && (Boolean(currentOutput) || activeTab === "relight") && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "50%",
-                    left: `${sliderPos}%`,
-                    transform: "translate(-50%, -50%)",
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "50%",
-                    background: "#ffffff",
-                    border: `3px solid ${S.cyan}`,
-                    boxShadow: "0 0 16px rgba(0,0,0,0.8)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    pointerEvents: "none",
-                    zIndex: 20,
-                  }}
-                >
-                  <div style={{ display: "flex", gap: "2px", color: "#000" }}>
-                    <ChevronLeft size={13} strokeWidth={3} />
-                    <ChevronRight size={13} strokeWidth={3} />
-                  </div>
-                </div>
-              )}
+              {/* Compare divider line handles comparison without floating circle icon */}
             </>
           )}
         </div>
