@@ -9,6 +9,7 @@ import {
   Coins,
   Film,
   FolderHeart,
+  LogIn,
   LogOut,
 } from "lucide-react";
 import {
@@ -397,34 +398,63 @@ export default function AppDrawer() {
               <span>Generation History</span>
             </Link>
 
-            <button
-              onClick={() => {
-                setUserMenuOpen(false);
-                setSignOutOpen(true);
-              }}
-              style={{
-                width: "100%",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "8px 10px",
-                borderRadius: "8px",
-                background: "transparent",
-                border: "none",
-                color: "#f87171",
-                fontSize: "12px",
-                fontWeight: 500,
-                cursor: "pointer",
-                textAlign: "left",
-                marginTop: "4px",
-                borderTop: "1px solid rgba(255,255,255,0.08)",
-              }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.12)")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "transparent")}
-            >
-              <LogOut size={14} />
-              <span>Sign Out</span>
-            </button>
+            {user ? (
+              <button
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  setSignOutOpen(true);
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "8px 10px",
+                  borderRadius: "8px",
+                  background: "transparent",
+                  border: "none",
+                  color: "#f87171",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  marginTop: "4px",
+                  borderTop: "1px solid rgba(255,255,255,0.08)",
+                }}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.12)")}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "transparent")}
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  router.push("/auth/login");
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "8px 10px",
+                  borderRadius: "8px",
+                  background: "transparent",
+                  border: "none",
+                  color: colors.primary,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  marginTop: "4px",
+                  borderTop: "1px solid rgba(255,255,255,0.08)",
+                }}
+              >
+                <LogIn size={14} />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         )}
       </div>

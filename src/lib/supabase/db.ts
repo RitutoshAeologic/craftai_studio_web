@@ -798,6 +798,64 @@ export function isCreativeToolGeneration(gen: Generation): boolean {
   return false;
 }
 
+/**
+ * Ensures any generated image (data URI, blob URL, or external temporary URL like
+ * gen.pollinations.ai) is uploaded to the Supabase `user_generations` bucket so it
+ * persists across devices and never expires or breaks behind third-party quotas.
+ */
+async function ensurePersistedInUserGenerations(
+  imageUrl: string,
+  userId?: string,
+  idHint?: string
+): Promise<string> {
+  if (!imageUrl || typeof window === "undefined") return imageUrl;
+  if (imageUrl.includes("/storage/v1/object/public/user_generations/")) {
+    return imageUrl;
+  }
+
+  const supabase = createClient();
+  if (!supabase || !userId) return imageUrl;
+
+  try {
+    const res = await fetch(imageUrl);
+    if (!res.ok) return imageUrl;
+
+    const blob = await res.blob();
+    if (!blob || blob.size === 0) return imageUrl;
+
+    const contentType = blob.type && blob.type.startsWith("image/") ? blob.type : "image/png";
+    const ext = contentType.includes("webp")
+      ? "webp"
+      : contentType.includes("jpeg") || contentType.includes("jpg")
+      ? "jpg"
+      : "png";
+    const safeHint = (idHint || "gen").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48);
+    const storagePath = `generations/${userId}/${safeHint}_${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("user_generations")
+      .upload(storagePath, blob, {
+        contentType,
+        cacheControl: "31536000",
+        upsert: true,
+      });
+
+    if (uploadError) {
+      console.warn("[Storage] user_generations upload skipped:", uploadError.message);
+      return imageUrl;
+    }
+
+    const { data: pub } = supabase.storage
+      .from("user_generations")
+      .getPublicUrl(storagePath);
+
+    return pub?.publicUrl || imageUrl;
+  } catch (err) {
+    console.warn("[Storage] Failed to persist image to user_generations:", err);
+    return imageUrl;
+  }
+}
+
 /* ── Save or Update a Generation in DB & Cache (User Associated & Supabase Synced) ────── */
 export async function saveGeneration(
   gen: Omit<Generation, "id" | "created_at">,
@@ -844,8 +902,16 @@ export async function saveGeneration(
     targetId = `gen_${Date.now()}`;
   }
 
+  // Persist any non-Supabase image URL (data URI, Pollinations fallback, etc.) into `user_generations`
+  const persistedImageUrl = await ensurePersistedInUserGenerations(
+    gen.image_url,
+    resolvedUserId,
+    targetId
+  );
+
   const savedGen: Generation = {
     ...gen,
+    image_url: persistedImageUrl,
     id: targetId,
     prompt: cleanPrompt,
     user_email: resolvedUserEmail,
@@ -1507,7 +1573,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         .eq("user_id", effectiveUserId)
         .maybeSingle();
       if (data) {
-        const freeDaily = Number(data.free_daily_balance ?? 0);
+        const freeDaily = Number(data.welcome_credits_balance ?? data.free_daily_balance ?? 0);
         const purchased = Number(data.purchased_balance ?? 0);
         const royalties = Number(data.earned_royalty_balance ?? 0);
         const totalCredits = Number(data.credits ?? (freeDaily + purchased + royalties));
@@ -1591,63 +1657,60 @@ export async function unlockGenerationDownload(
     return { success: true, creditsLeft: wallet.credits, wasAlreadyUnlocked: true };
   }
 
-  // Check balance
-  if (wallet.credits < 2) {
+  const supabase = createClient();
+  const sessionRes = supabase ? await supabase.auth.getSession() : null;
+  const accessToken = sessionRes?.data?.session?.access_token;
+  if (!accessToken) {
     return { success: false, creditsLeft: wallet.credits, wasAlreadyUnlocked: false };
   }
 
-  // Deduct 2 credits
-  const updatedWallet: Wallet = {
-    ...wallet,
-    credits: Math.max(0, wallet.credits - 2),
-    purchased_balance: Math.max(0, wallet.purchased_balance - 2),
-  };
+  // Server-authoritative 4K unlock via FastAPI Backend (atomic WalletService deduction)
+  try {
+    const rawBackend =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_BACKEND_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://130.210.0.250/api/v1";
+    const cleanBase = rawBackend.replace(/\/+$/, "");
+    const apiBase = cleanBase.endsWith("/api/v1") ? cleanBase : `${cleanBase}/api/v1`;
 
-  if (typeof window !== "undefined") {
-    localStorage.setItem(`${WALLET_KEY_PREFIX}${key}`, JSON.stringify(updatedWallet));
-    window.dispatchEvent(new Event("craftai_wallet_updated"));
-  }
+    const res = await fetch(`${apiBase}/library/${encodeURIComponent(id)}/unlock-download`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!res.ok) {
+      return { success: false, creditsLeft: wallet.credits, wasAlreadyUnlocked: false };
+    }
+    const payload = await res.json();
+    const creditsLeft =
+      typeof payload?.credits_left === "number" ? payload.credits_left : Math.max(0, wallet.credits - 2);
+    const updatedWallet: Wallet = {
+      ...wallet,
+      credits: creditsLeft,
+    };
 
-  // Mark generation as unlocked
-  if (typeof window !== "undefined" && gens.length > 0) {
-    const updatedGens = gens.map((g) =>
-      g.id === id ? { ...g, is_download_unlocked: true } : g
-    );
-    localStorage.setItem(key, JSON.stringify(updatedGens));
-    window.dispatchEvent(new Event("craftai_generations_updated"));
-  }
-
-  const supabase = createClient();
-  if (supabase) {
-    try {
-      let effectiveUid =
-        userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")
-          ? userIdentifier
-          : undefined;
-      if (!effectiveUid) {
-        const { data } = await supabase.auth.getSession();
-        effectiveUid = data?.session?.user?.id;
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`${WALLET_KEY_PREFIX}${key}`, JSON.stringify(updatedWallet));
+      if (gens.length > 0) {
+        const updatedGens = gens.map((g) =>
+          g.id === id ? { ...g, is_download_unlocked: true } : g
+        );
+        localStorage.setItem(key, JSON.stringify(updatedGens));
+        window.dispatchEvent(new Event("craftai_generations_updated"));
       }
-      if (effectiveUid) {
-        await supabase.rpc("deduct_user_credits", {
-          p_user_id: effectiveUid,
-          p_amount: 2.0,
-          p_task_id: id,
-          p_reason: "download_4k_master",
-        });
-      }
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-      await supabase
-        .from("jobs")
-        .update({ is_download_unlocked: true })
-        .or(isUuid ? `id.eq.${id},job_id.eq.${id}` : `job_id.eq.${id}`);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("craftai_wallet_updated"));
-      }
-    } catch {}
-  }
+      window.dispatchEvent(new Event("craftai_wallet_updated"));
+    }
 
-  return { success: true, creditsLeft: updatedWallet.credits, wasAlreadyUnlocked: false };
+    return {
+      success: true,
+      creditsLeft,
+      wasAlreadyUnlocked: Boolean(payload?.was_already_unlocked),
+    };
+  } catch {
+    return { success: false, creditsLeft: wallet.credits, wasAlreadyUnlocked: false };
+  }
 }
 
 /* ── Dynamic Razorpay Credit Packages & Ledger (§7) ────────── */

@@ -8,12 +8,16 @@ import {
   Image as ImageIcon,
   PenTool,
   Globe,
-  Paperclip,
   Wand2,
   Cpu,
   ChevronDown,
+  Loader2,
+  RotateCcw,
+  Flame,
+  ArrowRight,
 } from "lucide-react";
-import { saveGeneration } from "@/lib/supabase/db";
+import { fetchArtworks, type Artwork } from "@/lib/supabase/db";
+import { enhancePrompt } from "@/lib/api/refine-prompt";
 import PromptCopilotModal from "@/components/studio/PromptCopilotModal";
 import { ARTISTIC_PRESETS, type ArtisticPreset } from "@/components/studio/ArtisticStylePresetBar";
 import ArtisticPresetDropdown from "@/components/studio/ArtisticPresetDropdown";
@@ -21,6 +25,7 @@ import AspectRatioDropdown from "@/components/studio/AspectRatioDropdown";
 import StyleBoostersDropdown, { STYLE_BOOSTERS } from "@/components/studio/StyleBoostersDropdown";
 import { type AspectRatio } from "@/lib/api/generate";
 import { useTheme } from "@/context/ThemeContext";
+import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 
 const QUICK_PROMPTS = [
   {
@@ -46,16 +51,17 @@ const QUICK_PROMPTS = [
 ];
 
 const ENGINES = [
-  { id: "flux", label: "Flux Schnell" },
-  { id: "sdxl", label: "SDXL-Lightning" },
-  { id: "turbo", label: "SDXL Turbo" },
-  { id: "gemini", label: "Gemini Imagen 3" },
-  { id: "chatgpt", label: "ChatGPT DALL-E 3" },
+  { id: "auto", label: "Auto (Recommended)" },
+  { id: "flux_schnell", label: "FLUX.1 Schnell" },
+  { id: "local_sdxl", label: "SDXL-Lightning" },
+  { id: "gemini_flash_image", label: "Gemini Flash Image" },
+  { id: "gpt_image_1", label: "GPT Image 1" },
 ];
 
 export default function HomePage() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const [prompt, setPrompt] = useState("");
   const [engine, setEngine] = useState(ENGINES[0]);
   const [engineMenuOpen, setEngineMenuOpen] = useState(false);
@@ -65,7 +71,27 @@ export default function HomePage() {
   const [selectedRatio, setSelectedRatio] = useState<AspectRatio>("1:1");
   const [activeBoosters, setActiveBoosters] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [polishing, setPolishing] = useState(false);
+  const [undoPrompt, setUndoPrompt] = useState<string | null>(null);
+  const [polishNotice, setPolishNotice] = useState<string | null>(null);
+  const [trendingIdeas, setTrendingIdeas] = useState<Artwork[]>([]);
   const engineMenuRef = useRef<HTMLDivElement>(null);
+  const promptInputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchArtworks()
+      .then((items) => {
+        if (!active || !Array.isArray(items)) return;
+        const trending = items.filter((a) => a.is_trending);
+        const list = (trending.length > 0 ? trending : items).slice(0, 8);
+        setTrendingIdeas(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -92,6 +118,7 @@ export default function HomePage() {
   };
 
   async function handleSubmit(selectedPrompt?: string) {
+    if (!requireAuth("generate AI creations")) return;
     const textToUse = selectedPrompt || prompt;
     if (!textToUse.trim() || submitting) return;
 
@@ -111,8 +138,50 @@ export default function HomePage() {
 
     // Seamlessly transition to Studio with prompt, engine, aspect ratio, preset, and boosters
     router.push(
-      `/studio?prompt=${encodeURIComponent(finalPrompt)}&engine=${engine.id}&aspectRatio=${selectedRatio}&preset=${selectedPreset.id}&autoGen=true`
+      `/studio?prompt=${encodeURIComponent(finalPrompt)}&engine=${engine.id}&aspectRatio=${selectedRatio}&preset=${selectedPreset.id}&enhance=${autoEnhance}&autoGen=true`
     );
+  }
+
+  async function handlePolishPrompt() {
+    const raw = prompt.trim();
+    if (!raw || polishing || submitting) return;
+    setPolishing(true);
+    setPolishNotice(null);
+    try {
+      const polished = await enhancePrompt(raw);
+      if (polished && polished.trim().length >= 12) {
+        setUndoPrompt(raw);
+        setPrompt(polished.trim());
+        setPolishNotice("Prompt polished");
+      } else {
+        setPolishNotice("Try adding a bit more detail to polish");
+      }
+    } catch {
+      setPolishNotice("Could not polish prompt right now");
+    } finally {
+      setPolishing(false);
+    }
+  }
+
+  function handleUndoPolish() {
+    if (!undoPrompt) return;
+    setPrompt(undoPrompt);
+    setUndoPrompt(null);
+    setPolishNotice(null);
+  }
+
+  function handleUseTrendingIdea(item: Artwork, generateNow = false) {
+    const ideaPrompt = (item.prompt || item.title || "").trim();
+    if (!ideaPrompt) return;
+    if (generateNow) {
+      handleSubmit(ideaPrompt);
+      return;
+    }
+    setUndoPrompt(null);
+    setPrompt(ideaPrompt);
+    setPolishNotice(`Loaded "${item.title}" — Polish or Generate`);
+    promptInputRef.current?.focus();
+    promptInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   return (
@@ -177,11 +246,15 @@ export default function HomePage() {
           {/* Text input row */}
           <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
             <textarea
+              ref={promptInputRef}
               id="home-prompt-input"
               rows={2}
               value={prompt}
-              disabled={submitting}
-              onChange={(e) => setPrompt(e.target.value)}
+              disabled={submitting || polishing}
+              onChange={(e) => {
+                setPrompt(e.target.value);
+                if (undoPrompt) setUndoPrompt(null);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -353,7 +426,61 @@ export default function HomePage() {
                 <span>Auto-Enhance {autoEnhance ? "On" : "Off"}</span>
               </button>
 
-              {/* 6. Prompt Copilot Button */}
+              {/* 6. In-Place Prompt Polish Button (Matches Mobile Pro Mode) */}
+              <button
+                type="button"
+                id="btn-polish-prompt"
+                onClick={handlePolishPrompt}
+                disabled={!prompt.trim() || polishing || submitting}
+                title="Polish your prompt in-place with AI before generating"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "6px 12px",
+                  borderRadius: "9999px",
+                  background: polishing ? "rgba(232, 125, 179, 0.18)" : "rgba(232, 125, 179, 0.1)",
+                  border: "1px solid rgba(232, 125, 179, 0.35)",
+                  color: !prompt.trim() || polishing || submitting ? colors.textMuted : "#E87DB3",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: !prompt.trim() || polishing || submitting ? "not-allowed" : "pointer",
+                  transition: "all 0.15s",
+                  whiteSpace: "nowrap",
+                  opacity: !prompt.trim() ? 0.55 : 1,
+                }}
+              >
+                {polishing ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+                <span>{polishing ? "Polishing..." : "Polish"}</span>
+              </button>
+
+              {undoPrompt && (
+                <button
+                  type="button"
+                  id="btn-undo-polish"
+                  onClick={handleUndoPolish}
+                  title="Revert to original prompt"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    padding: "6px 10px",
+                    borderRadius: "9999px",
+                    background: colors.surfaceLight,
+                    border: `1px solid ${colors.borderLight}`,
+                    color: colors.textSecondary,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <RotateCcw size={12} />
+                  <span>Undo</span>
+                </button>
+              )}
+
+              {/* 7. Prompt Copilot Button */}
               <button
                 type="button"
                 id="btn-prompt-copilot"
@@ -405,6 +532,34 @@ export default function HomePage() {
               <ArrowUp size={16} strokeWidth={2.5} />
             </button>
           </div>
+
+          {polishNotice && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                fontSize: "11px",
+                color: "#E87DB3",
+                paddingTop: "2px",
+              }}
+            >
+              <span>{polishNotice}</span>
+              <button
+                type="button"
+                onClick={() => setPolishNotice(null)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: colors.textMuted,
+                  cursor: "pointer",
+                  fontSize: "11px",
+                }}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Quick Action Prompt Chips (Matching ChatGPT Screenshot) */}
@@ -473,6 +628,171 @@ export default function HomePage() {
             );
           })}
         </div>
+        {/* AI Trending Ideas Strip (Matches Mobile Pro Mode) */}
+        {trendingIdeas.length > 0 && (
+          <div style={{ marginTop: "30px", textAlign: "left" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Flame size={15} style={{ color: "#E87DB3" }} />
+                <span
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    color: colors.textPrimary,
+                  }}
+                >
+                  AI Trending
+                </span>
+                <span
+                  style={{
+                    fontSize: "11px",
+                    color: colors.textMuted,
+                  }}
+                >
+                  Tap to load &amp; polish, or generate directly
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => router.push("/explore")}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  background: "transparent",
+                  border: "none",
+                  color: colors.primary,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <span>View all</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))",
+                gap: "12px",
+              }}
+            >
+              {trendingIdeas.slice(0, 4).map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => handleUseTrendingIdea(item, false)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleUseTrendingIdea(item, false);
+                    }
+                  }}
+                  style={{
+                    borderRadius: "14px",
+                    overflow: "hidden",
+                    background: colors.surface,
+                    border: `1px solid ${colors.borderLight}`,
+                    cursor: "pointer",
+                    transition: "transform 0.15s, border-color 0.15s",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = colors.primary;
+                    e.currentTarget.style.transform = "translateY(-2px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = colors.borderLight;
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }}
+                >
+                  <div style={{ position: "relative", aspectRatio: "4/3", background: colors.surfaceLight }}>
+                    <img
+                      src={item.image_url}
+                      alt={item.title}
+                      loading="lazy"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                    />
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: "8px",
+                        left: "8px",
+                        padding: "2px 7px",
+                        borderRadius: "9999px",
+                        background: "rgba(0,0,0,0.65)",
+                        color: "#fff",
+                        fontSize: "10px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {item.category || "Trending"}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      padding: "8px 10px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "6px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: colors.textPrimary,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {item.title}
+                    </span>
+                    <button
+                      type="button"
+                      title="Generate now"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUseTrendingIdea(item, true);
+                      }}
+                      style={{
+                        flexShrink: 0,
+                        padding: "4px 8px",
+                        borderRadius: "9999px",
+                        background: "rgba(232, 125, 179, 0.14)",
+                        border: "1px solid rgba(232, 125, 179, 0.35)",
+                        color: "#E87DB3",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Gen
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Prompt Copilot (Conversational Refinement Mode) */}
@@ -484,6 +804,7 @@ export default function HomePage() {
           setPrompt(refined);
         }}
         onGenerateNow={(refined) => {
+          if (!requireAuth("generate AI creations")) return;
           setPrompt(refined);
           setIsCopilotOpen(false);
           const presetModifier = selectedPreset.id !== "none" ? selectedPreset.modifier : "";
@@ -495,6 +816,12 @@ export default function HomePage() {
             `/studio?prompt=${encodeURIComponent(finalPrompt)}&engine=${engine.id}&aspectRatio=${selectedRatio}&preset=${selectedPreset.id}&autoGen=true`
           );
         }}
+      />
+
+      <GuestAuthGateModal
+        open={gateOpen}
+        actionLabel={actionLabel}
+        onClose={closeGate}
       />
     </div>
   );

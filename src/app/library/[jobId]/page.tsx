@@ -45,7 +45,7 @@ import { copyToClipboard, downloadMediaFile } from "@/lib/utils/browserUtils";
 
 export default function JobDetailPage() {
   const router = useRouter();
-  const { colors: S } = useTheme();
+  const { colors: S, appMode } = useTheme();
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
   const params = useParams();
   const jobId = params?.jobId as string;
@@ -411,24 +411,26 @@ export default function JobDetailPage() {
               <span>{job.is_download_unlocked ? "Re-Download (Free)" : "Download 4K (2 Cr)"}</span>
             </button>
 
-            <button
-              onClick={handleCopy}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "8px 14px",
-                borderRadius: "9999px",
-                background: "rgba(255,255,255,0.04)",
-                border: `1px solid ${S.borderLight}`,
-                color: S.textSecondary,
-                fontSize: "12px",
-                cursor: "pointer",
-              }}
-            >
-              {copied ? <Check size={14} style={{ color: S.success }} /> : <Copy size={14} />}
-              <span>{copied ? "Copied!" : "Copy"}</span>
-            </button>
+            {appMode !== "basic" && (
+              <button
+                onClick={handleCopy}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 14px",
+                  borderRadius: "9999px",
+                  background: "rgba(255,255,255,0.04)",
+                  border: `1px solid ${S.borderLight}`,
+                  color: S.textSecondary,
+                  fontSize: "12px",
+                  cursor: "pointer",
+                }}
+              >
+                {copied ? <Check size={14} style={{ color: S.success }} /> : <Copy size={14} />}
+                <span>{copied ? "Copied!" : "Copy"}</span>
+              </button>
+            )}
           </div>
 
           <div style={{ fontSize: "11px", color: S.textMuted }}>

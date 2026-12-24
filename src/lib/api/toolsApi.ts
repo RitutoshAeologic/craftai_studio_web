@@ -4,7 +4,7 @@
  * Features automatic camelCase -> snake_case serialization, JWT auth, and tunnel tolerance.
  */
 
-import { createClient } from "@/lib/supabase/client";
+import { getFreshAccessToken } from "@/lib/supabase/auth-token";
 
 // Normalize base URL to always target the FastAPI Gateway (Port 8000 by default)
 const rawBase =
@@ -23,31 +23,50 @@ export const setAuthToken = (token?: string) => {
   customAuthToken = token || null;
 };
 
-async function getRequestHeaders(): Promise<Record<string, string>> {
+async function getRequestHeaders(forceRefresh = false): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "ngrok-skip-browser-warning": "true",
     "Bypass-Tunnel-Reminder": "true",
   };
 
-  if (customAuthToken) {
+  if (customAuthToken && !forceRefresh) {
     headers["Authorization"] = `Bearer ${customAuthToken}`;
     return headers;
   }
 
-  try {
-    const supabase = createClient();
-    if (supabase) {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.access_token) {
-        headers["Authorization"] = `Bearer ${session.access_token}`;
-      }
-    }
-  } catch {}
+  const token = await getFreshAccessToken(forceRefresh);
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
 
   return headers;
+}
+
+async function fetchWithAuthRetry(
+  url: string,
+  init: RequestInit,
+  isMultipart = false
+): Promise<Response> {
+  const headers = await getRequestHeaders(false);
+  const reqHeaders: Record<string, string> = isMultipart
+    ? (headers.Authorization ? { Authorization: headers.Authorization } : {})
+    : { ...headers, ...((init.headers as Record<string, string>) || {}) };
+
+  let res = await fetch(url, { ...init, headers: reqHeaders });
+  if (res.status === 401) {
+    const refreshedHeaders = await getRequestHeaders(true);
+    if (refreshedHeaders.Authorization && refreshedHeaders.Authorization !== headers.Authorization) {
+      const retryHeaders: Record<string, string> = isMultipart
+        ? { Authorization: refreshedHeaders.Authorization }
+        : { ...refreshedHeaders, ...((init.headers as Record<string, string>) || {}) };
+      res = await fetch(url, { ...init, headers: retryHeaders });
+    }
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("craftai_session_expired"));
+    }
+  }
+  return res;
 }
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -321,16 +340,14 @@ async function handleToolRequest<T extends Record<string, any>>(
   endpoint: string,
   rawBody: Record<string, any>
 ): Promise<T> {
-  const headers = await getRequestHeaders();
   const body = normalizePayload(rawBody);
 
   // Both direct /tools and /prompt-engineering/tools are supported by the backend
   const url = `${API_BASE}/prompt-engineering/tools${endpoint}`;
 
   try {
-    const res = await fetch(url, {
+    const res = await fetchWithAuthRetry(url, {
       method: "POST",
-      headers,
       body: JSON.stringify(body),
     });
 
@@ -372,7 +389,6 @@ export async function upscaleImage({
   userId,
   user_id,
 }: UpscaleParams): Promise<UpscaleResponse> {
-  const headers = await getRequestHeaders();
   const url = `${API_BASE}/prompt-engineering/tools/upscale`;
 
   const body = {
@@ -384,9 +400,8 @@ export async function upscaleImage({
     user_id: userId || user_id,
   };
 
-  const res = await fetch(url, {
+  const res = await fetchWithAuthRetry(url, {
     method: "POST",
-    headers,
     body: JSON.stringify(body),
   });
 
@@ -645,20 +660,18 @@ export const toolsApi = {
     overlay: Blob | File;
     filename?: string;
   }): Promise<{ blob: Blob; url: string }> => {
-    const reqHeaders = await getRequestHeaders();
-    const multipartHeaders: Record<string, string> = {};
-    if (reqHeaders.Authorization) {
-      multipartHeaders.Authorization = reqHeaders.Authorization;
-    }
     const formData = new FormData();
     formData.append("video", params.video, params.filename || "template.mp4");
     formData.append("overlay", params.overlay, "overlay.png");
 
-    const res = await fetch(`${API_BASE}/tools/compose-video`, {
-      method: "POST",
-      headers: multipartHeaders,
-      body: formData,
-    });
+    const res = await fetchWithAuthRetry(
+      `${API_BASE}/tools/compose-video`,
+      {
+        method: "POST",
+        body: formData,
+      },
+      true
+    );
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "Video composition failed");

@@ -5,6 +5,7 @@
  */
 
 import { createClient } from "@/lib/supabase/client";
+import { getFreshAccessToken } from "@/lib/supabase/auth-token";
 import { safeUUID } from "@/lib/utils/uuid";
 
 const rawBackendUrl =
@@ -23,22 +24,15 @@ function getWsUrl(path: string): string {
   return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
-async function getAuthHeader(): Promise<Record<string, string>> {
+async function getAuthHeader(forceRefresh = false): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "ngrok-skip-browser-warning": "true",
     "Bypass-Tunnel-Reminder": "true",
   };
-  try {
-    const supabase = createClient();
-    if (supabase) {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.access_token) {
-        headers["Authorization"] = `Bearer ${session.access_token}`;
-      }
-    }
-  } catch {}
+  const token = await getFreshAccessToken(forceRefresh);
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
   return headers;
 }
 
@@ -46,6 +40,9 @@ async function getAuthHeader(): Promise<Record<string, string>> {
  * Normalizes FastAPI error responses into human-readable messages
  */
 export async function parseErrorResponse(res: Response): Promise<string> {
+  if (res.status === 401 && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("craftai_session_expired"));
+  }
   try {
     const data = await res.json();
     if (data?.message) return data.message;

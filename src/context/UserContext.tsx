@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getFreshAccessToken } from "@/lib/supabase/auth-token";
 import { fetchWallet } from "@/lib/supabase/db";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
@@ -112,6 +113,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
 
   // Initialize and listen to Supabase Auth state changes
   useEffect(() => {
@@ -224,7 +226,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             if (row) {
               const purchased = Number(row.purchased_balance ?? 0);
               const royalties = Number(row.earned_royalty_balance ?? 0);
-              const freeDaily = Number(row.free_daily_balance ?? 0);
+              const freeDaily = Number(row.welcome_credits_balance ?? row.free_daily_balance ?? 0);
               const total = purchased + royalties + freeDaily;
               setProfile((prev) => ({ ...prev, credits: total }));
               try {
@@ -276,30 +278,43 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       if (now - lastFocusSync < 15000) return;
       lastFocusSync = now;
       try {
+        // Proactively refresh stale JWT before calling getUser()
+        await getFreshAccessToken(false);
         const { data, error } = await supabase.auth.getUser();
         if (error || !data?.user) {
-          // Account deleted or session revoked on another device
           const { data: sessData } = await supabase.auth.getSession();
           if (sessData?.session) {
             await supabase.auth.signOut().catch(() => {});
             clearUserScopedStorage();
             setUser(null);
             setProfile(DEFAULT_PROFILE);
+            setSessionExpiredNotice(true);
           }
           return;
         }
+        setSessionExpiredNotice(false);
         const w = await fetchWallet(data.user.id);
         setProfile((prev) => ({ ...prev, credits: w.credits }));
       } catch {}
     };
 
+    const handleSessionExpired = async () => {
+      await supabase.auth.signOut().catch(() => {});
+      clearUserScopedStorage();
+      setUser(null);
+      setProfile(DEFAULT_PROFILE);
+      setSessionExpiredNotice(true);
+    };
+
     window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("craftai_session_expired", handleSessionExpired);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     return () => {
       subscription?.unsubscribe();
       window.removeEventListener("craftai_wallet_updated", handleWalletUpdated);
       window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.removeEventListener("craftai_session_expired", handleSessionExpired);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       if (realtimeChannel) {
         try {
@@ -366,6 +381,125 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <UserContext.Provider value={{ user, profile, loading, updateProfile, signOut }}>
+      {sessionExpiredNotice && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="session-expired-title"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(0, 0, 0, 0.72)",
+            backdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "400px",
+              borderRadius: "20px",
+              background: "#12131a",
+              border: "1px solid rgba(248, 113, 113, 0.35)",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.65)",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              textAlign: "center",
+            }}
+          >
+            <div
+              style={{
+                width: "44px",
+                height: "44px",
+                borderRadius: "12px",
+                margin: "0 auto",
+                background: "rgba(239, 68, 68, 0.14)",
+                border: "1px solid rgba(239, 68, 68, 0.35)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#f87171",
+                fontSize: "20px",
+                fontWeight: 700,
+              }}
+            >
+              !
+            </div>
+            <h3
+              id="session-expired-title"
+              style={{
+                margin: 0,
+                fontSize: "17px",
+                fontWeight: 700,
+                color: "#f8fafc",
+              }}
+            >
+              Session Expired
+            </h3>
+            <p
+              style={{
+                margin: 0,
+                fontSize: "13px",
+                lineHeight: 1.5,
+                color: "#94a3b8",
+              }}
+            >
+              Your login session has expired for security. Please sign in again to continue using AI Tools and Studio.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                gap: "10px",
+                marginTop: "6px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSessionExpiredNotice(false)}
+                style={{
+                  flex: 1,
+                  padding: "10px 14px",
+                  borderRadius: "12px",
+                  background: "rgba(255, 255, 255, 0.06)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  color: "#cbd5e1",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Continue as Guest
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionExpiredNotice(false);
+                  router.push("/auth/login");
+                }}
+                style={{
+                  flex: 1,
+                  padding: "10px 14px",
+                  borderRadius: "12px",
+                  background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 100%)",
+                  border: "none",
+                  color: "#000000",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Sign In
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {children}
     </UserContext.Provider>
   );

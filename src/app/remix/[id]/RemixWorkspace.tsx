@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { saveGeneration } from "@/lib/supabase/db";
-import { generateFreeImage, stripWatermark } from "@/lib/api/generate";
+import { stripWatermark } from "@/lib/api/generate";
 import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGenerationProgress } from "@/lib/api/backend-client";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -52,6 +52,7 @@ export default function RemixWorkspace({
   const userKey = user?.id || profile.email || "default";
 
   const [currentImgUrl, setCurrentImgUrl] = useState(referenceImage);
+  const [imgError, setImgError] = useState(false);
   const [promptMod, setPromptMod] = useState(
     initialPrompt || "Add vibrant neon backlights, transform to cyberpunk anime aesthetic with rich iridescent highlights"
   );
@@ -156,6 +157,14 @@ export default function RemixWorkspace({
     };
   }, []);
 
+  // Sync currentImgUrl when referenceImage prop changes
+  useEffect(() => {
+    if (referenceImage) {
+      setCurrentImgUrl(referenceImage);
+      setImgError(false);
+    }
+  }, [referenceImage]);
+
   // Watermark cleanup for initial or updated remix image
   useEffect(() => {
     if (currentImgUrl && currentImgUrl.includes("pollinations.ai")) {
@@ -231,56 +240,53 @@ export default function RemixWorkspace({
         }
       }
 
-      // Generate remix artwork
+      // Generate remix artwork via backend (never silently fall back to broken Pollinations URLs)
       let finalUrl = "";
-      try {
-        const dispatchRes = await dispatchGeneration({
-          prompt: `${refinedPrompt}, style weight ${styleWeight}`,
-          face_reference_urls: null, // Avoid passing general scene/cyberpunk artworks to face_reference_urls (§8.4)
-          remixed_from_prompt_id: remixedFromPromptId || null, // Auto-triggers 1.60 Credit royalty to original author (§8.3)
-          model: "auto",
-          width: 1024,
-          height: 1024,
-          idempotency_key: safeUUID(),
-          enhance_prompt: false,
-        });
-        if (dispatchRes.direct_image_url) {
-          finalUrl = dispatchRes.direct_image_url;
-        } else if (dispatchRes.task_id) {
-          await new Promise<void>((resolve) => {
-            const unsubscribe = subscribeGenerationProgress(
-              dispatchRes.task_id,
-              (event) => {
-                if (event.output_url) finalUrl = event.output_url;
-              },
-              (outputUrl) => {
-                if (outputUrl) finalUrl = outputUrl;
-                unsubscribe();
-                resolve();
-              },
-              () => {
-                unsubscribe();
-                resolve();
-              }
-            );
-            setTimeout(() => {
+      const dispatchRes = await dispatchGeneration({
+        prompt: `${refinedPrompt}, style weight ${styleWeight}`,
+        face_reference_urls: null, // Avoid passing general scene/cyberpunk artworks to face_reference_urls (§8.4)
+        remixed_from_prompt_id: remixedFromPromptId || null, // Auto-triggers 1.60 Credit royalty to original author (§8.3)
+        model: "auto",
+        width: 1024,
+        height: 1024,
+        idempotency_key: safeUUID(),
+        enhance_prompt: false,
+      });
+
+      if (dispatchRes.direct_image_url && !dispatchRes.direct_image_url.includes("gen.pollinations.ai")) {
+        finalUrl = dispatchRes.direct_image_url;
+      } else if (dispatchRes.task_id && !dispatchRes.task_id.startsWith("task_")) {
+        await new Promise<void>((resolve) => {
+          const unsubscribe = subscribeGenerationProgress(
+            dispatchRes.task_id,
+            (event) => {
+              if (event.output_url) finalUrl = event.output_url;
+            },
+            (outputUrl) => {
+              if (outputUrl) finalUrl = outputUrl;
               unsubscribe();
               resolve();
-            }, 90000);
-          });
-        }
-      } catch {}
-
-      if (!finalUrl) {
-        finalUrl = await generateFreeImage({
-          prompt: `${refinedPrompt}, cinematic 8k quality, masterpiece, vivid lighting`,
-          model: "flux",
-          aspectRatio: "1:1",
-          referenceImage: referenceImage.startsWith("http") ? referenceImage : undefined,
+            },
+            () => {
+              unsubscribe();
+              resolve();
+            }
+          );
+          setTimeout(() => {
+            unsubscribe();
+            resolve();
+          }, 90000);
         });
       }
 
-      const cleanUrl = await stripWatermark(finalUrl);
+      if (!finalUrl || finalUrl.includes("gen.pollinations.ai")) {
+        throw new Error("AI generation server is currently unavailable. Please try again.");
+      }
+
+      const cleanUrl = finalUrl.includes("pollinations.ai")
+        ? await stripWatermark(finalUrl)
+        : finalUrl;
+      setImgError(false);
       setCurrentImgUrl(cleanUrl);
       setTurnCount((prev) => Math.min(5, prev + 1));
       window.dispatchEvent(new Event("craftai_wallet_updated"));
@@ -300,13 +306,16 @@ export default function RemixWorkspace({
         time: "Just now",
       };
       setMessages((p) => [...p, aiReply]);
-    } catch {
+    } catch (err: any) {
       setPromptMod(userInput);
       setMessages((p) => [
         ...p,
         {
           role: "ai",
-          content: "Could not generate this remix variation right now. Your prompt was restored so you can retry.",
+          content: toFriendlyErrorMessage(
+            err,
+            "Could not generate this remix variation right now. Your prompt was restored so you can retry."
+          ),
           time: "Just now",
         },
       ]);
@@ -510,6 +519,32 @@ export default function RemixWorkspace({
                 Anchor preservation active · High fidelity diffusion
               </p>
             </div>
+          ) : !currentImgUrl || imgError ? (
+            <div
+              style={{
+                width: "100%",
+                maxWidth: "460px",
+                aspectRatio: "1/1",
+                borderRadius: "16px",
+                border: `1px dashed ${S.borderLight}`,
+                background: S.surface,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "10px",
+                padding: "24px",
+                textAlign: "center",
+              }}
+            >
+              <ImageIcon size={32} style={{ color: S.textMuted, opacity: 0.6 }} />
+              <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: S.textSecondary }}>
+                Reference image preview unavailable
+              </p>
+              <p style={{ margin: 0, fontSize: "12px", color: S.textMuted }}>
+                Choose another image or upload a photo to remix.
+              </p>
+            </div>
           ) : (
             /* Rendered Remix Image */
             <div
@@ -524,15 +559,18 @@ export default function RemixWorkspace({
               }}
             >
               <img
-                src={currentImgUrl || "/sample-art.jpg"}
+                src={currentImgUrl}
                 alt="Remix artwork"
+                onError={() => setImgError(true)}
+                onLoad={() => setImgError(false)}
                 style={{
                   maxWidth: "100%",
                   maxHeight: "calc(100vh - 170px)",
                   objectFit: "contain",
                   display: "block",
-                  clipPath: "inset(0 0 40px 0)",
-                  marginBottom: "-40px",
+                  ...(currentImgUrl.includes("pollinations.ai")
+                    ? { clipPath: "inset(0 0 40px 0)", marginBottom: "-40px" }
+                    : {}),
                 }}
               />
               <div

@@ -42,6 +42,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
 import { ImageLightboxModal } from "@/components/ui/ImageLightboxModal";
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
+import { ThemeLoader } from "@/components/ui/ThemeLoader";
 import { downloadMediaFile } from "@/lib/utils/browserUtils";
 
 const S = theme.colors;
@@ -71,10 +72,11 @@ function getAspectRatioValue(aspectRatio?: string): string {
 export default function LibraryPage() {
   const router = useRouter();
   const { colors: S, appMode } = useTheme();
-  const { profile, user } = useUser();
+  const { profile, user, loading: userLoading } = useUser();
   const userKey = user?.id || profile.email || "default";
 
   const [generations, setGenerations] = useState<Generation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [savedItems, setSavedItems] = useState<Generation[]>([]);
   const [collections, setCollections] = useState<CollectionFolder[]>([]);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
@@ -105,25 +107,26 @@ export default function LibraryPage() {
   }, []);
 
   const loadData = async () => {
-    const [gens, w, bookmarks, cols] = await Promise.all([
-      fetchGenerations(userKey),
-      fetchWallet(userKey),
-      fetchBookmarks(userKey).catch(() => [] as Generation[]),
-      fetchCollections(userKey).catch(() => [] as CollectionFolder[]),
-    ]);
-    setGenerations(gens);
-    setWallet(w);
-    setSavedItems(bookmarks);
-    setCollections(cols);
+    setIsLoading(true);
+    try {
+      const [gens, w, bookmarks, cols] = await Promise.all([
+        fetchGenerations(userKey),
+        fetchWallet(userKey),
+        fetchBookmarks(userKey).catch(() => [] as Generation[]),
+        fetchCollections(userKey).catch(() => [] as CollectionFolder[]),
+      ]);
+      setGenerations(gens);
+      setFailedImages({});
+      setWallet(w);
+      setSavedItems(bookmarks);
+      setCollections(cols);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
-    if (appMode === "basic" && filterTab !== "all") {
-      setFilterTab("all");
-    }
-  }, [appMode, filterTab]);
-
-  useEffect(() => {
+    if (userLoading) return;
     loadData();
     window.addEventListener("craftai_generations_updated", loadData);
     window.addEventListener("craftai_wallet_updated", loadData);
@@ -131,7 +134,13 @@ export default function LibraryPage() {
       window.removeEventListener("craftai_generations_updated", loadData);
       window.removeEventListener("craftai_wallet_updated", loadData);
     };
-  }, [userKey]);
+  }, [userKey, userLoading]);
+
+  useEffect(() => {
+    if (appMode === "basic" && filterTab !== "all") {
+      setFilterTab("all");
+    }
+  }, [appMode, filterTab]);
 
   // Handle Download Logic (Rule 1: Download Paywall Gate)
   const handleDownloadClick = async (job: Generation, e?: React.MouseEvent) => {
@@ -335,7 +344,9 @@ export default function LibraryPage() {
 
       {/* ── Grid of User Creations / Saved ───────────────────── */}
       <div style={{ flex: 1, padding: "clamp(14px, 3vw, 28px)" }}>
-        {filterTab === "saved" ? (
+        {isLoading || userLoading ? (
+          <ThemeLoader size="lg" label="Loading your library..." sublabel="Syncing creations from cloud" />
+        ) : filterTab === "saved" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             {/* ── Collection Folders Bar (Mobile LibraryScreen Parity) ── */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>

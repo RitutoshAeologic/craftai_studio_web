@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Palette, CheckCircle2 } from "lucide-react";
+import { LogIn, LogOut, Palette, CheckCircle2 } from "lucide-react";
 import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -14,7 +14,7 @@ import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 export default function TopBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, signOut } = useUser();
+  const { user, profile, loading, signOut } = useUser();
   const { colors, preset, setPreset, appMode, setAppMode } = useTheme();
   const { locale, setLocale } = useLocale();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -208,82 +208,109 @@ export default function TopBar() {
             ))}
           </select>
 
-          <Link
-            href="/profile"
-            id="topbar-user-profile-btn"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              textDecoration: "none",
-            }}
-          >
-            <div
+          {user ? (
+            <>
+              <Link
+                href="/profile"
+                id="topbar-user-profile-btn"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  textDecoration: "none",
+                }}
+              >
+                <div
+                  style={{
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "50%",
+                    background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#000000",
+                    flexShrink: 0,
+                  }}
+                >
+                  {profile.initials || "U"}
+                </div>
+                <span
+                  className="topbar-user-name"
+                  style={{
+                    color: colors.textPrimary,
+                    fontSize: "13px",
+                    fontWeight: 500,
+                    maxWidth: "140px",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {profile.name || "Creator"}
+                </span>
+              </Link>
+
+              <button
+                id="topbar-signout-btn"
+                onClick={() => setSignOutOpen(true)}
+                title="Sign Out of CraftAI Studio"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  height: "32px",
+                  padding: "0 14px",
+                  borderRadius: "38px",
+                  background: colors.surfaceLight,
+                  border: `1px solid ${colors.border}`,
+                  color: colors.isDark ? "#f87171" : "#dc2626",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background = "rgba(248, 113, 113, 0.18)";
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "#f87171";
+                  (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#ffffff" : "#991b1b";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background = colors.surfaceLight;
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
+                  (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#f87171" : "#dc2626";
+                }}
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
+            </>
+          ) : !loading ? (
+            <Link
+              href="/auth/login"
+              id="topbar-signin-btn"
+              title="Sign In to CraftAI Studio"
               style={{
-                width: "32px",
-                height: "32px",
-                borderRadius: "50%",
-                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
+                gap: "6px",
+                height: "32px",
+                padding: "0 16px",
+                borderRadius: "38px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+                color: "#000000",
                 fontSize: "12px",
                 fontWeight: 700,
-                color: "#000000",
-                flexShrink: 0,
+                textDecoration: "none",
+                cursor: "pointer",
               }}
             >
-              {profile.initials}
-            </div>
-            <span
-              className="topbar-user-name"
-              style={{
-                color: colors.textPrimary,
-                fontSize: "13px",
-                fontWeight: 500,
-                maxWidth: "140px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {profile.name}
-            </span>
-          </Link>
-
-          <button
-            id="topbar-signout-btn"
-            onClick={() => setSignOutOpen(true)}
-            title="Sign Out of CraftAI Studio"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              height: "32px",
-              padding: "0 14px",
-              borderRadius: "38px",
-              background: colors.surfaceLight,
-              border: `1px solid ${colors.border}`,
-              color: colors.isDark ? "#f87171" : "#dc2626",
-              fontSize: "12px",
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = "rgba(248, 113, 113, 0.18)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "#f87171";
-              (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#ffffff" : "#991b1b";
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = colors.surfaceLight;
-              (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
-              (e.currentTarget as HTMLButtonElement).style.color = colors.isDark ? "#f87171" : "#dc2626";
-            }}
-          >
-            <LogOut size={14} />
-            <span>Sign Out</span>
-          </button>
+              <LogIn size={14} />
+              <span>Sign In</span>
+            </Link>
+          ) : null}
         </div>
       </div>
 
