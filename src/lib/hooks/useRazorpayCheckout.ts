@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { BACKEND_URL } from '@/lib/api/backend-client';
 
 function getApiBase(): string {
-  const clean = (BACKEND_URL || 'http://130.210.0.250/api/v1').replace(/\/+$/, '');
+  const clean = (BACKEND_URL || 'https://130.210.0.250.sslip.io/api/v1').replace(/\/+$/, '');
   return clean.endsWith('/api/v1') ? clean : `${clean}/api/v1`;
 }
 

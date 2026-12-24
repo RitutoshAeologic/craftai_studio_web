@@ -56,7 +56,7 @@ export default function ProfilePage() {
         process.env.NEXT_PUBLIC_API_BASE_URL ||
         process.env.NEXT_PUBLIC_BACKEND_URL ||
         process.env.NEXT_PUBLIC_API_URL ||
-        "http://130.210.0.250/api/v1";
+        "https://130.210.0.250.sslip.io/api/v1";
       const cleanBase = rawBackend.replace(/\/+$/, "");
       const backendUrl = cleanBase.endsWith("/api/v1") ? cleanBase : `${cleanBase}/api/v1`;
       const res = await fetch(`${backendUrl}/auth/account`, {

@@ -12,7 +12,7 @@ const rawBackendUrl =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://130.210.0.250/api/v1";
+  "https://130.210.0.250.sslip.io/api/v1";
 
 // Normalize so it never ends with /api/v1 or trailing slashes, since endpoints append /api/v1/...
 export const BACKEND_URL = rawBackendUrl
