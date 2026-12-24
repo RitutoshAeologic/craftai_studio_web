@@ -24,12 +24,15 @@ function getWsUrl(path: string): string {
   return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
+let hasActiveAuthToken = false;
+
 async function getAuthHeader(forceRefresh = false): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "ngrok-skip-browser-warning": "true",
     "Bypass-Tunnel-Reminder": "true",
   };
   const token = await getFreshAccessToken(forceRefresh);
+  hasActiveAuthToken = Boolean(token);
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
@@ -40,7 +43,7 @@ async function getAuthHeader(forceRefresh = false): Promise<Record<string, strin
  * Normalizes FastAPI error responses into human-readable messages
  */
 export async function parseErrorResponse(res: Response): Promise<string> {
-  if (res.status === 401 && typeof window !== "undefined") {
+  if (res.status === 401 && hasActiveAuthToken && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("craftai_session_expired"));
   }
   try {

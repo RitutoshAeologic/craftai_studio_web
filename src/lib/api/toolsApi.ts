@@ -62,7 +62,7 @@ async function fetchWithAuthRetry(
         : { ...refreshedHeaders, ...((init.headers as Record<string, string>) || {}) };
       res = await fetch(url, { ...init, headers: retryHeaders });
     }
-    if (res.status === 401 && typeof window !== "undefined") {
+    if (res.status === 401 && reqHeaders.Authorization && typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("craftai_session_expired"));
     }
   }

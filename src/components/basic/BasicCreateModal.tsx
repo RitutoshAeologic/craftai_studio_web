@@ -79,6 +79,7 @@ export function BasicCreateModal({
   }, []);
 
   const startWebcam = async () => {
+    if (!requireAuth('take a photo for templates')) return;
     setError(null);
     try {
       if (typeof window !== 'undefined' && !window.isSecureContext) {
@@ -154,6 +155,7 @@ export function BasicCreateModal({
 
   const handleFileSelect = (file: File | null) => {
     if (!file) return;
+    if (!requireAuth('upload a photo for templates')) return;
     if (!file.type.startsWith('image/')) {
       setError('Please choose a valid photo (JPG, PNG, or WEBP).');
       return;
