@@ -244,6 +244,7 @@ export function BasicCreateModal({
   };
 
   const handleCreateImage = async () => {
+    if (!requireAuth('create with templates')) return;
     setError(null);
     setIsProcessing(true);
     try {
@@ -253,10 +254,6 @@ export function BasicCreateModal({
         const url = URL.createObjectURL(blob);
         setOutputImageUrl(url);
       } else {
-        if (!requireAuth('create with AI templates')) {
-          setIsProcessing(false);
-          return;
-        }
         if (!photoDataUrl) {
           setError('Please upload your photo first for this AI template.');
           setIsProcessing(false);
@@ -293,6 +290,7 @@ export function BasicCreateModal({
   };
 
   const handleCreateVideo = async () => {
+    if (!requireAuth('create videos with templates')) return;
     if (!template.preview_video_url) {
       setError('No video template available for this style.');
       return;
