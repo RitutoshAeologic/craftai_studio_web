@@ -180,9 +180,10 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
       // If user photo is a base64 / webcam data: URI, upload via Oracle's upload-reference gateway
       if (userPhoto.startsWith('data:')) {
         const uploadedUrl = await uploadReferenceDataUri(userPhoto, 'face_reference.jpg');
-        if (uploadedUrl) {
-          photoUrlToStore = uploadedUrl;
+        if (!uploadedUrl) {
+          throw new Error('Could not upload your photo. Please try again.');
         }
+        photoUrlToStore = uploadedUrl;
       }
 
       // 1. Persist photo in sessionStorage for Studio consumption
@@ -199,8 +200,9 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
       router.push(
         `/studio?prompt=${encodeURIComponent(faceLockPrompt)}&autoGen=true&faceLock=true&remixPromptId=${encodeURIComponent(template.id)}&aspectRatio=${encodeURIComponent(template.aspect_ratio || '1:1')}&engine=flux`
       );
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to initiate remix:', e);
+      setCameraError(e?.message || 'Could not upload your photo. Please try again.');
       setIsSubmitting(false);
     }
   };
@@ -789,8 +791,10 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                 accept="image/*"
                 style={{ display: 'none' }}
                 onChange={(e) => {
-                  if (e.target.files?.[0]) {
-                    handleFile(e.target.files[0]);
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) {
+                    handleFile(file);
                   }
                 }}
               />

@@ -207,7 +207,9 @@ function RemixLaunchpadContent() {
           accept="image/*"
           style={{ display: "none" }}
           onChange={(e) => {
-            if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) handleFileUpload(file);
           }}
         />
       </div>

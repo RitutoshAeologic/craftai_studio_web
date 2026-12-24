@@ -69,6 +69,7 @@ export default function RemixWorkspace({
     },
   ]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
     if (referenceImage) {
@@ -176,7 +177,7 @@ export default function RemixWorkspace({
 
   async function handleSend() {
     if (!requireAuth("use Remix Lab")) return;
-    if (!promptMod.trim() || generating) return;
+    if (!promptMod.trim() || generating || sendingRef.current) return;
     if (turnCount >= 5) {
       setMessages((p) => [
         ...p,
@@ -188,6 +189,7 @@ export default function RemixWorkspace({
       ]);
       return;
     }
+    sendingRef.current = true;
     setGenerating(true);
 
     const userInput = promptMod;
@@ -320,6 +322,7 @@ export default function RemixWorkspace({
         },
       ]);
     } finally {
+      sendingRef.current = false;
       setGenerating(false);
     }
   }

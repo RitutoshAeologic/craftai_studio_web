@@ -491,6 +491,7 @@ function ToolsContent() {
 
   /* ── E-Commerce 4-Pack Suite Generator ──────────────────────── */
   const handleGenerateProductPack = async () => {
+    if (!requireAuth("use AI tools")) return;
     if (!sourceImage || isProcessing || isGeneratingPack) return;
     setIsGeneratingPack(true);
     setErrorMessage(null);
@@ -1696,6 +1697,7 @@ function ToolsContent() {
                 style={{ display: "none" }}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
+                  e.target.value = "";
                   if (file) handleFileUpload(file);
                 }}
               />

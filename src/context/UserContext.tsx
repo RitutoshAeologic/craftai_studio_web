@@ -157,6 +157,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // Ignore
         }
+      } else {
+        // Clear any stale cached profile if no authenticated session exists
+        setUser(null);
+        setProfile(DEFAULT_PROFILE);
+        try {
+          localStorage.removeItem(USER_STORAGE_KEY);
+        } catch {}
       }
       setLoading(false);
     });

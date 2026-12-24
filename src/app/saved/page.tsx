@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -32,6 +32,7 @@ export default function SavedGalleryPage() {
 
   const [savedItems, setSavedItems] = useState<Generation[]>([]);
   const [loading, setLoading] = useState(true);
+  const removingIdsRef = useRef<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
 
   const loadSaved = () => {
@@ -55,8 +56,17 @@ export default function SavedGalleryPage() {
   }, [userKey]);
 
   const handleRemove = async (item: Generation) => {
-    await removePrivateArtwork(item.id || item.image_url, user?.id);
-    setSavedItems((prev) => prev.filter((i) => i.id !== item.id && i.image_url !== item.image_url));
+    const key = item.id || item.image_url;
+    if (!key || removingIdsRef.current.has(key)) return;
+    removingIdsRef.current.add(key);
+    try {
+      await removePrivateArtwork(key, user?.id);
+      setSavedItems((prev) => prev.filter((i) => i.id !== item.id && i.image_url !== item.image_url));
+    } catch (err) {
+      console.warn("[Saved] Failed to remove bookmark:", err);
+    } finally {
+      removingIdsRef.current.delete(key);
+    }
   };
 
   const filteredItems = useMemo(() => {

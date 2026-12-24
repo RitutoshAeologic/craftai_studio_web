@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { type CreditPackage } from '@/lib/supabase/db';
 import { createClient } from '@/lib/supabase/client';
 import { BACKEND_URL } from '@/lib/api/backend-client';
@@ -12,6 +12,12 @@ function getApiBase(): string {
 
 export function useRazorpayCheckout() {
   const [isProcessing, setIsProcessing] = useState(false);
+  const processingRef = useRef(false);
+
+  const finishProcessing = () => {
+    processingRef.current = false;
+    setIsProcessing(false);
+  };
 
   const loadCheckoutScript = (): Promise<boolean> => {
     return new Promise((resolve) => {
@@ -40,10 +46,12 @@ export function useRazorpayCheckout() {
     onSuccess?: (res: any) => void,
     onError?: (err: any) => void
   ) => {
+    if (processingRef.current) return;
+    processingRef.current = true;
     setIsProcessing(true);
     const loaded = await loadCheckoutScript();
     if (!loaded) {
-      setIsProcessing(false);
+      finishProcessing();
       const msg = 'Razorpay payment gateway failed to load. Please check your internet connection.';
       if (onError) onError(new Error(msg));
       else alert(msg);
@@ -54,7 +62,7 @@ export function useRazorpayCheckout() {
     const sessionRes = supabase ? await supabase.auth.getSession() : null;
     const accessToken = sessionRes?.data?.session?.access_token;
     if (!accessToken) {
-      setIsProcessing(false);
+      finishProcessing();
       const msg = 'Please sign in to purchase credits.';
       if (onError) onError(new Error(msg));
       return;
@@ -137,12 +145,12 @@ export function useRazorpayCheckout() {
           if (onError) onError(err);
           else alert('Error updating credits: ' + (err.message || 'Payment verification error'));
         } finally {
-          setIsProcessing(false);
+          finishProcessing();
         }
       },
       modal: {
         ondismiss: () => {
-          setIsProcessing(false);
+          finishProcessing();
         },
       },
     };
@@ -150,14 +158,14 @@ export function useRazorpayCheckout() {
     try {
       const rzp = new (window as any).Razorpay(options);
       rzp.on('payment.failed', function (resp: any) {
-        setIsProcessing(false);
+        finishProcessing();
         const failMsg = resp.error?.description || 'Payment was declined or cancelled.';
         if (onError) onError(new Error(failMsg));
         else alert(`Payment Failed: ${failMsg}`);
       });
       rzp.open();
     } catch (err) {
-      setIsProcessing(false);
+      finishProcessing();
       console.error('[useRazorpayCheckout] Failed to open Razorpay modal:', err);
       if (onError) onError(err);
     }

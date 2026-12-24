@@ -269,6 +269,12 @@ export function BasicCreateModal({
         } catch {
           refUrl = '';
         }
+        if (!refUrl) {
+          setError('Could not upload your photo right now. Please try again.');
+          setIsProcessing(false);
+          setStatusNote(null);
+          return;
+        }
         const params = new URLSearchParams({
           prompt: template.tagline || template.title,
           templateId: template.id,
@@ -614,7 +620,11 @@ export function BasicCreateModal({
               type="file"
               accept="image/*"
               style={{ display: 'none' }}
-              onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                e.target.value = '';
+                handleFileSelect(file);
+              }}
             />
 
             <div>

@@ -55,6 +55,7 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
   const [activeJob, setActiveJob] = useState<ActiveGenerationJob | null>(null);
   const [toastJob, setToastJob] = useState<ActiveGenerationJob | null>(null);
   const isGenerating = activeJob?.status === "generating";
+  const generatingRef = useRef(false);
 
   // Request browser notification permission
   const requestNotificationPermission = useCallback(async (): Promise<NotificationPermission | null> => {
@@ -115,6 +116,8 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
       stylePresetModifier?: string;
       onCompleted?: (imageUrl: string, job: ActiveGenerationJob) => void;
     }): Promise<string | null> => {
+      if (generatingRef.current) return null;
+      generatingRef.current = true;
       // 1. Proactively request notification permission on generation start
       requestNotificationPermission().catch(() => {});
 
@@ -258,6 +261,8 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
         setActiveJob(failedJob);
         setToastJob(failedJob);
         return null;
+      } finally {
+        generatingRef.current = false;
       }
     },
     [requestNotificationPermission, sendSystemNotification]
