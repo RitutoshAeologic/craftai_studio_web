@@ -1,21 +1,30 @@
 'use client';
 
 import { useState } from 'react';
+import { type CreditPackage } from '@/lib/supabase/db';
 import { createClient } from '@/lib/supabase/client';
-import type { CreditPackage } from '@/lib/supabase/db';
+import { BACKEND_URL } from '@/lib/api/backend-client';
+
+function getApiBase(): string {
+  const clean = (BACKEND_URL || 'http://130.210.0.250/api/v1').replace(/\/+$/, '');
+  return clean.endsWith('/api/v1') ? clean : `${clean}/api/v1`;
+}
 
 export function useRazorpayCheckout() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const loadCheckoutScript = (): Promise<boolean> => {
     return new Promise((resolve) => {
-      if (typeof window !== 'undefined' && (window as any).Razorpay) {
-        return resolve(true);
-      }
+      if (typeof window === 'undefined') return resolve(false);
+      if ((window as any).Razorpay) return resolve(true);
+
       const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
       if (existingScript) {
-        return resolve(true);
+        existingScript.addEventListener('load', () => resolve(true));
+        existingScript.addEventListener('error', () => resolve(false));
+        return;
       }
+
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
@@ -41,15 +50,55 @@ export function useRazorpayCheckout() {
       return;
     }
 
-    const key = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_Tz9TU5AYYJCplL';
-    const totalCredits = pack.credits + (pack.bonus_credits || 0);
+    const supabase = createClient();
+    const sessionRes = supabase ? await supabase.auth.getSession() : null;
+    const accessToken = sessionRes?.data?.session?.access_token;
+    if (!accessToken) {
+      setIsProcessing(false);
+      const msg = 'Please sign in to purchase credits.';
+      if (onError) onError(new Error(msg));
+      return;
+    }
+
+    const apiBase = getApiBase();
+    const packageId = pack.package_id || pack.id;
+
+    let orderData: {
+      order_id: string;
+      amount_paise: number;
+      currency: string;
+      key_id: string;
+      total_credits: number;
+    };
+
+    try {
+      const orderRes = await fetch(`${apiBase}/payments/create-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ package_id: packageId }),
+      });
+      if (!orderRes.ok) {
+        const errBody = await orderRes.json().catch(() => ({}));
+        throw new Error(errBody?.detail || 'Could not start Razorpay checkout. Please try again.');
+      }
+      orderData = await orderRes.json();
+    } catch (err: any) {
+      setIsProcessing(false);
+      if (onError) onError(err);
+      else alert(err?.message || 'Checkout initialization failed.');
+      return;
+    }
 
     const options = {
-      key,
-      amount: Math.round(pack.price_inr * 100), // paise
-      currency: 'INR',
+      key: orderData.key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_Tz9TU5AYYJCplL',
+      amount: orderData.amount_paise,
+      currency: orderData.currency || 'INR',
+      order_id: orderData.order_id,
       name: 'CraftAI Studio',
-      description: `${pack.name} — ${totalCredits} Credits`,
+      description: `${pack.name} — ${orderData.total_credits} Credits`,
       prefill: {
         email: user.email,
         name: user.name || '',
@@ -57,21 +106,23 @@ export function useRazorpayCheckout() {
       theme: { color: '#E87DB3' },
       handler: async (response: any) => {
         try {
-          const supabase = createClient();
-          if (supabase) {
-            const { data, error } = await supabase.rpc('fulfill_credit_purchase', {
-              p_user_id: user.id,
-              p_package_id: pack.package_id || pack.id,
-              p_order_id: response.razorpay_order_id || null,
-              p_payment_id: response.razorpay_payment_id,
-              p_signature: response.razorpay_signature || null,
-              p_payment_method: 'razorpay',
-            });
+          const verifyRes = await fetch(`${apiBase}/payments/verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              package_id: packageId,
+              razorpay_order_id: response.razorpay_order_id || orderData.order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
 
-            if (error) {
-              console.warn('[useRazorpayCheckout] RPC fulfill_credit_purchase error:', error);
-              throw new Error(error.message || 'Credit fulfillment failed. Please contact support.');
-            }
+          if (!verifyRes.ok) {
+            const errBody = await verifyRes.json().catch(() => ({}));
+            throw new Error(errBody?.detail || 'Payment verification failed. Please contact support.');
           }
 
           if (typeof window !== 'undefined') {
@@ -82,9 +133,9 @@ export function useRazorpayCheckout() {
             onSuccess(response);
           }
         } catch (err: any) {
-          console.error('[useRazorpayCheckout] Handler error:', err);
+          console.error('[useRazorpayCheckout] Verify error:', err);
           if (onError) onError(err);
-          else alert('Error updating credits: ' + (err.message || 'Payment fulfillment error'));
+          else alert('Error updating credits: ' + (err.message || 'Payment verification error'));
         } finally {
           setIsProcessing(false);
         }
@@ -105,13 +156,12 @@ export function useRazorpayCheckout() {
         else alert(`Payment Failed: ${failMsg}`);
       });
       rzp.open();
-    } catch (err: any) {
+    } catch (err) {
       setIsProcessing(false);
+      console.error('[useRazorpayCheckout] Failed to open Razorpay modal:', err);
       if (onError) onError(err);
-      else alert('Failed to launch Razorpay checkout modal: ' + err.message);
     }
   };
 
   return { startCheckout, isProcessing };
 }
-
