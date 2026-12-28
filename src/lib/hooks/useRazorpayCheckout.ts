@@ -25,17 +25,22 @@ export function useRazorpayCheckout() {
       if ((window as any).Razorpay) return resolve(true);
 
       const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      const timer = setTimeout(() => resolve(Boolean((window as any).Razorpay)), 10000);
+      const done = (ok: boolean) => {
+        clearTimeout(timer);
+        resolve(ok);
+      };
       if (existingScript) {
-        existingScript.addEventListener('load', () => resolve(true));
-        existingScript.addEventListener('error', () => resolve(false));
+        existingScript.addEventListener('load', () => done(true), { once: true });
+        existingScript.addEventListener('error', () => done(false), { once: true });
         return;
       }
 
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
+      script.onload = () => done(true);
+      script.onerror = () => done(false);
       document.body.appendChild(script);
     });
   };
@@ -94,7 +99,7 @@ export function useRazorpayCheckout() {
       }
       orderData = await orderRes.json();
     } catch (err: any) {
-      setIsProcessing(false);
+      finishProcessing();
       if (onError) onError(err);
       else alert(err?.message || 'Checkout initialization failed.');
       return;

@@ -63,6 +63,7 @@ export default function WalletPage() {
   const [loadingPackages, setLoadingPackages] = useState(true);
   const [purchaseSuccess, setPurchaseSuccess] = useState<string | null>(null);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
+  const [selectedPackageId, setSelectedPackageId] = useState<string>("pack_creator_249");
 
   const { startCheckout, isProcessing } = useRazorpayCheckout();
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
@@ -75,7 +76,11 @@ export default function WalletPage() {
         fetchWalletLedger(userKey),
       ]);
       setWallet(w);
-      if (Array.isArray(pkgs) && pkgs.length > 0) setPackages(pkgs);
+      if (Array.isArray(pkgs) && pkgs.length > 0) {
+        setPackages(pkgs);
+        const popular = pkgs.find((p) => p.is_popular) || pkgs[0];
+        if (popular) setSelectedPackageId(popular.package_id || popular.id);
+      }
       if (Array.isArray(ledger)) setLedgerItems(ledger);
     } finally {
       setLoadingPackages(false);
@@ -300,6 +305,23 @@ export default function WalletPage() {
             </span>
           </div>
 
+          {purchaseError && (
+            <div
+              style={{
+                marginBottom: "14px",
+                padding: "12px 16px",
+                borderRadius: "12px",
+                background: "rgba(239, 68, 68, 0.12)",
+                border: "1px solid rgba(239, 68, 68, 0.35)",
+                color: "#f87171",
+                fontSize: "13px",
+                fontWeight: 600,
+              }}
+            >
+              {purchaseError}
+            </div>
+          )}
+
           <div
             style={{
               display: "grid",
@@ -310,20 +332,33 @@ export default function WalletPage() {
             {packages.map((pkg) => {
               const totalCredits = pkg.credits + (pkg.bonus_credits || 0);
               const perCredit = (pkg.price_inr / totalCredits).toFixed(2);
+              const pkgKey = pkg.package_id || pkg.id;
+              const isSelected = selectedPackageId === pkgKey;
 
               return (
                 <div
                   key={pkg.id}
+                  onClick={() => setSelectedPackageId(pkgKey)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedPackageId(pkgKey);
+                    }
+                  }}
                   style={{
                     background: S.card,
-                    border: pkg.is_popular ? `1.5px solid ${S.primary}` : `1px solid ${S.borderLight}`,
+                    border: isSelected ? `1.5px solid ${S.primary}` : `1px solid ${S.borderLight}`,
                     borderRadius: "20px",
                     padding: "20px",
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
                     position: "relative",
-                    boxShadow: pkg.is_popular ? "0 8px 30px rgba(232, 125, 179, 0.20)" : "none",
+                    cursor: "pointer",
+                    transition: "border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease",
+                    boxShadow: isSelected ? "0 8px 30px rgba(232, 125, 179, 0.25)" : "none",
                   }}
                 >
                   {/* Popular Pill */}
@@ -398,7 +433,11 @@ export default function WalletPage() {
                   </div>
 
                   <button
-                    onClick={() => handlePurchase(pkg)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPackageId(pkgKey);
+                      handlePurchase(pkg);
+                    }}
                     disabled={isProcessing}
                     style={{
                       width: "100%",
