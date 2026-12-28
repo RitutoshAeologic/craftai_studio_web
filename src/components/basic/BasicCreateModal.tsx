@@ -176,6 +176,7 @@ export function BasicCreateModal({
       return;
     }
     setError(null);
+    resetOutputs();
     setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
