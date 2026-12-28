@@ -970,7 +970,7 @@ function StudioContent() {
         cleanupReferencePhoto(refImage);
       }
     } catch (err: any) {
-      console.error("Studio Generation Error:", err);
+      console.warn("Studio Generation Error:", err?.message || err);
       if (err instanceof InsufficientCreditsError) {
         setGenerationError("Insufficient credits! Please top up your wallet to continue generating.");
         // Redirect user to wallet top-up modal / screen
@@ -1466,30 +1466,12 @@ function StudioContent() {
                     >
                       Top Up Wallet
                     </button>
-                  ) : generationError.toLowerCase().includes("unavailable") ? (
+                  ) : (
                     <button
                       onClick={() => {
-                        const autoModel = availableModels.find((m) => m.id === "auto") || FALLBACK_AI_MODELS[0];
-                        setModel(autoModel);
                         setGenerationError(null);
                         executeGenerate(lastGeneratedPrompt || promptRecipe);
                       }}
-                      style={{
-                        padding: "5px 12px",
-                        borderRadius: "6px",
-                        background: S.primary,
-                        color: "#fff",
-                        border: "none",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        fontSize: "11px",
-                      }}
-                    >
-                      Switch to Auto &amp; Retry
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => executeGenerate(lastGeneratedPrompt || promptRecipe)}
                       style={{
                         padding: "5px 12px",
                         borderRadius: "6px",
