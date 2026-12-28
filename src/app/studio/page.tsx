@@ -118,6 +118,7 @@ function StudioContent() {
   const autoGen = searchParams.get("autoGen");
   const querySessionId = searchParams.get("sessionId") || searchParams.get("genId");
   const queryImage = searchParams.get("imageUrl");
+  const queryRefUrl = searchParams.get("refUrl");
   const queryRemixId = searchParams.get("remixPromptId") || searchParams.get("remixId");
   const queryFaceLock = searchParams.get("faceLock") === "true";
   const queryAspectRatio = searchParams.get("aspectRatio");
@@ -317,6 +318,7 @@ function StudioContent() {
   // Reference photos & Face Lock
   const [refImage, setRefImage] = useState<string | null>(() => {
     if (queryImage) return queryImage;
+    if (queryRefUrl) return queryRefUrl;
     if (typeof window !== "undefined") {
       try {
         const stored = sessionStorage.getItem("craftai_pending_remix_photo");
