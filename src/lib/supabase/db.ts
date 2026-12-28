@@ -1583,7 +1583,9 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
         .eq("user_id", effectiveUserId)
         .maybeSingle();
       if (data) {
-        const freeDaily = Number(data.welcome_credits_balance ?? data.free_daily_balance ?? 0);
+        const welcomeCol = Number(data.welcome_credits_balance ?? 0);
+        const legacyFreeCol = Number(data.free_daily_balance ?? 0);
+        const freeDaily = welcomeCol > 0 ? welcomeCol : legacyFreeCol;
         const purchased = Number(data.purchased_balance ?? 0);
         const royalties = Number(data.earned_royalty_balance ?? 0);
         const totalCredits = Number(data.credits ?? (freeDaily + purchased + royalties));

@@ -65,7 +65,7 @@ export default function WalletPage() {
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const [selectedPackageId, setSelectedPackageId] = useState<string>("pack_creator_249");
 
-  const { startCheckout, isProcessing } = useRazorpayCheckout();
+  const { startCheckout, isProcessing, processingPackageId } = useRazorpayCheckout();
   const { gateOpen, actionLabel, requireAuth, closeGate } = useGuestAuthGate();
 
   const loadAllData = async () => {
@@ -89,6 +89,9 @@ export default function WalletPage() {
   };
 
   useEffect(() => {
+    setPurchaseError(null);
+    setPurchaseSuccess(null);
+    setLoadingWallet(true);
     loadAllData();
     const handleUpdate = () => {
       fetchWallet(userKey).then(setWallet);
@@ -458,7 +461,7 @@ export default function WalletPage() {
                       opacity: isProcessing ? 0.7 : 1,
                     }}
                   >
-                    {isProcessing ? (
+                    {isProcessing && processingPackageId === pkgKey ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
                         <span>Connecting Razorpay...</span>

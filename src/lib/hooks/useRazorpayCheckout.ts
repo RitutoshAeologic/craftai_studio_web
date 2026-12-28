@@ -12,11 +12,13 @@ function getApiBase(): string {
 
 export function useRazorpayCheckout() {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingPackageId, setProcessingPackageId] = useState<string | null>(null);
   const processingRef = useRef(false);
 
   const finishProcessing = () => {
     processingRef.current = false;
     setIsProcessing(false);
+    setProcessingPackageId(null);
   };
 
   const loadCheckoutScript = (): Promise<boolean> => {
@@ -24,22 +26,22 @@ export function useRazorpayCheckout() {
       if (typeof window === 'undefined') return resolve(false);
       if ((window as any).Razorpay) return resolve(true);
 
+      // Remove any stale script tag from an earlier failed load attempt
       const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existingScript) {
+        existingScript.remove();
+      }
+
       const timer = setTimeout(() => resolve(Boolean((window as any).Razorpay)), 10000);
       const done = (ok: boolean) => {
         clearTimeout(timer);
         resolve(ok);
       };
-      if (existingScript) {
-        existingScript.addEventListener('load', () => done(true), { once: true });
-        existingScript.addEventListener('error', () => done(false), { once: true });
-        return;
-      }
 
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
-      script.onload = () => done(true);
+      script.onload = () => done(Boolean((window as any).Razorpay));
       script.onerror = () => done(false);
       document.body.appendChild(script);
     });
@@ -52,8 +54,11 @@ export function useRazorpayCheckout() {
     onError?: (err: any) => void
   ) => {
     if (processingRef.current) return;
+    const packageId = pack.package_id || pack.id;
     processingRef.current = true;
     setIsProcessing(true);
+    setProcessingPackageId(packageId);
+
     const loaded = await loadCheckoutScript();
     if (!loaded) {
       finishProcessing();
@@ -65,7 +70,7 @@ export function useRazorpayCheckout() {
 
     const supabase = createClient();
     const sessionRes = supabase ? await supabase.auth.getSession() : null;
-    const accessToken = sessionRes?.data?.session?.access_token;
+    let accessToken = sessionRes?.data?.session?.access_token;
     if (!accessToken) {
       finishProcessing();
       const msg = 'Please sign in to purchase credits.';
@@ -74,7 +79,6 @@ export function useRazorpayCheckout() {
     }
 
     const apiBase = getApiBase();
-    const packageId = pack.package_id || pack.id;
 
     let orderData: {
       order_id: string;
@@ -85,19 +89,39 @@ export function useRazorpayCheckout() {
     };
 
     try {
-      const orderRes = await fetch(`${apiBase}/payments/create-order`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ package_id: packageId }),
-      });
+      const doCreateOrder = (token: string) =>
+        fetch(`${apiBase}/payments/create-order`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ package_id: packageId }),
+        });
+
+      let orderRes = await doCreateOrder(accessToken);
+      if (orderRes.status === 401 && supabase) {
+        const refreshed = await supabase.auth.refreshSession().catch(() => null);
+        const newToken = refreshed?.data?.session?.access_token;
+        if (newToken) {
+          accessToken = newToken;
+          orderRes = await doCreateOrder(newToken);
+        }
+      }
+      if (orderRes.status === 401) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('craftai_session_expired'));
+        }
+        throw new Error('Your login session expired. Please sign in again to continue.');
+      }
       if (!orderRes.ok) {
         const errBody = await orderRes.json().catch(() => ({}));
         throw new Error(errBody?.detail || 'Could not start Razorpay checkout. Please try again.');
       }
       orderData = await orderRes.json();
+      if (!orderData?.order_id) {
+        throw new Error('Invalid payment order received from server. Please try again.');
+      }
     } catch (err: any) {
       finishProcessing();
       if (onError) onError(err);
@@ -176,5 +200,5 @@ export function useRazorpayCheckout() {
     }
   };
 
-  return { startCheckout, isProcessing };
+  return { startCheckout, isProcessing, processingPackageId };
 }
