@@ -59,6 +59,7 @@ export interface Wallet {
   credits: number;
   purchased_balance: number;
   earned_royalty_balance: number;
+  welcome_credits_balance?: number;
 }
 
 export interface CreditPackage {
@@ -1591,6 +1592,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
           credits: totalCredits,
           purchased_balance: purchased,
           earned_royalty_balance: royalties,
+          welcome_credits_balance: freeDaily,
         };
         if (typeof window !== "undefined")
           localStorage.setItem(key, JSON.stringify(resolved));
@@ -1616,6 +1618,10 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
               typeof parsed.earned_royalty_balance === "number"
                 ? parsed.earned_royalty_balance
                 : 0,
+            welcome_credits_balance:
+              typeof parsed.welcome_credits_balance === "number"
+                ? parsed.welcome_credits_balance
+                : 0,
           };
         }
       }
@@ -1628,6 +1634,7 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
     credits: 0,
     purchased_balance: 0,
     earned_royalty_balance: 0,
+    welcome_credits_balance: 0,
   };
   return defaultWallet;
 }
@@ -1809,21 +1816,31 @@ export async function fetchWalletLedger(userIdentifier?: string): Promise<Wallet
   const cacheKey = `craftai_ledger_${cleanKey}`;
 
   const supabase = createClient();
-  if (supabase && userIdentifier && !userIdentifier.includes("default") && !userIdentifier.includes("@")) {
+  let effectiveUserId = userIdentifier;
+  if ((!effectiveUserId || effectiveUserId.includes("default") || effectiveUserId.includes("@")) && supabase) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user?.id) {
+        effectiveUserId = data.session.user.id;
+      }
+    } catch {}
+  }
+
+  if (supabase && effectiveUserId && !effectiveUserId.includes("default") && !effectiveUserId.includes("@")) {
     try {
       const { data, error } = await supabase
         .from("wallet_ledger")
         .select("*")
-        .eq("user_id", userIdentifier)
+        .eq("user_id", effectiveUserId)
         .order("created_at", { ascending: false })
         .limit(30);
-      if (!error && Array.isArray(data) && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         const mapped: WalletLedgerItem[] = data.map((item: any) => ({
           id: item.id || `tx_${Math.random().toString(36).substring(2, 9)}`,
           user_id: item.user_id,
           amount: Number(item.amount ?? item.credits) || 0,
           balance_after: Number(item.balance_after) || 0,
-          event_type: item.event_type || item.transaction_type || "transaction",
+          event_type: item.tx_type || item.event_type || item.transaction_type || "transaction",
           description: item.description || "Credit Transaction",
           reference_id: item.reference_id || item.razorpay_payment_id || undefined,
           created_at: item.created_at || new Date().toISOString(),
@@ -1843,42 +1860,12 @@ export async function fetchWalletLedger(userIdentifier?: string): Promise<Wallet
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
   }
 
-  // Initial seed ledger items for user experience
-  return [
-    {
-      id: "tx-init-1",
-      user_id: userIdentifier || "default",
-      amount: 40,
-      balance_after: 100,
-      event_type: "creator_royalty",
-      description: "Creator Royalty Payout — Community Remixes",
-      created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
-    },
-    {
-      id: "tx-init-2",
-      user_id: userIdentifier || "default",
-      amount: -2,
-      balance_after: 60,
-      event_type: "4k_download",
-      description: "Lossless 4K Master Export Unlocked",
-      created_at: new Date(Date.now() - 3600000 * 18).toISOString(),
-    },
-    {
-      id: "tx-init-3",
-      user_id: userIdentifier || "default",
-      amount: 100,
-      balance_after: 62,
-      event_type: "purchase",
-      description: "Starter Credit Pack Purchase (+100 Credits)",
-      reference_id: "pay_test_init",
-      created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
-    },
-  ];
+  return [];
 }
 
 /* ── Dynamic App Templates (DRM-safe v_public_templates) ─────── */

@@ -55,6 +55,7 @@ export default function WalletPage() {
     credits: 0,
     purchased_balance: 0,
     earned_royalty_balance: 0,
+    welcome_credits_balance: 0,
   });
   const [loadingWallet, setLoadingWallet] = useState(true);
   const [packages, setPackages] = useState<CreditPackage[]>(CANONICAL_CREDIT_PACKAGES);
@@ -164,9 +165,25 @@ export default function WalletPage() {
         >
           {/* Main Balance */}
           <div>
-            <span style={{ fontSize: "12px", color: S.textSecondary, textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>
-              Total Usable Credits
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "12px", color: S.textSecondary, textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>
+                Total Usable Credits
+              </span>
+              {!loadingWallet && (
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    padding: "2px 10px",
+                    borderRadius: "9999px",
+                    background: S.gradAiCosmic || "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+                    color: "#000000",
+                  }}
+                >
+                  {Number(wallet?.purchased_balance ?? 0) > 0 ? "Pro Credits" : "Starter Plan"}
+                </span>
+              )}
+            </div>
             <div style={{ fontSize: "40px", fontWeight: 800, color: S.cyan, marginTop: "4px", display: "flex", alignItems: "baseline", gap: "8px" }}>
               <span>{loadingWallet ? "—" : Number(wallet?.credits ?? 0).toFixed(1)}</span>
               <span style={{ fontSize: "16px", color: S.textMuted, fontWeight: 500 }}>Credits</span>
@@ -174,6 +191,37 @@ export default function WalletPage() {
             <p style={{ margin: "6px 0 0", fontSize: "12px", color: S.textMuted }}>
               ≈ ${loadingWallet ? "0.00" : (Number(wallet?.credits ?? 0) * 0.1).toFixed(2)} USD value
             </p>
+          </div>
+
+          {/* Welcome / Free Bonus Balance */}
+          <div
+            style={{
+              padding: "12px 16px",
+              background: S.isDark ? "rgba(255,255,255,0.03)" : S.surfaceLight,
+              borderRadius: "12px",
+              border: `1px solid ${S.borderLight}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", color: S.cyan, fontSize: "12px", fontWeight: 600 }}>
+              <Gift size={14} />
+              <span>Welcome / Bonus Credits</span>
+            </div>
+            <div style={{ fontSize: "22px", fontWeight: 700, color: S.textPrimary, marginTop: "4px" }}>
+              {loadingWallet
+                ? "— Cr"
+                : `${Number(
+                    wallet?.welcome_credits_balance ??
+                      Math.max(
+                        0,
+                        (wallet?.credits ?? 0) -
+                          (wallet?.purchased_balance ?? 0) -
+                          (wallet?.earned_royalty_balance ?? 0)
+                      )
+                  ).toFixed(1)} Cr`}
+            </div>
+            <span style={{ fontSize: "11px", color: S.textMuted, display: "block", marginTop: "2px" }}>
+              Free starter &amp; promo credits
+            </span>
           </div>
 
           {/* Purchased Balance */}
