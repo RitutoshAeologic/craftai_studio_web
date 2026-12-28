@@ -27,6 +27,7 @@ import { BackButton } from "@/components/ui/BackButton";
 import { useTheme } from "@/context/ThemeContext";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 import { SaveToCollectionModal } from "@/components/collections/SaveToCollectionModal";
+import { TemplatePhotoRemixModal } from "@/components/trending/TemplatePhotoRemixModal";
 import { copyToClipboard } from "@/lib/utils/browserUtils";
 
 export default function ExploreDetailPage() {
@@ -42,6 +43,7 @@ export default function ExploreDetailPage() {
   const [liked, setLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
+  const [photoRemixOpen, setPhotoRemixOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const likingRef = useRef(false);
@@ -718,9 +720,8 @@ export default function ExploreDetailPage() {
               <button
                 id="btn-remix-my-photo"
                 onClick={() => {
-                  router.push(
-                    `/studio?faceLock=true&remixPromptId=${artwork.id}&prompt=${encodeURIComponent(displayMasked)}`
-                  );
+                  if (!requireAuth("remix with your photo")) return;
+                  setPhotoRemixOpen(true);
                 }}
                 style={{
                   display: "flex",
@@ -989,6 +990,13 @@ export default function ExploreDetailPage() {
           }}
           onSaved={() => setIsBookmarked(true)}
           onClose={() => setCollectionModalOpen(false)}
+        />
+      )}
+
+      {photoRemixOpen && artwork && (
+        <TemplatePhotoRemixModal
+          template={artwork}
+          onClose={() => setPhotoRemixOpen(false)}
         />
       )}
     </div>
