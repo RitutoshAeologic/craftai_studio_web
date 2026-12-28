@@ -156,6 +156,14 @@ export function BasicCreateModal({
     };
   }, [outputVideoUrl]);
 
+  useEffect(() => {
+    return () => {
+      if (outputImageUrl && outputImageUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(outputImageUrl);
+      }
+    };
+  }, [outputImageUrl]);
+
   const handleFileSelect = (file: File | null) => {
     if (!file) return;
     if (!requireAuth('upload a photo for templates')) return;
@@ -257,6 +265,9 @@ export function BasicCreateModal({
         setStatusNote('Composing image...');
         const blob = await buildOverlayPng(1080, 1350, true);
         const url = URL.createObjectURL(blob);
+        if (outputImageUrl && outputImageUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(outputImageUrl);
+        }
         setOutputImageUrl(url);
         if (user?.id) {
           saveGeneration(

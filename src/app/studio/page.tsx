@@ -751,9 +751,11 @@ function StudioContent() {
   };
 
   /* ── 5. Main Generation Execution (FastAPI + WebSocket Stream with Seed Continuity) ── */
+  const executeLockRef = useRef<boolean>(false);
   async function executeGenerate(recipe: string, options?: { isModification?: boolean; seed?: number; instruction?: string; targetRatio?: Ratio }) {
     const clean = recipe.trim();
-    if (!clean || clean.length < 3 || isBusy) return;
+    if (!clean || clean.length < 3 || isBusy || executeLockRef.current) return;
+    executeLockRef.current = true;
 
     const activeRatio = options?.targetRatio ?? ratio;
     const currentSeed = options?.seed ?? activeSeedRef.current;
@@ -1004,6 +1006,7 @@ function StudioContent() {
         )
       );
     } finally {
+      executeLockRef.current = false;
       setGenerating(false);
       setImageLoading(false);
       setProgressPercent(0);
