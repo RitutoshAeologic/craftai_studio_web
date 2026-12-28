@@ -141,6 +141,8 @@ export function BasicCreateModal({
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    setError(null);
+    resetOutputs();
     setPhotoDataUrl(dataUrl);
     canvas.toBlob((blob) => {
       if (blob) {
@@ -769,6 +771,7 @@ export function BasicCreateModal({
                   <button
                     type="button"
                     onClick={() => {
+                      resetOutputs();
                       setPhotoDataUrl(null);
                       setPhotoFile(null);
                     }}
@@ -803,7 +806,10 @@ export function BasicCreateModal({
                 id="basic-overlay-text-input"
                 type="text"
                 value={overlayText}
-                onChange={(e) => setOverlayText(e.target.value)}
+                onChange={(e) => {
+                  setOverlayText(e.target.value);
+                  if (outputImageUrl || outputVideoUrl) resetOutputs();
+                }}
                 placeholder="Add caption or blessing..."
                 style={{
                   width: '100%',
