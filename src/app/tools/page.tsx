@@ -288,6 +288,10 @@ function ToolsContent() {
   };
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setErrorMessage(null);
+  }, [activeTab]);
   const [tabAspectRatios, setTabAspectRatios] = useState<Record<string, string>>({});
   const [viewMode, setViewMode] = useState<"slider" | "result" | "original">("slider");
   const [sliderPos, setSliderPos] = useState<number>(50);
