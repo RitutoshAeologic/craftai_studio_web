@@ -19,6 +19,7 @@ import {
 import { type Artwork } from '@/lib/supabase/db';
 import { uploadReferenceDataUri } from '@/lib/api/backend-client';
 import { useTheme } from '@/context/ThemeContext';
+import { useDrawer } from '@/context/DrawerContext';
 
 interface TemplatePhotoRemixModalProps {
   template: Artwork;
@@ -28,6 +29,7 @@ interface TemplatePhotoRemixModalProps {
 export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemixModalProps) {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { closeTrending } = useDrawer();
 
   const [userPhoto, setUserPhoto] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string>('');
@@ -195,8 +197,9 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
       // 2. Build prompt with Subject-Lock Face-Lock constraint
       const faceLockPrompt = `DO NOT CHANGE THE HUMAN SUBJECT. HUMAN SUBJECT — ABSOLUTE LOCK. ${effectivePrompt}`;
 
-      // 3. Close modal & navigate to Studio
+      // 3. Close modal & trending drawer, then navigate to Studio
       onClose();
+      closeTrending();
       router.push(
         `/studio?prompt=${encodeURIComponent(faceLockPrompt)}&autoGen=true&faceLock=true&remixPromptId=${encodeURIComponent(template.id)}&aspectRatio=${encodeURIComponent(template.aspect_ratio || '1:1')}&engine=flux`
       );
