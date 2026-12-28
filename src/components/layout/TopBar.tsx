@@ -43,11 +43,13 @@ export default function TopBar() {
         borderBottom: `1px solid ${colors.borderLight}`,
         position: "sticky",
         top: 0,
+        paddingTop: "env(safe-area-inset-top, 0px)",
         zIndex: 30,
         width: "100%",
       }}
     >
       <div
+        className="topbar-header-inner"
         style={{
           width: "100%",
           padding: "8px 16px",
@@ -260,7 +262,7 @@ export default function TopBar() {
                 }}
               >
                 <LogOut size={14} />
-                <span>Sign Out</span>
+                <span className="topbar-signout-label">Sign Out</span>
               </button>
             </>
           ) : !loading ? (

@@ -160,9 +160,9 @@ function CardDetailModal({
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
             gap: "20px",
-            padding: "24px",
+            padding: "clamp(14px, 3vw, 24px)",
           }}
         >
           {/* Left: Image Preview */}

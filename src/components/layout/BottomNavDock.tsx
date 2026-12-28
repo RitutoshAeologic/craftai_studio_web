@@ -60,6 +60,7 @@ export default function BottomNavDock() {
   return (
     <div
       aria-label="Bottom Quick Navigation Container"
+      className="bottom-dock-container"
       style={{
         position: 'fixed',
         bottom: '22px',
@@ -76,6 +77,7 @@ export default function BottomNavDock() {
       {/* ── 1. Main Navigation Container (Home, Explore, Favorites, Tools, History) ── */}
       <nav
         aria-label="Main Navigation Dock"
+        className="bottom-dock-nav"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -144,6 +146,7 @@ export default function BottomNavDock() {
               <Link
                 href={item.href}
                 id={`bottom-dock-btn-${item.id}`}
+                className="bottom-dock-btn"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -315,6 +318,7 @@ export default function BottomNavDock() {
         <Link
           href="/studio"
           id="bottom-dock-btn-generate"
+          className="bottom-dock-generate"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -337,7 +341,7 @@ export default function BottomNavDock() {
           }}
         >
           <CraftSparkleIcon size={18} />
-          <span>Generate</span>
+          <span className="bottom-dock-generate-label">Generate</span>
         </Link>
       </div>
       )}

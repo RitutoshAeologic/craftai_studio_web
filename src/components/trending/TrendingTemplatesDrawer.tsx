@@ -301,8 +301,8 @@ export function TrendingTemplatesDrawer() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                gap: '16px',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, 100%), 1fr))',
+                gap: '14px',
               }}
             >
               {filteredTemplates.map((item) => (

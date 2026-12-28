@@ -1737,7 +1737,7 @@ function ToolsContent() {
                   <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
                     Edit Strength
                   </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginTop: "8px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(90px, 100%), 1fr))", gap: "8px", marginTop: "8px" }}>
                     {(["subtle", "balanced", "creative"] as const).map((s) => (
                       <button
                         key={s}
@@ -1871,7 +1871,7 @@ function ToolsContent() {
                   <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
                     Backdrop Mode
                   </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginTop: "8px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(96px, 100%), 1fr))", gap: "8px", marginTop: "8px" }}>
                     {[
                       { id: "pure_white", label: "Studio White", price: "0 Cr (Free)" },
                       { id: "smart", label: "Smart Studio", price: "10 Cr" },
@@ -2120,7 +2120,7 @@ function ToolsContent() {
                   <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
                     Target Outpaint Ratio
                   </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "6px", marginTop: "8px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(62px, 100%), 1fr))", gap: "6px", marginTop: "8px" }}>
                     {["16:9", "9:16", "1:1", "4:5", "3:4", "4:3", "2:3", "3:2"].map((r) => (
                       <button
                         key={r}
@@ -2148,7 +2148,7 @@ function ToolsContent() {
                   <span style={{ fontSize: "11px", fontWeight: 700, color: S.textSecondary, textTransform: "uppercase" }}>
                     Canvas Anchor Alignment
                   </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "6px", marginTop: "8px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(70px, 100%), 1fr))", gap: "6px", marginTop: "8px" }}>
                     {[
                       { id: "auto", label: "Auto" },
                       { id: "center", label: "Center" },

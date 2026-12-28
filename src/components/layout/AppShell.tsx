@@ -43,9 +43,10 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
     <div
       style={{
         display: "flex",
-        height: "100vh",
-        width: "100vw",
-        overflow: "hidden",
+        height: "100dvh",
+        width: "100%",
+        overflowX: "clip",
+        overflowY: "hidden",
         background: colors.background,
         color: colors.textPrimary,
         transition: "background-color 0.2s ease, color 0.2s ease",
@@ -55,7 +56,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
       <AppDrawer />
 
       {/* Right Main Content Area */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100vh", overflow: "hidden", position: "relative" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100dvh", overflow: "hidden", position: "relative" }}>
         {/* Mobile-parity top-left ambient glow (non-interactive, dark mode only) */}
         {colors.isDark && (
           <img
@@ -79,7 +80,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
           />
         )}
         <TopBar />
-        <div style={{ flex: 1, overflowY: "auto", position: "relative", display: "flex", flexDirection: "column", background: colors.background }}>
+        <div className={!pathname.startsWith("/studio") ? "app-main-scroll" : undefined} style={{ flex: 1, overflowY: "auto", overflowX: "clip", position: "relative", display: "flex", flexDirection: "column", background: colors.background }}>
           {children}
         </div>
       </div>

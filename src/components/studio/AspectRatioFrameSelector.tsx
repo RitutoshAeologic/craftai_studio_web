@@ -111,7 +111,7 @@ export default function AspectRatioFrameSelector({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(68px, 100%), 1fr))",
           gap: "8px",
           opacity: disabled ? 0.6 : 1,
           pointerEvents: disabled ? "none" : "auto",

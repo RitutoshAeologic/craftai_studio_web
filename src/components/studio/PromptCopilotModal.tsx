@@ -554,7 +554,7 @@ export default function PromptCopilotModal({
           </div>
 
           {/* Action Hand-off Buttons */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(140px, 100%), 1fr))", gap: "10px" }}>
             <button
               onClick={() => {
                 onApplyPrompt(activeBasePrompt);

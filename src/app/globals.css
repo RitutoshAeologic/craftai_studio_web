@@ -473,10 +473,79 @@ body {
   animation: pulseGlow 2s ease-in-out infinite;
 }
 
-/* ── Global Responsive Utilities ────────────────────────────── */
-@media (max-width: 640px) {
-  .topbar-user-name {
+/* ── Global Responsive Utilities (Cross-OS & Cross-Browser) ── */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-drawer-rail {
     display: none !important;
+  }
+  .app-main-scroll {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-user-name,
+  .topbar-signout-label {
+    display: none !important;
+  }
+  .topbar-header-inner {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  .bottom-dock-container {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 6px !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+  .bottom-dock-nav {
+    gap: 2px !important;
+    padding: 4px !important;
+  }
+  .bottom-dock-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .bottom-dock-generate {
+    padding: 0 12px !important;
+    height: 38px !important;
+    font-size: 12px !important;
+  }
+  .responsive-modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .responsive-modal-sheet {
+    max-height: 94dvh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .bottom-dock-generate-label {
+    display: none !important;
+  }
+  .bottom-dock-generate {
+    width: 40px !important;
+    padding: 0 !important;
+    justify-content: center !important;
   }
 }
 

@@ -210,6 +210,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
   return (
     <div
       onClick={onClose}
+      className="responsive-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -224,6 +225,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
       }}
     >
       <div
+        className="responsive-modal-sheet"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: S.surfaceElevated || S.surface,
@@ -231,7 +233,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
           borderRadius: '20px',
           width: '100%',
           maxWidth: '920px',
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -265,7 +267,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
               <Zap size={18} />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: S.textPrimary }}>
                   Remix with Your Photo
                 </h3>
@@ -666,7 +668,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))',
                     gap: '14px',
                     height: '100%',
                   }}

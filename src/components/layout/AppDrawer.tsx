@@ -72,10 +72,11 @@ export default function AppDrawer() {
   return (
     <aside
       aria-label="Sidebar Navigation"
+      className="app-drawer-rail"
       style={{
         width: "68px",
         minWidth: "68px",
-        height: "100vh",
+        height: "100dvh",
         background: colors.background,
         borderRight: `1px solid ${colors.borderLight}`,
         display: "flex",
