@@ -145,16 +145,18 @@ function StudioContent() {
       if (queryImage) {
         setCurrentImage(queryImage);
       }
-      setChatMessages([
-        {
-          id: `msg-load-${Date.now()}`,
-          role: "assistant",
-          content: `Loaded concept: "${queryPrompt.length > 60 ? queryPrompt.slice(0, 60) + '...' : queryPrompt}". How would you like to refine it?`,
-          timestamp: "Just now",
-          status: "completed",
-          suggestedChips: ["Make it cinematic", "Photorealistic 8K", "Add golden hour", "Cyberpunk neon street"],
-        },
-      ]);
+      if (autoGen !== "true") {
+        setChatMessages([
+          {
+            id: `msg-load-${Date.now()}`,
+            role: "assistant",
+            content: `Loaded concept: "${queryPrompt.length > 60 ? queryPrompt.slice(0, 60) + '...' : queryPrompt}". How would you like to refine it?`,
+            timestamp: "Just now",
+            status: "completed",
+            suggestedChips: ["Make it cinematic", "Photorealistic 8K", "Add golden hour", "Cyberpunk neon street"],
+          },
+        ]);
+      }
     } else if (queryMode === "edit") {
       setChatMessages([
         {
@@ -356,15 +358,8 @@ function StudioContent() {
   const [faceAngleSlots, setFaceAngleSlots] = useState<{ front?: string; angle45?: string; profile?: string }>({});
 
   // Image & Feedback Notice States
-  const fallbackMain = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop";
-  const studioPollinationsKey = process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY || "";
-  const [currentImage, setCurrentImage] = useState(
-    queryImage || (
-      queryPrompt && queryPrompt.length < 300
-        ? `https://gen.pollinations.ai/image/${encodeURIComponent(queryPrompt)}?model=flux&width=1024&height=1024&seed=7777&nologo=true&key=${studioPollinationsKey}`
-        : fallbackMain
-    )
-  );
+  const [currentImage, setCurrentImage] = useState(queryImage || "");
+  const [imageLoadError, setImageLoadError] = useState(false);
   const [saveNotice, setSaveNotice] = useState(false);
   const [publishNotice, setPublishNotice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
@@ -924,22 +919,13 @@ function StudioContent() {
         });
       }
 
-      // Step C: Fallback to client generation if backend didn't provide direct URL
-      if (!finalUrl) {
-        finalUrl = await generateFreeImage({
-          prompt: promptToSend,
-          model: model.id,
-          aspectRatio: activeRatio.id,
-          seed: currentSeed,
-          referenceImage: faceUrls[0] || (refImage && refImage.startsWith("http") ? refImage : undefined),
-        });
+      // Step C: Reject offline Pollinations 402 fallback or empty URLs
+      if (!finalUrl || finalUrl.includes("gen.pollinations.ai")) {
+        throw new Error("Image generation service is temporarily unavailable. Please try again.");
       }
 
-      // Step D: Strip watermark only for pollinations URLs
-      let cleanUrl = finalUrl;
-      if (finalUrl && finalUrl.includes("pollinations.ai")) {
-        cleanUrl = await stripWatermark(finalUrl);
-      }
+      const cleanUrl = finalUrl;
+      setImageLoadError(false);
       setCurrentImage(cleanUrl);
       setLastGeneratedPrompt(clean);
       setArmedMasterFormula(null); // Reset armed formula on success
@@ -1539,22 +1525,52 @@ function StudioContent() {
                 background: S.isDark ? "#080c14" : S.surfaceLight,
               }}
             >
-              <img
-                src={currentImage}
-                alt="Generated artwork"
-                onLoad={() => setImageLoading(false)}
-                onError={() => {
-                  setCurrentImage(fallbackMain);
-                  setImageLoading(false);
-                }}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                  transition: "opacity 0.2s ease",
-                }}
-              />
+              {!currentImage || imageLoadError ? (
+                <div
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "10px",
+                    padding: "24px",
+                    textAlign: "center",
+                    color: S.textMuted,
+                  }}
+                >
+                  <Sparkles size={28} style={{ color: S.primary, opacity: 0.7 }} />
+                  <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: S.textSecondary }}>
+                    {imageLoadError ? "Preview unavailable" : "Ready to generate your artwork"}
+                  </p>
+                  <p style={{ margin: 0, fontSize: "12px", color: S.textMuted }}>
+                    {imageLoadError
+                      ? "Click Generate Artwork to retry."
+                      : "Enter or refine your prompt on the right and click Generate."}
+                  </p>
+                </div>
+              ) : (
+                <img
+                  src={currentImage}
+                  alt="Generated artwork"
+                  onLoad={() => {
+                    setImageLoading(false);
+                    setImageLoadError(false);
+                  }}
+                  onError={() => {
+                    setImageLoadError(true);
+                    setImageLoading(false);
+                  }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                    transition: "opacity 0.2s ease",
+                  }}
+                />
+              )}
 
               {/* Active Aspect Ratio & Resolution Badge */}
               <div
