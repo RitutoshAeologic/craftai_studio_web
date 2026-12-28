@@ -1,6 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 interface DrawerContextType {
   isOpen: boolean;
@@ -23,8 +24,14 @@ const DrawerContext = createContext<DrawerContextType>({
 });
 
 export function DrawerProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(true);
   const [isTrendingOpen, setIsTrendingOpen] = useState(false);
+
+  // Auto-close Trending drawer on any route navigation
+  useEffect(() => {
+    setIsTrendingOpen(false);
+  }, [pathname]);
 
   const openTrending = () => setIsTrendingOpen(true);
   const closeTrending = () => setIsTrendingOpen(false);
