@@ -1282,6 +1282,15 @@ export default function ExplorePage() {
     return arr;
   }, [filtered, colCount]);
 
+  useEffect(() => {
+    if (appMode === "basic") {
+      setSelectedArtwork(null);
+      setCollectionSaveTarget(null);
+      setLightboxArtwork(null);
+      setSelectedTemplateForRemix(null);
+    }
+  }, [appMode]);
+
   if (appMode === "basic") {
     return (
       <div style={{ minHeight: "100%", background: S.background, display: "flex", flexDirection: "column" }}>

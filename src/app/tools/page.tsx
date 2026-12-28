@@ -236,6 +236,7 @@ function ToolsContent() {
     if (queryAction === "ai_background" || queryAction === "background") return "ai_background";
     if (queryAction === "upscale") return "upscale";
     if (queryAction === "marketing_poster" || queryAction === "poster") return "marketing_poster";
+    if (queryAction === "relight") return "relight";
     return "cutout";
   };
 
@@ -428,6 +429,8 @@ function ToolsContent() {
       setTabOutputs((prev) => ({ ...prev, [activeTab]: null }));
       if (activeTab === "cutout") setCutoutOutput(null);
       setToolOutput(null);
+      setProductPackResult(null);
+      setUpscaleMeta(null);
       setErrorMessage(null);
       setViewMode("slider");
       setSliderPos(50);
@@ -443,6 +446,8 @@ function ToolsContent() {
     setTabOutputs((prev) => ({ ...prev, [activeTab]: null }));
     if (activeTab === "cutout") setCutoutOutput(null);
     setToolOutput(null);
+    setProductPackResult(null);
+    setUpscaleMeta(null);
     setErrorMessage(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -2924,6 +2929,9 @@ function ToolsContent() {
         onSelectImage={(url) => {
           setTabImages((prev) => ({ ...prev, [activeTab]: url }));
           setTabOutputs((prev) => ({ ...prev, [activeTab]: null }));
+          setProductPackResult(null);
+          setUpscaleMeta(null);
+          setErrorMessage(null);
           setViewMode("result");
         }}
       />

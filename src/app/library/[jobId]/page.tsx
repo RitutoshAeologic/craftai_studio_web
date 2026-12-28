@@ -79,22 +79,29 @@ export default function JobDetailPage() {
       }
     });
 
-    if (!jobId) return;
+    if (!jobId) {
+      setLoading(false);
+      return;
+    }
     Promise.all([
       fetchGenerationById(jobId, userKey),
       fetchWallet(userKey),
-    ]).then(([foundJob, w]) => {
-      setJob(foundJob);
-      if (foundJob) {
-        setPublishTitle(foundJob.prompt ? (foundJob.prompt.length > 40 ? `${foundJob.prompt.slice(0, 40)}...` : foundJob.prompt) : "Studio Creation");
-        // Auto-prefill category from job classification (§3.7)
-        if ((foundJob as any).category) {
-          setPublishCategory((foundJob as any).category);
+    ])
+      .then(([foundJob, w]) => {
+        setJob(foundJob);
+        if (foundJob) {
+          setPublishTitle(foundJob.prompt ? (foundJob.prompt.length > 40 ? `${foundJob.prompt.slice(0, 40)}...` : foundJob.prompt) : "Studio Creation");
+          // Auto-prefill category from job classification (§3.7)
+          if ((foundJob as any).category) {
+            setPublishCategory((foundJob as any).category);
+          }
         }
-      }
-      setWallet(w);
-      setLoading(false);
-    });
+        setWallet(w);
+      })
+      .catch(() => {})
+      .finally(() => {
+        setLoading(false);
+      });
   }, [jobId, userKey]);
 
   const handleDownloadClick = async () => {

@@ -210,7 +210,7 @@ function StudioContent() {
     }
     return FALLBACK_AI_MODELS[0];
   });
-  const [enhancePromptToggle, setEnhancePromptToggle] = useState<boolean>(false);
+  const [enhancePromptToggle, setEnhancePromptToggle] = useState<boolean>(() => searchParams.get("enhance") === "true");
 
   // Sync dynamic model catalog with Supabase for zero-redeploy key auto-adoption
   useEffect(() => {
@@ -1022,6 +1022,7 @@ function StudioContent() {
 
   /* ── Save & Publish Handlers ──────────────────────────────── */
   async function handleSavePrivate() {
+    if (!requireAuth("save creations to your library")) return;
     if (!currentImage) return;
     try {
       await savePrivateArtwork({
