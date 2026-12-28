@@ -81,6 +81,7 @@ export default function LibraryPage() {
   const [collections, setCollections] = useState<CollectionFolder[]>([]);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
   const [newCollectionName, setNewCollectionName] = useState("");
+  const [showNewCollectionInput, setShowNewCollectionInput] = useState(false);
   const [creatingCollection, setCreatingCollection] = useState(false);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [selectedJob, setSelectedJob] = useState<Generation | null>(null);
@@ -422,57 +423,119 @@ export default function LibraryPage() {
                 ))}
               </div>
 
-              <div style={{ display: "flex", gap: "8px" }}>
-                <input
-                  type="text"
-                  value={newCollectionName}
-                  onChange={(e) => setNewCollectionName(e.target.value)}
-                  placeholder="New collection..."
-                  style={{
-                    height: "34px",
-                    padding: "0 12px",
-                    borderRadius: "9999px",
-                    background: S.surface,
-                    border: `1px solid ${S.borderLight}`,
-                    color: S.textPrimary,
-                    fontSize: "12px",
-                    outline: "none",
-                  }}
-                />
-                <button
-                  type="button"
-                  disabled={!newCollectionName.trim() || creatingCollection}
-                  onClick={async () => {
-                    if (!newCollectionName.trim()) return;
-                    setCreatingCollection(true);
-                    try {
-                      await createCollection(newCollectionName.trim(), userKey);
-                      setNewCollectionName("");
-                      await loadData();
-                    } finally {
-                      setCreatingCollection(false);
-                    }
-                  }}
-                  style={{
-                    height: "34px",
-                    padding: "0 14px",
-                    borderRadius: "9999px",
-                    border: "none",
-                    background: newCollectionName.trim()
-                      ? "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)"
-                      : S.surface,
-                    color: newCollectionName.trim() ? "#000000" : S.textMuted,
-                    fontSize: "12px",
-                    fontWeight: 700,
-                    cursor: newCollectionName.trim() ? "pointer" : "not-allowed",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                  }}
-                >
-                  <FolderPlus size={13} />
-                  <span>New Collection</span>
-                </button>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                {showNewCollectionInput ? (
+                  <>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={newCollectionName}
+                      onChange={(e) => setNewCollectionName(e.target.value)}
+                      onKeyDown={async (e) => {
+                        if (e.key === "Enter" && newCollectionName.trim() && !creatingCollection) {
+                          setCreatingCollection(true);
+                          try {
+                            await createCollection(newCollectionName.trim(), userKey);
+                            setNewCollectionName("");
+                            setShowNewCollectionInput(false);
+                            await loadData();
+                          } finally {
+                            setCreatingCollection(false);
+                          }
+                        } else if (e.key === "Escape") {
+                          setNewCollectionName("");
+                          setShowNewCollectionInput(false);
+                        }
+                      }}
+                      placeholder="Folder name..."
+                      style={{
+                        height: "34px",
+                        padding: "0 12px",
+                        borderRadius: "9999px",
+                        background: S.surface,
+                        border: `1px solid ${S.cyan}`,
+                        color: S.textPrimary,
+                        fontSize: "12px",
+                        outline: "none",
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={!newCollectionName.trim() || creatingCollection}
+                      onClick={async () => {
+                        if (!newCollectionName.trim()) return;
+                        setCreatingCollection(true);
+                        try {
+                          await createCollection(newCollectionName.trim(), userKey);
+                          setNewCollectionName("");
+                          setShowNewCollectionInput(false);
+                          await loadData();
+                        } finally {
+                          setCreatingCollection(false);
+                        }
+                      }}
+                      style={{
+                        height: "34px",
+                        padding: "0 14px",
+                        borderRadius: "9999px",
+                        border: "none",
+                        background: newCollectionName.trim()
+                          ? "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)"
+                          : S.surface,
+                        color: newCollectionName.trim() ? "#000000" : S.textMuted,
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: newCollectionName.trim() ? "pointer" : "not-allowed",
+                      }}
+                    >
+                      {creatingCollection ? "Creating..." : "Create"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewCollectionName("");
+                        setShowNewCollectionInput(false);
+                      }}
+                      style={{
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "50%",
+                        border: `1px solid ${S.borderLight}`,
+                        background: S.surface,
+                        color: S.textSecondary,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      title="Cancel"
+                    >
+                      <X size={13} />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewCollectionInput(true)}
+                    style={{
+                      height: "34px",
+                      padding: "0 14px",
+                      borderRadius: "9999px",
+                      border: `1px solid ${S.borderLight}`,
+                      background: S.surface,
+                      color: S.textPrimary,
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <FolderPlus size={13} style={{ color: S.cyan }} />
+                    <span>New Collection</span>
+                  </button>
+                )}
               </div>
             </div>
 

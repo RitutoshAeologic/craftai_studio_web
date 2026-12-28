@@ -1523,16 +1523,38 @@ export async function fetchBookmarks(userIdentifier?: string): Promise<Generatio
               .filter((v: any): v is string => typeof v === "string" && v.length > 0)
           )
         );
-        const exploreMap: Record<string, { title?: string; prompt_text?: string; category?: string; model?: string; aspect_ratio?: string }> = {};
+        const exploreMap: Record<string, { title?: string; prompt?: string; category?: string; model?: string; aspect_ratio?: string }> = {};
         if (exploreIds.length > 0) {
           try {
             const { data: epRows } = await supabase
               .from("explore_prompts")
-              .select("id,title,prompt_text,category,model,aspect_ratio")
+              .select("id,title,prompt,category,model,aspect_ratio")
               .in("id", exploreIds);
             if (Array.isArray(epRows)) {
               for (const ep of epRows) {
                 exploreMap[ep.id] = ep;
+              }
+            }
+          } catch {}
+        }
+
+        const jobIds = Array.from(
+          new Set(
+            data
+              .map((item: any) => item.job_id)
+              .filter((v: any): v is string => typeof v === "string" && v.length > 0)
+          )
+        );
+        const jobMap: Record<string, { prompt?: string; category?: string; model?: string; aspect_ratio?: string }> = {};
+        if (jobIds.length > 0) {
+          try {
+            const { data: jobRows } = await supabase
+              .from("generation_jobs")
+              .select("id,prompt,category,model,aspect_ratio")
+              .in("id", jobIds);
+            if (Array.isArray(jobRows)) {
+              for (const jr of jobRows) {
+                jobMap[jr.id] = jr;
               }
             }
           } catch {}
@@ -1547,14 +1569,15 @@ export async function fetchBookmarks(userIdentifier?: string): Promise<Generatio
           seenKeys.add(dedupeKey);
 
           const ep = item.explore_prompt_id ? exploreMap[item.explore_prompt_id] : undefined;
+          const jr = item.job_id ? jobMap[item.job_id] : undefined;
           mapped.push({
             id: itemId,
             original_id: item.job_id || item.explore_prompt_id || item.id,
-            prompt: ep?.title || ep?.prompt_text || "Saved Artwork",
-            category: ep?.category,
+            prompt: ep?.title || ep?.prompt || jr?.prompt || "Saved Artwork",
+            category: ep?.category || jr?.category,
             image_url: item.image_url,
-            model: ep?.model || "Saved Bookmark",
-            aspect_ratio: ep?.aspect_ratio || "1:1",
+            model: ep?.model || jr?.model || "Saved Bookmark",
+            aspect_ratio: ep?.aspect_ratio || jr?.aspect_ratio || "1:1",
             created_at: item.created_at,
             user_id: item.user_id,
           });
