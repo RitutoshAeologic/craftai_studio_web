@@ -1515,16 +1515,50 @@ export async function fetchBookmarks(userIdentifier?: string): Promise<Generatio
         .order("created_at", { ascending: false });
 
       if (!error && Array.isArray(data)) {
-        const mapped: Generation[] = data.map((item: any) => ({
-          id: item.job_id || item.explore_prompt_id || item.id,
-          original_id: item.job_id || item.explore_prompt_id || item.id,
-          prompt: "Saved Collection Item",
-          image_url: item.image_url,
-          model: "Collection Bookmark",
-          aspect_ratio: "1:1",
-          created_at: item.created_at,
-          user_id: item.user_id,
-        }));
+        // Enrich saved items with real titles/prompts from explore_prompts when available
+        const exploreIds = Array.from(
+          new Set(
+            data
+              .map((item: any) => item.explore_prompt_id)
+              .filter((v: any): v is string => typeof v === "string" && v.length > 0)
+          )
+        );
+        const exploreMap: Record<string, { title?: string; prompt_text?: string; category?: string; model?: string; aspect_ratio?: string }> = {};
+        if (exploreIds.length > 0) {
+          try {
+            const { data: epRows } = await supabase
+              .from("explore_prompts")
+              .select("id,title,prompt_text,category,model,aspect_ratio")
+              .in("id", exploreIds);
+            if (Array.isArray(epRows)) {
+              for (const ep of epRows) {
+                exploreMap[ep.id] = ep;
+              }
+            }
+          } catch {}
+        }
+
+        const seenKeys = new Set<string>();
+        const mapped: Generation[] = [];
+        for (const item of data as any[]) {
+          const itemId = item.job_id || item.explore_prompt_id || item.id;
+          const dedupeKey = `${itemId}::${item.image_url || ""}`;
+          if (seenKeys.has(dedupeKey)) continue;
+          seenKeys.add(dedupeKey);
+
+          const ep = item.explore_prompt_id ? exploreMap[item.explore_prompt_id] : undefined;
+          mapped.push({
+            id: itemId,
+            original_id: item.job_id || item.explore_prompt_id || item.id,
+            prompt: ep?.title || ep?.prompt_text || "Saved Artwork",
+            category: ep?.category,
+            image_url: item.image_url,
+            model: ep?.model || "Saved Bookmark",
+            aspect_ratio: ep?.aspect_ratio || "1:1",
+            created_at: item.created_at,
+            user_id: item.user_id,
+          });
+        }
         if (typeof window !== "undefined") {
           localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(mapped));
         }

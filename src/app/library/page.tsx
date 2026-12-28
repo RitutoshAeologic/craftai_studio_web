@@ -369,7 +369,9 @@ export default function LibraryPage() {
                 >
                   All Saved ({savedItems.length})
                 </button>
-                {collections.map((col) => (
+                {collections
+                  .filter((col) => !(col.is_default && col.name.trim().toLowerCase() === "all saved"))
+                  .map((col) => (
                   <div key={col.id} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                     <button
                       type="button"
@@ -478,17 +480,29 @@ export default function LibraryPage() {
               const activeFolder = selectedCollectionId
                 ? collections.find((c) => c.id === selectedCollectionId)
                 : null;
-              const displayedSaved = activeFolder
-                ? activeFolder.items.map((it) => ({
-                    id: it.explore_prompt_id || it.job_id || it.id,
-                    prompt: activeFolder.name,
-                    image_url: it.image_url,
-                    aspect_ratio: "1:1",
-                    created_at: it.created_at || new Date().toISOString(),
-                  }))
+              const displayedSaved: Generation[] = activeFolder
+                ? activeFolder.items.map((it) => {
+                    const itemId = it.explore_prompt_id || it.job_id || it.id;
+                    const enriched = savedItems.find(
+                      (s) => s.id === itemId || s.image_url === it.image_url
+                    );
+                    return (
+                      enriched || {
+                        id: itemId,
+                        prompt: activeFolder.name,
+                        image_url: it.image_url,
+                        model: "Saved Bookmark",
+                        aspect_ratio: "1:1",
+                        created_at: it.created_at || new Date().toISOString(),
+                      }
+                    );
+                  })
                 : savedItems;
               const visibleSaved = displayedSaved.filter(
-                (s) => !searchQuery || s.prompt.toLowerCase().includes(searchQuery.toLowerCase())
+                (s) =>
+                  !searchQuery ||
+                  s.prompt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  (s.category && s.category.toLowerCase().includes(searchQuery.toLowerCase()))
               );
 
               if (visibleSaved.length === 0) {
@@ -505,9 +519,10 @@ export default function LibraryPage() {
 
               return (
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${colCount}, 1fr)`, gap: "16px" }}>
-                  {visibleSaved.map((item) => (
+                  {visibleSaved.map((item, idx) => (
                     <div
-                      key={item.id}
+                      key={`${item.id}-${idx}`}
+                      onClick={() => setLightboxJob(item)}
                       style={{
                         background: S.surface,
                         border: `1px solid ${S.borderLight}`,
@@ -515,44 +530,160 @@ export default function LibraryPage() {
                         overflow: "hidden",
                         display: "flex",
                         flexDirection: "column",
+                        cursor: "pointer",
+                        transition: "border-color 0.2s, transform 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor = S.cyan;
+                        (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)";
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor = S.borderLight;
+                        (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
                       }}
                     >
-                      <div style={{ position: "relative", aspectRatio: getAspectRatioValue(item.aspect_ratio), background: S.isDark ? "#08080c" : S.surfaceLight }}>
-                        {failedImages[item.id] ? (
+                      <div
+                        style={{
+                          position: "relative",
+                          width: "100%",
+                          aspectRatio: "4 / 5",
+                          background: S.isDark ? "#08080c" : S.surfaceLight,
+                          overflow: "hidden",
+                        }}
+                      >
+                        {failedImages[item.id] || !item.image_url ? (
                           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: S.textMuted }}>
                             <ImageIcon size={28} />
                           </div>
                         ) : (
                           <img
                             src={item.image_url}
-                            alt="Saved artwork"
+                            alt={item.prompt || "Saved artwork"}
                             onError={() => setFailedImages((p) => ({ ...p, [item.id]: true }))}
                             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                           />
                         )}
+
+                        {/* Category / Saved Pill */}
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "10px",
+                            left: "10px",
+                            padding: "3px 9px",
+                            borderRadius: "9999px",
+                            background: "rgba(0,0,0,0.68)",
+                            backdropFilter: "blur(6px)",
+                            border: "1px solid rgba(255,255,255,0.14)",
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: S.cyan,
+                          }}
+                        >
+                          {item.category || "Saved"}
+                        </div>
+
+                        {/* Top-Right Quick Actions: Zoom & Remove */}
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "10px",
+                            right: "10px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          <button
+                            type="button"
+                            title="Zoom Fullscreen"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLightboxJob(item);
+                            }}
+                            style={{
+                              width: "28px",
+                              height: "28px",
+                              borderRadius: "8px",
+                              background: "rgba(0,0,0,0.62)",
+                              backdropFilter: "blur(6px)",
+                              border: "1px solid rgba(255,255,255,0.16)",
+                              color: "#ffffff",
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <ZoomIn size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            title="Remove from Saved"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              await removePrivateArtwork(item.id, user?.id);
+                              await loadData();
+                            }}
+                            style={{
+                              width: "28px",
+                              height: "28px",
+                              borderRadius: "8px",
+                              background: "rgba(0,0,0,0.62)",
+                              backdropFilter: "blur(6px)",
+                              border: "1px solid rgba(239, 68, 68, 0.35)",
+                              color: "#f87171",
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
                       </div>
-                      <div style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                        <p style={{ margin: 0, fontSize: "12px", color: S.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {item.prompt}
-                        </p>
+
+                      {/* Compact Footer */}
+                      <div style={{ padding: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              color: S.textPrimary,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={item.prompt}
+                          >
+                            {item.prompt}
+                          </p>
+                          <span style={{ fontSize: "11px", color: S.textMuted }}>
+                            {formatTimeAgo(item.created_at)}
+                          </span>
+                        </div>
                         <button
                           type="button"
-                          onClick={async () => {
-                            await removePrivateArtwork(item.id);
-                            await loadData();
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/studio?imageUrl=${encodeURIComponent(item.image_url)}&prompt=${encodeURIComponent(item.prompt)}`);
                           }}
                           style={{
-                            padding: "7px",
-                            borderRadius: "8px",
-                            background: "rgba(239, 68, 68, 0.12)",
-                            border: "1px solid rgba(239, 68, 68, 0.3)",
-                            color: "#f87171",
+                            padding: "5px 10px",
+                            borderRadius: "9999px",
+                            border: `1px solid ${S.borderLight}`,
+                            background: "rgba(255,255,255,0.04)",
+                            color: S.textPrimary,
                             fontSize: "11px",
                             fontWeight: 600,
                             cursor: "pointer",
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          Remove from Saved
+                          Use in Studio
                         </button>
                       </div>
                     </div>
