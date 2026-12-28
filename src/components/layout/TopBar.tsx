@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogIn, LogOut, Palette, CheckCircle2 } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2 } from "lucide-react";
 import { NavBellIcon } from "@/components/ui/DesignerIcons";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -16,7 +16,7 @@ export default function TopBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, profile, loading, signOut } = useUser();
-  const { colors, preset, setPreset, appMode, setAppMode } = useTheme();
+  const { colors, appMode, setAppMode } = useTheme();
   const { closeTrending } = useDrawer();
   const { locale, setLocale } = useLocale();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -75,35 +75,8 @@ export default function TopBar() {
           </div>
         </div>
 
-        {/* Right Section — Theme + Bell + Avatar */}
+        {/* Right Section — Bell + Mode + Language + Avatar */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-          {/* Theme Guard Preset Selector */}
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Palette size={14} style={{ color: colors.primary }} />
-            <select
-              value={preset}
-              onChange={(e) => setPreset(e.target.value as any)}
-              title="Change color theme"
-              style={{
-                background: colors.surfaceLight,
-                border: `1px solid ${colors.border}`,
-                color: colors.textSecondary,
-                fontSize: "12px",
-                fontWeight: 600,
-                height: "32px",
-                padding: "0 14px",
-                borderRadius: "38px",
-                cursor: "pointer",
-                outline: "none",
-                maxWidth: "170px",
-              }}
-            >
-              <option value="obsidian">Deep Obsidian (Dark)</option>
-              <option value="aurora">Luminous Aurora (Light)</option>
-              <option value="defaultDark">Cosmic Indigo (Dark)</option>
-              <option value="cyberpunk">Cyberpunk Neon</option>
-            </select>
-          </div>
 
           <div style={{ position: "relative" }}>
             <button

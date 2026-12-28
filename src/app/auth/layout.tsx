@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import { useTheme } from "@/context/ThemeContext";
-import { Palette } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  const { colors, preset, setPreset } = useTheme();
+  const { colors } = useTheme();
 
   return (
     <div
@@ -16,32 +15,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         transition: "background-color 0.2s ease, color 0.2s ease",
       }}
     >
-      {/* Top right theme switcher pill */}
-      <div className="absolute top-5 right-5 z-20 flex items-center gap-2">
-        <Palette size={14} style={{ color: colors.primary }} />
-        <select
-          value={preset}
-          onChange={(e) => setPreset(e.target.value as any)}
-          title="Theme Selector"
-          style={{
-            background: colors.surfaceLight,
-            border: `1px solid ${colors.border}`,
-            color: colors.textSecondary,
-            fontSize: "12px",
-            fontWeight: 600,
-            padding: "6px 12px",
-            borderRadius: "38px",
-            cursor: "pointer",
-            outline: "none",
-          }}
-        >
-          <option value="obsidian">Theme: Deep Obsidian (Dark)</option>
-          <option value="aurora">Theme: Luminous Aurora (Light)</option>
-          <option value="defaultDark">Theme: Cosmic Indigo (Default)</option>
-          <option value="cyberpunk">Theme: Cyberpunk Neon</option>
-        </select>
-      </div>
-
       {/* Ambient glow orbs */}
       {/* Mobile-parity top-left ambient glow */}
       {colors.isDark && (
