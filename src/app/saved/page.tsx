@@ -223,7 +223,7 @@ export default function SavedGalleryPage() {
               background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
               border: "none",
               color: "#000000",
-              fontSize: "13.5px",
+              fontSize: "13px",
               fontWeight: 700,
               cursor: "pointer",
               boxShadow: "0 0 20px rgba(232, 125, 179, 0.35)",
