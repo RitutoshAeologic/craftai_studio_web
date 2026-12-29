@@ -19,7 +19,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   colors: THEME_PRESETS.defaultDark,
   preset: 'defaultDark',
   setPreset: () => {},
-  availablePresets: ['obsidian', 'aurora', 'defaultDark', 'cyberpunk'],
+  availablePresets: ['obsidian', 'defaultDark'],
   appMode: 'pro',
   setAppMode: () => {},
 });
@@ -67,7 +67,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         colors,
         preset,
         setPreset: handleSetPreset,
-        availablePresets: ['obsidian', 'aurora', 'defaultDark', 'cyberpunk'],
+        availablePresets: ['obsidian', 'defaultDark'],
         appMode,
         setAppMode: handleSetAppMode,
       }}
@@ -84,7 +84,7 @@ export function useTheme() {
       colors: theme.colors,
       preset: theme.preset,
       setPreset: theme.setPreset,
-      availablePresets: ['obsidian', 'aurora', 'defaultDark', 'cyberpunk'] as ThemePresetName[],
+      availablePresets: ['obsidian', 'defaultDark'] as ThemePresetName[],
       appMode: 'pro' as AppMode,
       setAppMode: () => {},
     };

@@ -48,168 +48,50 @@ export interface ThemeColorSchema {
   purple: string;
 }
 
-export type ThemePresetName = "obsidian" | "aurora" | "defaultDark" | "cyberpunk";
+export type ThemePresetName = "obsidian" | "defaultDark";
+
+const OBSIDIAN_THEME: ThemeColorSchema = {
+  primary: "#E87DB3",
+  primaryDark: "#946DF0",
+  primaryGlow: "rgba(232, 125, 179, 0.28)",
+  surface: "#0E0E0E",
+  surfaceLight: "rgba(140, 140, 140, 0.20)",
+  surfaceElevated: "#141414",
+  surfaceHover: "#181818",
+  background: "#000000",
+  border: "#1C1C1C",
+  borderLight: "#1C1C1C",
+  textPrimary: "#FFFFFF",
+  textSecondary: "#DDDDDD",
+  textMuted: "#AAAAAA",
+  textTertiary: "#777777",
+  accentSuccess: "#10B981",
+  accentWarning: "#F3B178",
+  accentError: "#F87171",
+  copilotAccent: "#F3B178",
+  purpleAccent: "#946DF0",
+  glassSurface: "rgba(80, 80, 80, 0.55)",
+  glassBorder: "rgba(255, 255, 255, 0.14)",
+  gradAiCosmic: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
+  gradGlassSpecular: "linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(232, 125, 179, 0.06) 100%)",
+  isDark: true,
+
+  bg: "#000000",
+  card: "#0E0E0E",
+  cardBorder: "#1C1C1C",
+  panel: "#0E0E0E",
+  panelBorder: "#1C1C1C",
+  cyan: "#F3B178",
+  cyanDark: "#E87DB3",
+  success: "#10B981",
+  warning: "#F3B178",
+  error: "#F87171",
+  purple: "#946DF0",
+};
 
 export const THEME_PRESETS: Record<ThemePresetName, ThemeColorSchema> = {
-  // ── Official CraftAI Obsidian Dark Theme (Designer UI Adoption) ───────────
-  obsidian: {
-    primary: "#E87DB3",
-    primaryDark: "#946DF0",
-    primaryGlow: "rgba(232, 125, 179, 0.28)",
-    surface: "#0E0E0E",
-    surfaceLight: "rgba(140, 140, 140, 0.20)",
-    surfaceElevated: "#141414",
-    surfaceHover: "#181818",
-    background: "#000000",
-    border: "#1C1C1C",
-    borderLight: "#1C1C1C",
-    textPrimary: "#FFFFFF",
-    textSecondary: "#DDDDDD",
-    textMuted: "#AAAAAA",
-    textTertiary: "#777777",
-    accentSuccess: "#10B981",
-    accentWarning: "#F3B178",
-    accentError: "#F87171",
-    copilotAccent: "#F3B178",
-    purpleAccent: "#946DF0",
-    glassSurface: "rgba(80, 80, 80, 0.55)",
-    glassBorder: "rgba(255, 255, 255, 0.14)",
-    gradAiCosmic: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-    gradGlassSpecular: "linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(232, 125, 179, 0.06) 100%)",
-    isDark: true,
-
-    bg: "#000000",
-    card: "#0E0E0E",
-    cardBorder: "#1C1C1C",
-    panel: "#0E0E0E",
-    panelBorder: "#1C1C1C",
-    cyan: "#F3B178",
-    cyanDark: "#E87DB3",
-    success: "#10B981",
-    warning: "#F3B178",
-    error: "#F87171",
-    purple: "#946DF0",
-  },
-
-  // ── Official Luminous Aurora Light Theme (Design System Spec) ─────────────
-  aurora: {
-    primary: "#946DF0",
-    primaryDark: "#7C3AED",
-    primaryGlow: "rgba(148, 109, 240, 0.25)",
-    surface: "#FFFFFF",
-    surfaceLight: "#F1F5F9",
-    surfaceElevated: "#FFFFFF",
-    surfaceHover: "#F8FAFC",
-    background: "#F8FAFC",
-    border: "#E2E8F0",
-    borderLight: "#EEF2F6",
-    textPrimary: "#0F172A",
-    textSecondary: "#475569",
-    textMuted: "#64748B",
-    textTertiary: "#94A3B8",
-    accentSuccess: "#059669",
-    accentWarning: "#D97706",
-    accentError: "#DC2626",
-    copilotAccent: "#E87DB3",
-    purpleAccent: "#946DF0",
-    glassSurface: "rgba(255, 255, 255, 0.82)",
-    glassBorder: "rgba(148, 109, 240, 0.20)",
-    gradAiCosmic: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-    gradGlassSpecular: "linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(232, 125, 179, 0.1) 100%)",
-    isDark: false,
-
-    bg: "#F8FAFC",
-    card: "#FFFFFF",
-    cardBorder: "#E2E8F0",
-    panel: "#FFFFFF",
-    panelBorder: "#E2E8F0",
-    cyan: "#E87DB3",
-    cyanDark: "#946DF0",
-    success: "#059669",
-    warning: "#D97706",
-    error: "#DC2626",
-    purple: "#946DF0",
-  },
-
-  // ── CraftAI Pure Black Default Dark Preset ───────────────────────────────
-  defaultDark: {
-    primary: "#E87DB3",
-    primaryDark: "#946DF0",
-    primaryGlow: "rgba(232, 125, 179, 0.28)",
-    surface: "#0E0E0E",
-    surfaceLight: "rgba(140, 140, 140, 0.20)",
-    surfaceElevated: "#141414",
-    surfaceHover: "#181818",
-    background: "#000000",
-    border: "#1C1C1C",
-    borderLight: "#1C1C1C",
-    textPrimary: "#FFFFFF",
-    textSecondary: "#DDDDDD",
-    textMuted: "#AAAAAA",
-    textTertiary: "#777777",
-    accentSuccess: "#10B981",
-    accentWarning: "#F3B178",
-    accentError: "#F87171",
-    copilotAccent: "#F3B178",
-    purpleAccent: "#946DF0",
-    glassSurface: "rgba(80, 80, 80, 0.55)",
-    glassBorder: "rgba(255, 255, 255, 0.14)",
-    gradAiCosmic: "linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%)",
-    gradGlassSpecular: "linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(232, 125, 179, 0.06) 100%)",
-    isDark: true,
-
-    bg: "#000000",
-    card: "#0E0E0E",
-    cardBorder: "#1C1C1C",
-    panel: "#0E0E0E",
-    panelBorder: "#1C1C1C",
-    cyan: "#F3B178",
-    cyanDark: "#E87DB3",
-    success: "#10B981",
-    warning: "#F3B178",
-    error: "#F87171",
-    purple: "#946DF0",
-  },
-
-  // ── Cyberpunk Neon Preset ──────────────────────────────────────────────
-  cyberpunk: {
-    primary: "#00F2FE",
-    primaryDark: "#00C2CF",
-    primaryGlow: "rgba(0, 242, 254, 0.35)",
-    surface: "#101424",
-    surfaceLight: "#182035",
-    surfaceElevated: "#141A30",
-    surfaceHover: "#1D2845",
-    background: "#080B14",
-    border: "#223152",
-    borderLight: "#18243E",
-    textPrimary: "#FFFFFF",
-    textSecondary: "#93A5C8",
-    textMuted: "#54688E",
-    textTertiary: "#3F5175",
-    accentSuccess: "#10B981",
-    accentWarning: "#F59E0B",
-    accentError: "#FF3366",
-    copilotAccent: "#00F2FE",
-    purpleAccent: "#D946EF",
-    glassSurface: "rgba(16, 20, 36, 0.85)",
-    glassBorder: "rgba(0, 242, 254, 0.25)",
-    gradAiCosmic: "linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #00F2FE 100%)",
-    gradGlassSpecular: "linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 242, 254, 0.05) 100%)",
-    isDark: true,
-
-    bg: "#080B14",
-    card: "#101424",
-    cardBorder: "#18243E",
-    panel: "#101424",
-    panelBorder: "#18243E",
-    cyan: "#00F2FE",
-    cyanDark: "#00C2CF",
-    success: "#10B981",
-    warning: "#F59E0B",
-    error: "#FF3366",
-    purple: "#D946EF",
-  },
+  obsidian: OBSIDIAN_THEME,
+  defaultDark: OBSIDIAN_THEME,
 };
 
 // Global active schema state
@@ -315,7 +197,7 @@ export function setThemePreset(preset: ThemePresetName): void {
 }
 
 /**
- * Initialize theme from localStorage on client boot.
+ * Initialize active Obsidian Dark theme (clears any legacy removed presets from localStorage).
  */
 export function initTheme(): void {
   if (typeof window === "undefined") return;
@@ -325,6 +207,7 @@ export function initTheme(): void {
       setThemePreset(saved);
       return;
     }
+    localStorage.setItem("craftai_theme_preset", "obsidian");
   } catch { }
   applyThemeToCssVariables(activeColors);
 }
