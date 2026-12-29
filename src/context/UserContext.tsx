@@ -361,7 +361,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           process.env.NEXT_PUBLIC_API_BASE_URL ||
           process.env.NEXT_PUBLIC_API_URL ||
           process.env.NEXT_PUBLIC_BACKEND_URL ||
-          "https://130.210.0.250.sslip.io/api/v1";
+          "https://137.23.35.118.sslip.io/api/v1";
         const endpoint = backendUrl.includes("/api/v1")
           ? `${backendUrl.replace(/\/+$/, "")}/auth/signout`
           : `${backendUrl.replace(/\/+$/, "")}/api/v1/auth/signout`;

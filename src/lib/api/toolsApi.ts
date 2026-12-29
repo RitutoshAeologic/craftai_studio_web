@@ -11,7 +11,7 @@ const rawBase =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://130.210.0.250.sslip.io/api/v1";
+  "https://137.23.35.118.sslip.io/api/v1";
 
 export const API_BASE = rawBase.replace(/\/+$/, "").endsWith("/api/v1")
   ? rawBase.replace(/\/+$/, "")
