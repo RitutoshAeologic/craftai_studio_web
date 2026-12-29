@@ -656,11 +656,11 @@ export default function CategoryExplorePage() {
           <button
             onClick={() => router.push(`/studio?prompt=${encodeURIComponent(displayCategoryTitle + " masterpiece")}`)}
             style={{
-              padding: "10px 20px",
-              borderRadius: "8px",
-              background: S.primary,
+              padding: "10px 22px",
+              borderRadius: "9999px",
+              background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
               border: "none",
-              color: "#ffffff",
+              color: "#000000",
               fontSize: "13px",
               fontWeight: 700,
               cursor: "pointer",

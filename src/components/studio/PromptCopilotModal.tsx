@@ -591,19 +591,19 @@ export default function PromptCopilotModal({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                padding: "10px",
-                borderRadius: "10px",
-                background: S.primary,
+                padding: "10px 16px",
+                borderRadius: "9999px",
+                background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                 border: "none",
-                color: "#ffffff",
+                color: "#000000",
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: "pointer",
                 boxShadow: "0 0 16px rgba(148, 109, 240, 0.4)",
-                transition: "all 0.15s",
+                transition: "opacity 0.15s",
               }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primaryDark)}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = S.primary)}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "0.9")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "1")}
             >
               <Sparkles size={14} />
               <span>✨ Generate Now</span>

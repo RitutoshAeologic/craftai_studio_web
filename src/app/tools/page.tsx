@@ -1255,12 +1255,12 @@ function ToolsContent() {
                   </p>
                   <span
                     style={{
-                      padding: "8px 18px",
-                      borderRadius: "8px",
-                      background: S.primary,
-                      color: "#ffffff",
+                      padding: "9px 20px",
+                      borderRadius: "9999px",
+                      background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
+                      color: "#000000",
                       fontSize: "13px",
-                      fontWeight: 600,
+                      fontWeight: 700,
                       boxShadow: `0 0 16px ${S.primaryGlow}`,
                     }}
                   >
@@ -2892,11 +2892,11 @@ function ToolsContent() {
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     style={{
-                      padding: "14px",
-                      borderRadius: "10px",
-                      background: S.primary,
+                      padding: "14px 20px",
+                      borderRadius: "9999px",
+                      background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                       border: "none",
-                      color: "#ffffff",
+                      color: "#000000",
                       fontSize: "13px",
                       fontWeight: 700,
                       cursor: "pointer",

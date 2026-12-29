@@ -389,12 +389,12 @@ export function MagicObjectEraser({
               target="_blank"
               rel="noreferrer"
               style={{
-                background: S.primary,
-                color: '#ffffff',
-                padding: '8px 16px',
-                borderRadius: '10px',
+                background: 'var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))',
+                color: '#000000',
+                padding: '8px 18px',
+                borderRadius: '9999px',
                 textDecoration: 'none',
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize: '13px',
                 display: 'flex',
                 alignItems: 'center',

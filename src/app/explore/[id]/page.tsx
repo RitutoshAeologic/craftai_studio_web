@@ -285,12 +285,12 @@ export default function ExploreDetailPage() {
         <button
           onClick={() => router.push("/explore")}
           style={{
-            padding: "10px 20px",
-            background: S.primary,
+            padding: "10px 22px",
+            background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
             border: "none",
-            borderRadius: "8px",
-            color: "#fff",
-            fontWeight: 600,
+            borderRadius: "9999px",
+            color: "#000000",
+            fontWeight: 700,
             cursor: "pointer",
           }}
         >

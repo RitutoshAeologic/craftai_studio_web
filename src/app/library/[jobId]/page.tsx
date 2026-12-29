@@ -861,11 +861,11 @@ export default function JobDetailPage() {
                 disabled={unlocking}
                 style={{
                   flex: 2,
-                  padding: "10px",
-                  borderRadius: "8px",
-                  background: S.primary,
+                  padding: "10px 16px",
+                  borderRadius: "9999px",
+                  background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
-                  color: "#ffffff",
+                  color: "#000000",
                   fontSize: "12px",
                   fontWeight: 700,
                   cursor: unlocking ? "not-allowed" : "pointer",
@@ -1071,11 +1071,11 @@ export default function JobDetailPage() {
                 disabled={isPublishing}
                 style={{
                   flex: 2,
-                  padding: "10px",
-                  borderRadius: "8px",
-                  background: S.primary,
+                  padding: "10px 16px",
+                  borderRadius: "9999px",
+                  background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
-                  color: "#ffffff",
+                  color: "#000000",
                   fontSize: "12px",
                   fontWeight: 700,
                   cursor: isPublishing ? "not-allowed" : "pointer",
