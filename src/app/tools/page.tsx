@@ -1775,11 +1775,11 @@ function ToolsContent() {
                   disabled={isProcessing || (Boolean(sourceImage) && !editPrompt.trim())}
                   style={{
                     width: "100%",
-                    padding: "13px",
-                    borderRadius: "10px",
+                    padding: "13px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: "#ffffff",
+                    color: isProcessing ? "#ffffff" : "#000000",
                     fontSize: "13px",
                     fontWeight: 700,
                     cursor: isProcessing || (Boolean(sourceImage) && !editPrompt.trim()) ? "not-allowed" : "pointer",
@@ -1835,19 +1835,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: "#ffffff",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    cursor: isProcessing ? "not-allowed" : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                    boxShadow: !sourceImage ? `0 0 20px ${S.primaryGlow}` : "0 0 20px rgba(168, 85, 247, 0.35)",
+                    color: isProcessing ? "#ffffff" : "#000000",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Scissors size={16} />}
@@ -2082,19 +2074,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: !sourceImage ? "#ffffff" : "#000000",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    cursor: isProcessing ? "not-allowed" : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                    boxShadow: !sourceImage ? `0 0 20px ${S.primaryGlow}` : "0 0 20px rgba(232, 125, 179, 0.3)",
+                    color: isProcessing ? "#ffffff" : "#000000",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Sparkles size={16} />}
@@ -2231,11 +2215,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: "#ffffff",
+                    color: isProcessing ? "#ffffff" : "#000000",
                     fontSize: "13px",
                     fontWeight: 700,
                     cursor: isProcessing ? "not-allowed" : "pointer",
@@ -2368,11 +2352,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: "#ffffff",
+                    color: isProcessing ? "#ffffff" : "#000000",
                     fontSize: "13px",
                     fontWeight: 700,
                     cursor: isProcessing ? "not-allowed" : "pointer",
@@ -2569,11 +2553,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: !sourceImage ? "#ffffff" : "#000000",
+                    color: isProcessing ? "#ffffff" : "#000000",
                     fontSize: "13px",
                     fontWeight: 700,
                     cursor: isProcessing ? "not-allowed" : "pointer",
@@ -2762,11 +2746,11 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
-                    padding: "14px",
-                    borderRadius: "10px",
+                    padding: "14px 20px",
+                    borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
-                    color: !sourceImage ? "#ffffff" : "#000000",
+                    color: isProcessing ? "#ffffff" : "#000000",
                     fontSize: "13px",
                     fontWeight: 700,
                     cursor: isProcessing ? "not-allowed" : "pointer",
