@@ -958,11 +958,14 @@ export default function LibraryPage() {
                             alignItems: "center",
                             justifyContent: "center",
                             gap: "6px",
-                            padding: "8px",
-                            borderRadius: "8px",
-                            background: appMode === "basic" || item.is_download_unlocked ? "rgba(16, 185, 129, 0.15)" : S.primary,
+                            padding: "8px 12px",
+                            borderRadius: "9999px",
+                            background:
+                              appMode === "basic" || item.is_download_unlocked
+                                ? "rgba(16, 185, 129, 0.15)"
+                                : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                             border: appMode === "basic" || item.is_download_unlocked ? "1px solid rgba(16, 185, 129, 0.4)" : "none",
-                            color: appMode === "basic" || item.is_download_unlocked ? S.success : "#ffffff",
+                            color: appMode === "basic" || item.is_download_unlocked ? S.success : "#000000",
                             fontSize: "11px",
                             fontWeight: 700,
                             cursor: "pointer",
@@ -1108,11 +1111,11 @@ export default function LibraryPage() {
                 disabled={unlocking}
                 style={{
                   flex: 2,
-                  padding: "10px",
-                  borderRadius: "8px",
-                  background: S.primary,
+                  padding: "10px 16px",
+                  borderRadius: "9999px",
+                  background: "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                   border: "none",
-                  color: "#ffffff",
+                  color: "#000000",
                   fontSize: "12px",
                   fontWeight: 700,
                   cursor: unlocking ? "not-allowed" : "pointer",
