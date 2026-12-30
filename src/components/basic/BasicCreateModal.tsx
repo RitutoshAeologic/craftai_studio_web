@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { type PublicTemplateItem } from '@/lib/supabase/db';
+import { createClient } from '@/lib/supabase/client';
 import { uploadReferenceDataUri } from '@/lib/api/backend-client';
 import { toolsApi } from '@/lib/api/toolsApi';
 import { saveGeneration } from '@/lib/supabase/db';
@@ -259,8 +260,42 @@ export function BasicCreateModal({
     });
   };
 
+  const verifyActiveUser = async (): Promise<boolean> => {
+    try {
+      const supabase = createClient();
+      if (!supabase) return true;
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        const status = (error as { status?: number })?.status;
+        const msg = (error.message || '').toLowerCase();
+        const isInvalid =
+          status === 401 ||
+          status === 403 ||
+          msg.includes('does not exist') ||
+          msg.includes('user_not_found') ||
+          msg.includes('invalid') ||
+          msg.includes('jwt');
+        if (isInvalid) {
+          window.dispatchEvent(new CustomEvent('craftai_session_expired'));
+          onClose();
+          return false;
+        }
+        return true;
+      }
+      if (!data?.user) {
+        window.dispatchEvent(new CustomEvent('craftai_session_expired'));
+        onClose();
+        return false;
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  };
+
   const handleCreateImage = async () => {
     if (!requireAuth('create with templates')) return;
+    if (!(await verifyActiveUser())) return;
     setError(null);
     setIsProcessing(true);
     try {
@@ -326,6 +361,7 @@ export function BasicCreateModal({
 
   const handleCreateVideo = async () => {
     if (!requireAuth('create videos with templates')) return;
+    if (!(await verifyActiveUser())) return;
     if (!template.preview_video_url) {
       setError('No video template available for this style.');
       return;

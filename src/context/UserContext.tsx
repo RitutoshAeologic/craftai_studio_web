@@ -270,6 +270,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             clearUserScopedStorage();
             setUser(null);
             setProfile(DEFAULT_PROFILE);
+            setSessionExpiredNotice(true);
           }
         )
         .subscribe();
@@ -278,6 +279,21 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => {
       if (data?.user?.id) setupRealtimeForUser(data.user.id);
     });
+
+    const isInvalidAuthError = (err: unknown): boolean => {
+      if (!err || typeof err !== "object") return false;
+      const e = err as { status?: number; message?: string; name?: string };
+      if (e.status === 401 || e.status === 403) return true;
+      const msg = String(e.message || "").toLowerCase();
+      return (
+        msg.includes("does not exist") ||
+        msg.includes("user_not_found") ||
+        msg.includes("invalid") ||
+        msg.includes("jwt") ||
+        msg.includes("expired") ||
+        msg.includes("unauthorized")
+      );
+    };
 
     const handleVisibilityOrFocus = async () => {
       if (document.visibilityState === "hidden") return;
@@ -288,7 +304,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         // Proactively refresh stale JWT before calling getUser()
         await getFreshAccessToken(false);
         const { data, error } = await supabase.auth.getUser();
-        if (error || !data?.user) {
+        if ((!error && !data?.user) || isInvalidAuthError(error)) {
           const { data: sessData } = await supabase.auth.getSession();
           if (sessData?.session) {
             await supabase.auth.signOut().catch(() => {});
@@ -299,6 +315,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           }
           return;
         }
+        if (error || !data?.user) return;
         setSessionExpiredNotice(false);
         const w = await fetchWallet(data.user.id);
         setProfile((prev) => ({ ...prev, credits: w.credits }));
