@@ -1727,7 +1727,13 @@ export async function topUpCredits(
 export async function unlockGenerationDownload(
   id: string,
   userIdentifier?: string
-): Promise<{ success: boolean; creditsLeft: number; wasAlreadyUnlocked: boolean }> {
+): Promise<{
+  success: boolean;
+  creditsLeft: number;
+  wasAlreadyUnlocked: boolean;
+  insufficientCredits?: boolean;
+  error?: string;
+}> {
   const key = getUserGenerationsKey(userIdentifier);
   const wallet = await fetchWallet(userIdentifier);
 
@@ -1770,7 +1776,21 @@ export async function unlockGenerationDownload(
       },
     });
     if (!res.ok) {
-      return { success: false, creditsLeft: wallet.credits, wasAlreadyUnlocked: false };
+      if ((res.status === 401 || res.status === 403) && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("craftai_session_expired"));
+      }
+      let errMsg = "Could not unlock 4K download right now.";
+      try {
+        const errBody = await res.json();
+        errMsg = errBody?.detail || errBody?.message || errMsg;
+      } catch {}
+      return {
+        success: false,
+        creditsLeft: wallet.credits,
+        wasAlreadyUnlocked: false,
+        insufficientCredits: res.status === 402,
+        error: errMsg,
+      };
     }
     const payload = await res.json();
     const creditsLeft =
@@ -1798,7 +1818,13 @@ export async function unlockGenerationDownload(
       wasAlreadyUnlocked: Boolean(payload?.was_already_unlocked),
     };
   } catch {
-    return { success: false, creditsLeft: wallet.credits, wasAlreadyUnlocked: false };
+    return {
+      success: false,
+      creditsLeft: wallet.credits,
+      wasAlreadyUnlocked: false,
+      insufficientCredits: false,
+      error: "Network error while unlocking 4K download. Please try again.",
+    };
   }
 }
 

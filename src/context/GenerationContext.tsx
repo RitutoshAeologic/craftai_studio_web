@@ -4,7 +4,12 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { useRouter } from "next/navigation";
 import { saveGeneration, type Generation } from "@/lib/supabase/db";
 import { generateFreeImage, stripWatermark, type ImageModel, type AspectRatio } from "@/lib/api/generate";
-import { dispatchGeneration, subscribeGenerationProgress } from "@/lib/api/backend-client";
+import {
+  dispatchGeneration,
+  subscribeGenerationProgress,
+  InsufficientCreditsError,
+  ModelUnavailableError,
+} from "@/lib/api/backend-client";
 import { safeUUID } from "@/lib/utils/uuid";
 
 const ASPECT_SIZES: Record<AspectRatio, { width: number; height: number }> = {
@@ -205,6 +210,9 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
             });
           }
         } catch (e) {
+          if (e instanceof InsufficientCreditsError || e instanceof ModelUnavailableError) {
+            throw e;
+          }
           console.warn("[GenerationContext] Backend dispatch fallback:", e);
         }
 

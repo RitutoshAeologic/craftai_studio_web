@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -88,6 +88,7 @@ export default function LibraryPage() {
   const [paywallModalJob, setPaywallModalJob] = useState<Generation | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [unlocking, setUnlocking] = useState(false);
+  const unlockLockRef = useRef(false);
   const [filterTab, setFilterTab] = useState<"all" | "unlocked" | "cloud" | "saved">("all");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [lightboxJob, setLightboxJob] = useState<Generation | null>(null);
@@ -156,7 +157,8 @@ export default function LibraryPage() {
   };
 
   const handleConfirmPaywallUnlock = async () => {
-    if (!paywallModalJob) return;
+    if (!paywallModalJob || unlocking || unlockLockRef.current) return;
+    unlockLockRef.current = true;
     setUnlocking(true);
     try {
       const res = await unlockGenerationDownload(paywallModalJob.id, userKey);
@@ -165,11 +167,14 @@ export default function LibraryPage() {
         triggerLosslessDownload(paywallModalJob.image_url, `craftai-${paywallModalJob.id}-4k.png`);
         setPaywallModalJob(null);
         await loadData();
-      } else {
+      } else if (res.insufficientCredits) {
         alert("Insufficient credits! Please top up your wallet.");
         router.push("/wallet");
+      } else {
+        alert(res.error || "Could not unlock 4K download right now. Please try again.");
       }
     } finally {
+      unlockLockRef.current = false;
       setUnlocking(false);
     }
   };

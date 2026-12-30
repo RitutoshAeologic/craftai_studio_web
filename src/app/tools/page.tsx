@@ -288,6 +288,8 @@ function ToolsContent() {
     setTabOutputs((prev) => ({ ...prev, [activeTab]: url }));
   };
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const toolExecLockRef = useRef(false);
+  const packExecLockRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -488,7 +490,8 @@ function ToolsContent() {
   /* ── E-Commerce 4-Pack Suite Generator ──────────────────────── */
   const handleGenerateProductPack = async () => {
     if (!requireAuth("use AI tools")) return;
-    if (!sourceImage || isProcessing || isGeneratingPack) return;
+    if (!sourceImage || isProcessing || isGeneratingPack || packExecLockRef.current) return;
+    packExecLockRef.current = true;
     setIsGeneratingPack(true);
     setErrorMessage(null);
 
@@ -524,18 +527,22 @@ function ToolsContent() {
           user?.id || profile.email
         ).catch(() => {});
       }
+      window.dispatchEvent(new Event("craftai_wallet_updated"));
     } catch (err: any) {
       console.error("Product pack failed:", err);
+      window.dispatchEvent(new Event("craftai_wallet_updated"));
       setErrorMessage(toFriendlyErrorMessage(err, "Could not generate product pack right now."));
     } finally {
+      packExecLockRef.current = false;
       setIsGeneratingPack(false);
     }
   };
 
     /* ── Unified Tool Execution Handler ────────────────────────── */
   const handleExecuteActiveTool = async () => {
-    if (!sourceImage || isProcessing) return;
+    if (!sourceImage || isProcessing || toolExecLockRef.current) return;
     if (!requireAuth("use AI tools")) return;
+    toolExecLockRef.current = true;
     setIsProcessing(true);
     setErrorMessage(null);
 
@@ -700,6 +707,7 @@ function ToolsContent() {
       }
     } catch (err: any) {
       console.error("Tool execution error:", err);
+      window.dispatchEvent(new Event("craftai_wallet_updated"));
       setErrorMessage(
         toFriendlyErrorMessage(
           err,
@@ -707,6 +715,7 @@ function ToolsContent() {
         )
       );
     } finally {
+      toolExecLockRef.current = false;
       setIsProcessing(false);
     }
   };

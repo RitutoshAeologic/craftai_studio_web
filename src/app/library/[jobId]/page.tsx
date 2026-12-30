@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -58,6 +58,7 @@ export default function JobDetailPage() {
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const unlockLockRef = useRef(false);
   const [liked, setLiked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [publishSuccess, setPublishSuccess] = useState(false);
@@ -114,7 +115,8 @@ export default function JobDetailPage() {
   };
 
   const handleConfirmPaywall = async () => {
-    if (!job) return;
+    if (!job || unlocking || unlockLockRef.current) return;
+    unlockLockRef.current = true;
     setUnlocking(true);
     try {
       const res = await unlockGenerationDownload(job.id, userKey);
@@ -122,11 +124,14 @@ export default function JobDetailPage() {
         setJob((prev) => (prev ? { ...prev, is_download_unlocked: true } : null));
         triggerLosslessDownload(job.image_url, `craftai-${job.id}-4k.png`);
         setPaywallOpen(false);
-      } else {
+      } else if (res.insufficientCredits) {
         alert("Insufficient credits! Please top up your wallet.");
         router.push("/wallet");
+      } else {
+        alert(res.error || "Could not unlock 4K download right now. Please try again.");
       }
     } finally {
+      unlockLockRef.current = false;
       setUnlocking(false);
     }
   };

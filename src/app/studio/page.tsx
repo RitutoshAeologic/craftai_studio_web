@@ -868,18 +868,10 @@ function StudioContent() {
         quality: model.tier === "premium" ? "premium" : "standard",
       });
 
-      // Deduct wallet credits optimistically only AFTER dispatch successfully resolves
-      try {
-        const stored = localStorage.getItem(`craftai_wallet_${userKey}`);
-        if (stored) {
-          const w = JSON.parse(stored);
-          if (w && typeof w.credits === "number") {
-            const updated = { ...w, credits: Math.max(0, w.credits - creditsCost) };
-            localStorage.setItem(`craftai_wallet_${userKey}`, JSON.stringify(updated));
-            window.dispatchEvent(new Event("craftai_wallet_updated"));
-          }
-        }
-      } catch {}
+      // Refresh live wallet balance only if dispatch succeeded without falling back to synthetic Pollinations URL
+      if (!String(dispatchRes.direct_image_url || "").includes("gen.pollinations.ai")) {
+        window.dispatchEvent(new Event("craftai_wallet_updated"));
+      }
 
       const taskId = dispatchRes.task_id;
       let finalUrl = dispatchRes.direct_image_url;
