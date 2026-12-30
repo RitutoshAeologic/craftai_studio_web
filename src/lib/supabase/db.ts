@@ -1634,11 +1634,25 @@ export async function fetchWallet(userIdentifier?: string): Promise<Wallet> {
 
   if (supabase && effectiveUserId && !effectiveUserId.includes("default") && !effectiveUserId.includes("@")) {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("wallets")
         .select("*")
         .eq("user_id", effectiveUserId)
         .maybeSingle();
+      if (error) {
+        const msg = String(error.message || "").toLowerCase();
+        const code = String((error as { code?: string }).code || "");
+        if (
+          typeof window !== "undefined" &&
+          (code === "401" ||
+            code === "403" ||
+            code === "PGRST301" ||
+            msg.includes("jwt") ||
+            msg.includes("does not exist"))
+        ) {
+          window.dispatchEvent(new CustomEvent("craftai_session_expired"));
+        }
+      }
       if (data) {
         const welcomeCol = Number(data.welcome_credits_balance ?? 0);
         const legacyFreeCol = Number(data.free_daily_balance ?? 0);

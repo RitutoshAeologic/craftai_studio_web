@@ -25,6 +25,7 @@ import {
   type WalletLedgerItem,
 } from "@/lib/supabase/db";
 import { useRazorpayCheckout } from "@/lib/hooks/useRazorpayCheckout";
+import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
@@ -46,7 +47,8 @@ function formatLedgerDate(isoStr: string) {
 }
 
 export default function WalletPage() {
-  const { profile, user } = useUser();
+  const router = useRouter();
+  const { profile, user, loading } = useUser();
   const { colors: S } = useTheme();
   const userKey = user?.id || profile.email || "default";
 
@@ -123,6 +125,27 @@ export default function WalletPage() {
       }
     );
   };
+
+  if (!loading && !user) {
+    return (
+      <div style={{ minHeight: "100%", background: S.background, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
+        <div style={{ maxWidth: "420px", width: "100%", borderRadius: "20px", background: S.surface, border: `1px solid ${S.border}`, padding: "28px", textAlign: "center", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: S.textPrimary }}>Sign in to access Wallet &amp; Credits</h2>
+          <p style={{ margin: 0, fontSize: "13px", color: S.textSecondary, lineHeight: 1.5 }}>
+            View your credit balance, transaction ledger, and top-up packages by signing in.
+          </p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
+            <button type="button" onClick={() => router.push("/")} style={{ flex: 1, padding: "11px 16px", borderRadius: "12px", background: "transparent", border: `1px solid ${S.border}`, color: S.textPrimary, fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+              Explore
+            </button>
+            <button type="button" onClick={() => router.push("/auth/login")} style={{ flex: 1, padding: "11px 16px", borderRadius: "12px", background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 100%)", border: "none", color: "#000000", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
+              Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: "100%", background: S.background, display: "flex", flexDirection: "column", padding: "clamp(16px, 4vw, 36px)" }}>

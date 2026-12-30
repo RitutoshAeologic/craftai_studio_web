@@ -54,7 +54,7 @@ async function fetchWithAuthRetry(
     : { ...headers, ...((init.headers as Record<string, string>) || {}) };
 
   let res = await fetch(url, { ...init, headers: reqHeaders });
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     const refreshedHeaders = await getRequestHeaders(true);
     if (refreshedHeaders.Authorization && refreshedHeaders.Authorization !== headers.Authorization) {
       const retryHeaders: Record<string, string> = isMultipart
@@ -62,7 +62,7 @@ async function fetchWithAuthRetry(
         : { ...refreshedHeaders, ...((init.headers as Record<string, string>) || {}) };
       res = await fetch(url, { ...init, headers: retryHeaders });
     }
-    if (res.status === 401 && reqHeaders.Authorization && typeof window !== "undefined") {
+    if ((res.status === 401 || res.status === 403) && reqHeaders.Authorization && typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("craftai_session_expired"));
     }
   }
@@ -511,11 +511,9 @@ export const toolsApi = {
 
   // 9. Multimodal Aesthetic Vision Scanner
   scanVision: async (imageUrl: string): Promise<VisionScanResponse> => {
-    const headers = await getRequestHeaders();
     const url = `${API_BASE}/vision-scan`;
-    const res = await fetch(url, {
+    const res = await fetchWithAuthRetry(url, {
       method: "POST",
-      headers,
       body: JSON.stringify({ image_url: imageUrl }),
     });
     if (!res.ok) {
@@ -586,7 +584,7 @@ export const toolsApi = {
     const url = `${API_BASE}/prompt-engineering/tools/history?${query.toString()}`;
 
     try {
-      const res = await fetch(url, { headers });
+      const res = await fetchWithAuthRetry(url, { method: "GET" });
       if (res.ok) {
         const rows = (await res.json()) as any[];
         return rows.map((r) => ({
@@ -621,9 +619,8 @@ export const toolsApi = {
     backdrop?: string;
     icon?: string;
   }>> => {
-    const headers = await getRequestHeaders();
     try {
-      const res = await fetch(`${API_BASE}/tools/ai-background/templates`, { headers });
+      const res = await fetchWithAuthRetry(`${API_BASE}/tools/ai-background/templates`, { method: "GET" });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.templates)) {

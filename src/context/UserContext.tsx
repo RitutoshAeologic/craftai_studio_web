@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getFreshAccessToken } from "@/lib/supabase/auth-token";
 import { fetchWallet } from "@/lib/supabase/db";
+import { setAuthToken } from "@/lib/api/toolsApi";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 
@@ -44,6 +45,7 @@ function clearUserScopedStorage() {
       if (!k) continue;
       if (
         k === USER_STORAGE_KEY ||
+        k === "craftai_profile_prefs" ||
         k.startsWith("craftai_db_artworks_") ||
         k === "craftai_db_bookmarks_v1" ||
         k === "craftai_db_generations_v1" ||
@@ -56,6 +58,14 @@ function clearUserScopedStorage() {
       }
     }
     keysToRemove.forEach((k) => localStorage.removeItem(k));
+    try {
+      sessionStorage.removeItem("craftai_pending_remix_photo");
+      sessionStorage.removeItem("craftai_pending_template_title");
+      sessionStorage.removeItem("craftai_pending_facelock");
+    } catch {}
+    try {
+      setAuthToken(undefined);
+    } catch {}
     window.dispatchEvent(new Event("craftai_artworks_updated"));
     window.dispatchEvent(new Event("craftai_generations_updated"));
     window.dispatchEvent(new Event("craftai_wallet_updated"));
@@ -171,12 +181,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     // 3. Listen to live auth state changes (sign in, sign out, token refresh)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
       if (session?.user) {
+        setSessionExpiredNotice(false);
         setUser((prev) => {
           if (prev && prev.id !== session.user.id) {
             clearUserScopedStorage();
           }
           return session.user;
         });
+        setupRealtimeForUser(session.user.id);
         const derived = parseUserToProfile(session.user);
         try {
           const liveWallet = await fetchWallet(session.user.id);
@@ -189,6 +201,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           // Ignore
         }
       } else {
+        if (realtimeChannel) {
+          try {
+            supabase.removeChannel(realtimeChannel);
+          } catch {}
+          realtimeChannel = null;
+        }
         setUser(null);
         setProfile(DEFAULT_PROFILE);
         if (event === "SIGNED_OUT") {
@@ -330,12 +348,31 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setSessionExpiredNotice(true);
     };
 
+    let authChannel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        authChannel = new BroadcastChannel("craftai_auth_sync");
+        authChannel.onmessage = async (ev) => {
+          if (ev?.data?.type === "SESSION_EXPIRED") {
+            await handleSessionExpired();
+          } else if (ev?.data?.type === "SIGNED_OUT") {
+            await supabase.auth.signOut().catch(() => {});
+            clearUserScopedStorage();
+            setUser(null);
+            setProfile(DEFAULT_PROFILE);
+            router.push("/auth/login");
+          }
+        };
+      }
+    } catch {}
+
     window.addEventListener("focus", handleVisibilityOrFocus);
     window.addEventListener("craftai_session_expired", handleSessionExpired);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     return () => {
       subscription?.unsubscribe();
+      authChannel?.close();
       window.removeEventListener("craftai_wallet_updated", handleWalletUpdated);
       window.removeEventListener("focus", handleVisibilityOrFocus);
       window.removeEventListener("craftai_session_expired", handleSessionExpired);
@@ -400,6 +437,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(DEFAULT_PROFILE);
     clearUserScopedStorage();
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel("craftai_auth_sync");
+        ch.postMessage({ type: "SIGNED_OUT" });
+        ch.close();
+      }
+    } catch {}
     router.push("/auth/login");
   };
 

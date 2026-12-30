@@ -28,7 +28,7 @@ import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 export default function ProfilePage() {
   const { colors: S } = useTheme();
   const router = useRouter();
-  const { profile, user, updateProfile, signOut } = useUser();
+  const { profile, user, loading, updateProfile, signOut } = useUser();
   const userKey = user?.id || profile.email || "default";
   const [activeTab, setActiveTab] = useState<"creations" | "favorites" | "settings">("creations");
   const [generations, setGenerations] = useState<Generation[]>([]);
@@ -134,6 +134,36 @@ export default function ProfilePage() {
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
   };
+
+  useEffect(() => {
+    const onSessionExpired = () => {
+      setSignOutOpen(false);
+      setDeleteOpen(false);
+    };
+    window.addEventListener("craftai_session_expired", onSessionExpired);
+    return () => window.removeEventListener("craftai_session_expired", onSessionExpired);
+  }, []);
+
+  if (!loading && !user) {
+    return (
+      <div style={{ minHeight: "100%", background: S.background, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
+        <div style={{ maxWidth: "420px", width: "100%", borderRadius: "20px", background: S.surface, border: `1px solid ${S.border}`, padding: "28px", textAlign: "center", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: S.textPrimary }}>Sign in to view your Profile</h2>
+          <p style={{ margin: 0, fontSize: "13px", color: S.textSecondary, lineHeight: 1.5 }}>
+            Your profile, creations, and account settings require an active CraftAI Studio account.
+          </p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
+            <button type="button" onClick={() => router.push("/")} style={{ flex: 1, padding: "11px 16px", borderRadius: "12px", background: "transparent", border: `1px solid ${S.border}`, color: S.textPrimary, fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+              Explore
+            </button>
+            <button type="button" onClick={() => router.push("/auth/login")} style={{ flex: 1, padding: "11px 16px", borderRadius: "12px", background: "linear-gradient(90deg, #946DF0 0%, #E87DB3 100%)", border: "none", color: "#000000", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
+              Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: "100%", background: S.background, paddingBottom: "60px" }}>

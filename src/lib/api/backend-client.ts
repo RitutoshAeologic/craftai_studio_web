@@ -43,11 +43,24 @@ async function getAuthHeader(forceRefresh = false): Promise<Record<string, strin
  * Normalizes FastAPI error responses into human-readable messages
  */
 export async function parseErrorResponse(res: Response): Promise<string> {
-  if (res.status === 401 && hasActiveAuthToken && typeof window !== "undefined") {
+  if ((res.status === 401 || res.status === 403) && hasActiveAuthToken && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("craftai_session_expired"));
   }
   try {
     const data = await res.json();
+    const msg =
+      data?.message ||
+      (typeof data?.detail === "string" ? data.detail : "") ||
+      "";
+    if (
+      typeof window !== "undefined" &&
+      hasActiveAuthToken &&
+      typeof msg === "string" &&
+      (msg.toLowerCase().includes("account has been deleted") ||
+        msg.toLowerCase().includes("does not exist"))
+    ) {
+      window.dispatchEvent(new CustomEvent("craftai_session_expired"));
+    }
     if (data?.message) return data.message;
     if (Array.isArray(data?.detail) && data.detail.length > 0) {
       return data.detail.map((d: any) => d.msg || JSON.stringify(d)).join(", ");

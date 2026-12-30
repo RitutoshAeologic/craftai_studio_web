@@ -56,6 +56,18 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
   const [toastJob, setToastJob] = useState<ActiveGenerationJob | null>(null);
   const isGenerating = activeJob?.status === "generating";
   const generatingRef = useRef(false);
+  const sessionExpiredRef = useRef(false);
+
+  useEffect(() => {
+    const onSessionExpired = () => {
+      sessionExpiredRef.current = true;
+      generatingRef.current = false;
+      setActiveJob(null);
+      setToastJob(null);
+    };
+    window.addEventListener("craftai_session_expired", onSessionExpired);
+    return () => window.removeEventListener("craftai_session_expired", onSessionExpired);
+  }, []);
 
   // Request browser notification permission
   const requestNotificationPermission = useCallback(async (): Promise<NotificationPermission | null> => {
@@ -118,6 +130,7 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
     }): Promise<string | null> => {
       if (generatingRef.current) return null;
       generatingRef.current = true;
+      sessionExpiredRef.current = false;
       // 1. Proactively request notification permission on generation start
       requestNotificationPermission().catch(() => {});
 
@@ -250,6 +263,9 @@ export function GenerationProvider({ children }: { children: React.ReactNode }) 
 
         return cleanUrl;
       } catch (err: any) {
+        if (sessionExpiredRef.current) {
+          return null;
+        }
         console.error("[GenerationContext] Generation error:", err);
         const failedJob: ActiveGenerationJob = {
           ...newJob,
