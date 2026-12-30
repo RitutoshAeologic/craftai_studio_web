@@ -860,7 +860,7 @@ export default function ProfilePage() {
               Delete Account Permanently?
             </h3>
             <p style={{ margin: "0 0 14px", fontSize: "13px", color: S.textSecondary, lineHeight: 1.5 }}>
-              This will permanently remove your account, wallet credits, collections, and Cloud Library creations. This action cannot be undone.
+              This will permanently remove your account, wallet credits, collections, and Cloud Library creations (welcome credits will not be re-granted if you sign up again with this email). This action cannot be undone.
             </p>
             {deleteError && (
               <p style={{ margin: "0 0 12px", fontSize: "12px", color: "#f87171" }}>
