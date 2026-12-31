@@ -1443,7 +1443,7 @@ export default function ExplorePage() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fill, minmax(195px, 240px))",
                 gap: "16px",
               }}
             >
@@ -1460,9 +1460,10 @@ export default function ExplorePage() {
                       position: "relative",
                       display: "flex",
                       flexDirection: "column",
+                      aspectRatio: "4 / 5",
                     }}
                   >
-                    <div style={{ position: "relative", aspectRatio: "4 / 5", background: S.surfaceLight }}>
+                    <div style={{ position: "relative", flex: 1, width: "100%", height: "100%", background: S.surfaceLight }}>
                       <img
                         src={tpl.preview_image_url}
                         alt={tpl.title}
