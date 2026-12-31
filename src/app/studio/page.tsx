@@ -298,9 +298,10 @@ function StudioContent() {
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [progressMessage, setProgressMessage] = useState<string>("");
   const [isEnhancing, setIsEnhancing] = useState<boolean>(false);
+  const [isScanningVision, setIsScanningVision] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
 
-  const isBusy = generating || imageLoading || isEnhancing || isGlobalGenerating;
+  const isBusy = generating || imageLoading || isEnhancing || isGlobalGenerating || isScanningVision;
 
   // Prompt Formula States (Rule 4 DRM: Clean prompt displayed, armed recipe sent to FLUX)
   const [promptRecipe, setPromptRecipe] = useState(
@@ -695,8 +696,6 @@ function StudioContent() {
       console.warn("Angle photo upload error:", err);
     }
   };
-
-  const [isScanningVision, setIsScanningVision] = useState(false);
 
   const handleScanAesthetic = async () => {
     if (!refImage) return;
@@ -1363,11 +1362,21 @@ function StudioContent() {
                   />
                   <span>Ref Active</span>
                   <button
+                    type="button"
+                    disabled={isBusy}
                     onClick={() => {
+                      if (isBusy) return;
                       setRefImage(null);
                       setIsFaceLockActive(false);
                     }}
-                    style={{ background: "transparent", border: "none", color: S.textMuted, cursor: "pointer", fontSize: "11px" }}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      color: S.textMuted,
+                      cursor: isBusy ? "not-allowed" : "pointer",
+                      opacity: isBusy ? 0.4 : 1,
+                      fontSize: "11px",
+                    }}
                   >
                     ✕
                   </button>
@@ -2299,14 +2308,7 @@ function StudioContent() {
                 }}
               >
                 {isBusy ? (
-                  <>
-                    <div style={{
-                      width: "14px", height: "14px", borderRadius: "50%",
-                      border: `2px solid ${S.textMuted}`, borderTopColor: S.cyan,
-                      animation: "spin 0.8s linear infinite",
-                    }} />
-                    <span>Synthesizing ({progressPercent}%)...</span>
-                  </>
+                  <span>Synthesizing ({progressPercent}%)...</span>
                 ) : (
                   <>
                     <Sparkles size={15} />

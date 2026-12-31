@@ -817,6 +817,7 @@ function ToolsContent() {
 
           <button
             id="btn-open-tool-history"
+            disabled={isProcessing || isGeneratingPack}
             onClick={handleOpenHistory}
             style={{
               display: "flex",
@@ -829,7 +830,8 @@ function ToolsContent() {
               color: S.textPrimary,
               fontSize: "12.5px",
               fontWeight: 600,
-              cursor: "pointer",
+              cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+              opacity: isProcessing || isGeneratingPack ? 0.5 : 1,
             }}
           >
             <History size={15} style={{ color: S.cyan }} />
@@ -846,6 +848,8 @@ function ToolsContent() {
             paddingBottom: "12px",
             marginBottom: "24px",
             overflowX: "auto",
+            pointerEvents: isProcessing || isGeneratingPack ? "none" : "auto",
+            opacity: isProcessing || isGeneratingPack ? 0.55 : 1,
           }}
         >
           <button
@@ -1085,6 +1089,7 @@ function ToolsContent() {
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <button
                       type="button"
+                      disabled={isProcessing || isGeneratingPack}
                       onClick={() => fileInputRef.current?.click()}
                       style={{
                         display: "flex",
@@ -1097,7 +1102,8 @@ function ToolsContent() {
                         color: S.textPrimary,
                         fontSize: "11px",
                         fontWeight: 600,
-                        cursor: "pointer",
+                        cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+                        opacity: isProcessing || isGeneratingPack ? 0.45 : 1,
                       }}
                       title="Replace image for this tool"
                     >
@@ -1106,6 +1112,7 @@ function ToolsContent() {
                     </button>
                     <button
                       type="button"
+                      disabled={isProcessing || isGeneratingPack}
                       onClick={handleRemoveImage}
                       style={{
                         display: "flex",
@@ -1118,7 +1125,8 @@ function ToolsContent() {
                         color: "#f87171",
                         fontSize: "11px",
                         fontWeight: 600,
-                        cursor: "pointer",
+                        cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+                        opacity: isProcessing || isGeneratingPack ? 0.45 : 1,
                       }}
                       title="Remove image from this tool"
                     >
@@ -1617,6 +1625,7 @@ function ToolsContent() {
               {sourceImage && (
                 <button
                   type="button"
+                  disabled={isProcessing || isGeneratingPack}
                   onClick={() => triggerDownload(currentOutput || sourceImage)}
                   style={{
                     display: "flex",
@@ -1630,7 +1639,8 @@ function ToolsContent() {
                     color: S.textPrimary,
                     fontSize: "13px",
                     fontWeight: 600,
-                    cursor: "pointer",
+                    cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+                    opacity: isProcessing || isGeneratingPack ? 0.45 : 1,
                   }}
                 >
                   <Download size={14} />
@@ -1640,6 +1650,7 @@ function ToolsContent() {
 
               <button
                 type="button"
+                disabled={isProcessing || isGeneratingPack}
                 onClick={() => fileInputRef.current?.click()}
                 style={{
                   display: "flex",
@@ -1653,7 +1664,8 @@ function ToolsContent() {
                   color: !sourceImage ? "#ffffff" : S.textPrimary,
                   fontSize: "13px",
                   fontWeight: 600,
-                  cursor: "pointer",
+                  cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+                  opacity: isProcessing || isGeneratingPack ? 0.45 : 1,
                   boxShadow: !sourceImage ? `0 0 14px ${S.primaryGlow}` : "none",
                 }}
               >
@@ -1664,6 +1676,7 @@ function ToolsContent() {
               {sourceImage && (
                 <button
                   type="button"
+                  disabled={isProcessing || isGeneratingPack}
                   onClick={handleRemoveImage}
                   style={{
                     display: "flex",
@@ -1672,12 +1685,13 @@ function ToolsContent() {
                     gap: "6px",
                     padding: "10px 14px",
                     borderRadius: "10px",
+                    cursor: isProcessing || isGeneratingPack ? "not-allowed" : "pointer",
+                    opacity: isProcessing || isGeneratingPack ? 0.45 : 1,
                     background: "rgba(239, 68, 68, 0.08)",
                     border: "1px solid rgba(239, 68, 68, 0.25)",
                     color: "#f87171",
                     fontSize: "13px",
                     fontWeight: 600,
-                    cursor: "pointer",
                   }}
                   title="Remove image from this tool"
                 >

@@ -212,7 +212,9 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
 
   return (
     <div
-      onClick={onClose}
+      onClick={() => {
+        if (!isSubmitting) onClose();
+      }}
       className="responsive-modal-backdrop"
       style={{
         position: 'fixed',
@@ -299,7 +301,11 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
           </div>
 
           <button
-            onClick={onClose}
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => {
+              if (!isSubmitting) onClose();
+            }}
             style={{
               width: '32px',
               height: '32px',
@@ -310,7 +316,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isSubmitting ? 'not-allowed' : 'pointer',
+              opacity: isSubmitting ? 0.4 : 1,
               transition: 'all 0.15s',
             }}
             onMouseEnter={(e) => {
@@ -622,7 +629,9 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => {
+                          if (isSubmitting) return;
                           setUserPhoto(null);
                           startWebcam();
                         }}
@@ -634,7 +643,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                           color: S.textPrimary,
                           fontSize: '11px',
                           fontWeight: 600,
-                          cursor: 'pointer',
+                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                          opacity: isSubmitting ? 0.5 : 1,
                           display: 'flex',
                           alignItems: 'center',
                           gap: '4px',
@@ -645,6 +655,7 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                       </button>
                       <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => fileInputRef.current?.click()}
                         style={{
                           padding: '6px 12px',
@@ -654,7 +665,8 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
                           color: S.textPrimary,
                           fontSize: '11px',
                           fontWeight: 600,
-                          cursor: 'pointer',
+                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                          opacity: isSubmitting ? 0.5 : 1,
                           display: 'flex',
                           alignItems: 'center',
                           gap: '4px',
@@ -817,16 +829,20 @@ export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemi
             >
               <button
                 type="button"
-                onClick={onClose}
+                disabled={isSubmitting}
+                onClick={() => {
+                  if (!isSubmitting) onClose();
+                }}
                 style={{
                   padding: '12px 18px',
                   borderRadius: '10px',
                   background: 'transparent',
                   border: `1px solid ${S.borderLight}`,
                   color: S.textSecondary,
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                  opacity: isSubmitting ? 0.4 : 1,
                   fontSize: '13px',
                   fontWeight: 600,
-                  cursor: 'pointer',
                 }}
               >
                 Cancel

@@ -358,6 +358,8 @@ export default function RemixWorkspace({
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           {onBack && (
             <button
+              type="button"
+              disabled={generating}
               onClick={onBack}
               title="Back to Launchpad"
               style={{
@@ -371,7 +373,8 @@ export default function RemixWorkspace({
                 color: S.textSecondary,
                 fontSize: "12px",
                 fontWeight: 500,
-                cursor: "pointer",
+                cursor: generating ? "not-allowed" : "pointer",
+                opacity: generating ? 0.5 : 1,
                 transition: "all 0.15s",
               }}
               onMouseEnter={(e) => (e.currentTarget as HTMLButtonElement).style.borderColor = "#E87DB3"}
@@ -402,12 +405,13 @@ export default function RemixWorkspace({
           </div>
           <input
             type="range"
+            disabled={generating}
             min="0.1"
             max="0.9"
             step="0.05"
             value={styleWeight}
             onChange={(e) => setStyleWeight(parseFloat(e.target.value))}
-            style={{ width: "90px", accentColor: "#E87DB3", cursor: "pointer" }}
+            style={{ width: "90px", accentColor: "#E87DB3", cursor: generating ? "not-allowed" : "pointer", opacity: generating ? 0.5 : 1 }}
           />
         </div>
       </div>
@@ -768,6 +772,7 @@ export default function RemixWorkspace({
                 <button
                   key={mod}
                   type="button"
+                  disabled={generating}
                   onClick={() => setPromptMod((prev) => `${prev}, ${mod}`)}
                   style={{
                     padding: "4px 10px",
@@ -777,7 +782,8 @@ export default function RemixWorkspace({
                     color: S.textSecondary,
                     fontSize: "11px",
                     fontWeight: 500,
-                    cursor: "pointer",
+                    cursor: generating ? "not-allowed" : "pointer",
+                    opacity: generating ? 0.5 : 1,
                     transition: "all 0.12s",
                   }}
                   onMouseEnter={(e) => {
@@ -799,6 +805,7 @@ export default function RemixWorkspace({
           <div style={{ padding: "12px 18px 16px", borderTop: `1px solid ${S.borderLight}` }}>
             <textarea
               rows={3}
+              disabled={generating}
               value={promptMod}
               onChange={(e) => setPromptMod(e.target.value)}
               onKeyDown={(e) => {

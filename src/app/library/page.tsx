@@ -1022,7 +1022,9 @@ export default function LibraryPage() {
       {/* ══ DOWNLOAD PAYWALL GATE MODAL (Rule 1) ═══════════════ */}
       {paywallModalJob && (
         <div
-          onClick={() => setPaywallModalJob(null)}
+          onClick={() => {
+            if (!unlocking) setPaywallModalJob(null);
+          }}
           style={{
             position: "fixed",
             inset: 0,
@@ -1057,8 +1059,18 @@ export default function LibraryPage() {
                 </h3>
               </div>
               <button
-                onClick={() => setPaywallModalJob(null)}
-                style={{ background: "transparent", border: "none", color: S.textSecondary, cursor: "pointer" }}
+                type="button"
+                disabled={unlocking}
+                onClick={() => {
+                  if (!unlocking) setPaywallModalJob(null);
+                }}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: S.textSecondary,
+                  cursor: unlocking ? "not-allowed" : "pointer",
+                  opacity: unlocking ? 0.4 : 1,
+                }}
               >
                 <X size={18} />
               </button>
@@ -1096,7 +1108,11 @@ export default function LibraryPage() {
 
             <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
               <button
-                onClick={() => setPaywallModalJob(null)}
+                type="button"
+                disabled={unlocking}
+                onClick={() => {
+                  if (!unlocking) setPaywallModalJob(null);
+                }}
                 style={{
                   flex: 1,
                   padding: "10px",
@@ -1106,7 +1122,8 @@ export default function LibraryPage() {
                   color: S.textSecondary,
                   fontSize: "12px",
                   fontWeight: 600,
-                  cursor: "pointer",
+                  cursor: unlocking ? "not-allowed" : "pointer",
+                  opacity: unlocking ? 0.4 : 1,
                 }}
               >
                 Cancel
