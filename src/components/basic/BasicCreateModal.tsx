@@ -422,7 +422,9 @@ export function BasicCreateModal({
         justifyContent: 'center',
         padding: '16px',
       }}
-      onClick={onClose}
+      onClick={() => {
+        if (!isProcessing) onClose();
+      }}
     >
       <div
         style={{
@@ -465,7 +467,9 @@ export function BasicCreateModal({
           >
             <button
               type="button"
+              disabled={isProcessing}
               onClick={() => {
+                if (isProcessing) return;
                 setActiveTab('image');
                 resetOutputs();
               }}
@@ -473,7 +477,8 @@ export function BasicCreateModal({
                 padding: '7px 14px',
                 borderRadius: '9999px',
                 border: 'none',
-                cursor: 'pointer',
+                cursor: isProcessing ? 'not-allowed' : 'pointer',
+                opacity: isProcessing ? 0.5 : 1,
                 fontSize: '12.5px',
                 fontWeight: 600,
                 display: 'inline-flex',
@@ -492,10 +497,10 @@ export function BasicCreateModal({
 
             <button
               type="button"
-              disabled={!hasVideoTemplate}
+              disabled={!hasVideoTemplate || isProcessing}
               title={hasVideoTemplate ? 'Create Video with this template' : 'Video not available for this template'}
               onClick={() => {
-                if (!hasVideoTemplate) return;
+                if (!hasVideoTemplate || isProcessing) return;
                 setActiveTab('video');
                 resetOutputs();
               }}
@@ -503,8 +508,8 @@ export function BasicCreateModal({
                 padding: '7px 14px',
                 borderRadius: '9999px',
                 border: 'none',
-                cursor: hasVideoTemplate ? 'pointer' : 'not-allowed',
-                opacity: hasVideoTemplate ? 1 : 0.45,
+                cursor: !hasVideoTemplate || isProcessing ? 'not-allowed' : 'pointer',
+                opacity: !hasVideoTemplate ? 0.45 : isProcessing ? 0.5 : 1,
                 fontSize: '12.5px',
                 fontWeight: 600,
                 display: 'inline-flex',
@@ -524,7 +529,10 @@ export function BasicCreateModal({
 
           <button
             type="button"
-            onClick={onClose}
+            disabled={isProcessing}
+            onClick={() => {
+              if (!isProcessing) onClose();
+            }}
             aria-label="Close"
             style={{
               width: '34px',
@@ -536,7 +544,8 @@ export function BasicCreateModal({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isProcessing ? 'not-allowed' : 'pointer',
+              opacity: isProcessing ? 0.4 : 1,
             }}
           >
             <X size={16} />
@@ -760,6 +769,7 @@ export function BasicCreateModal({
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
+                  disabled={isProcessing}
                   onClick={() => fileInputRef.current?.click()}
                   style={{
                     flex: 1,
@@ -770,7 +780,8 @@ export function BasicCreateModal({
                     color: S.textPrimary,
                     fontSize: '13px',
                     fontWeight: 600,
-                    cursor: 'pointer',
+                    cursor: isProcessing ? 'not-allowed' : 'pointer',
+                    opacity: isProcessing ? 0.5 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -782,6 +793,7 @@ export function BasicCreateModal({
                 </button>
                 <button
                   type="button"
+                  disabled={isProcessing}
                   onClick={isWebcamActive ? stopWebcam : startWebcam}
                   title="Use Camera"
                   style={{
@@ -793,7 +805,8 @@ export function BasicCreateModal({
                     color: S.textPrimary,
                     fontSize: '13px',
                     fontWeight: 600,
-                    cursor: 'pointer',
+                    cursor: isProcessing ? 'not-allowed' : 'pointer',
+                    opacity: isProcessing ? 0.5 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -806,7 +819,9 @@ export function BasicCreateModal({
                 {photoDataUrl && (
                   <button
                     type="button"
+                    disabled={isProcessing}
                     onClick={() => {
+                      if (isProcessing) return;
                       resetOutputs();
                       setPhotoDataUrl(null);
                       setPhotoFile(null);
@@ -822,7 +837,8 @@ export function BasicCreateModal({
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: 'pointer',
+                      cursor: isProcessing ? 'not-allowed' : 'pointer',
+                      opacity: isProcessing ? 0.4 : 1,
                     }}
                   >
                     <Trash2 size={16} />
@@ -841,6 +857,7 @@ export function BasicCreateModal({
               <input
                 id="basic-overlay-text-input"
                 type="text"
+                disabled={isProcessing}
                 value={overlayText}
                 onChange={(e) => {
                   setOverlayText(e.target.value);
@@ -858,6 +875,7 @@ export function BasicCreateModal({
                   fontSize: '13.5px',
                   outline: 'none',
                   boxSizing: 'border-box',
+                  opacity: isProcessing ? 0.6 : 1,
                 }}
               />
             </div>
@@ -874,13 +892,6 @@ export function BasicCreateModal({
                 }}
               >
                 {error}
-              </div>
-            )}
-
-            {statusNote && (
-              <div style={{ fontSize: '12.5px', color: S.textSecondary, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} />
-                <span>{statusNote}</span>
               </div>
             )}
 
@@ -958,10 +969,7 @@ export function BasicCreateModal({
                 }}
               >
                 {isProcessing ? (
-                  <>
-                    <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                    <span>{activeTab === 'video' ? 'Creating Video...' : 'Creating Image...'}</span>
-                  </>
+                  <span>{activeTab === 'video' ? 'Creating Video...' : 'Creating Image...'}</span>
                 ) : activeTab === 'video' ? (
                   <>
                     <Film size={16} />
