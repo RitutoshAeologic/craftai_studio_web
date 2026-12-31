@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 
 interface DrawerContextType {
@@ -11,6 +11,8 @@ interface DrawerContextType {
   openTrending: () => void;
   closeTrending: () => void;
   toggleTrending: () => void;
+  isGlobalProcessing: boolean;
+  setGlobalProcessing: (busy: boolean) => void;
 }
 
 const DrawerContext = createContext<DrawerContextType>({
@@ -21,12 +23,30 @@ const DrawerContext = createContext<DrawerContextType>({
   openTrending: () => {},
   closeTrending: () => {},
   toggleTrending: () => {},
+  isGlobalProcessing: false,
+  setGlobalProcessing: () => {},
 });
 
 export function DrawerProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(true);
   const [isTrendingOpen, setIsTrendingOpen] = useState(false);
+  const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
+
+  const setGlobalProcessing = useCallback((busy: boolean) => {
+    setIsGlobalProcessing(busy);
+  }, []);
+
+  // Warn before closing/reloading browser tab while an operation is processing
+  useEffect(() => {
+    if (!isGlobalProcessing) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isGlobalProcessing]);
 
   // Auto-close Trending drawer on any route navigation
   useEffect(() => {
@@ -75,6 +95,8 @@ export function DrawerProvider({ children }: { children: React.ReactNode }) {
         openTrending,
         closeTrending,
         toggleTrending,
+        isGlobalProcessing,
+        setGlobalProcessing,
       }}
     >
       {children}

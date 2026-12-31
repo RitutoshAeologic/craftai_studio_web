@@ -16,7 +16,7 @@ export default function TopBar() {
   const router = useRouter();
   const { user, profile, loading, signOut } = useUser();
   const { colors, appMode, setAppMode } = useTheme();
-  const { closeTrending } = useDrawer();
+  const { closeTrending, isGlobalProcessing } = useDrawer();
   const { locale, setLocale, t } = useLocale();
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
@@ -96,7 +96,17 @@ export default function TopBar() {
         </div>
 
         {/* Right Section — Mode + Language + Avatar */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            flexWrap: "wrap",
+            pointerEvents: isGlobalProcessing ? "none" : "auto",
+            opacity: isGlobalProcessing ? 0.45 : 1,
+            transition: "opacity 0.15s ease",
+          }}
+        >
           <button
             type="button"
             id="topbar-mode-toggle-btn"

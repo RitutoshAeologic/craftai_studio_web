@@ -38,6 +38,7 @@ import PromptCopilotModal from "@/components/studio/PromptCopilotModal";
 import { useGeneration } from "@/context/GenerationContext";
 import { saveGeneration, publishArtwork, savePrivateArtwork, fetchWallet } from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
+import { useDrawer } from "@/context/DrawerContext";
 import { useLLMConfig } from "@/context/LLMConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
@@ -302,6 +303,12 @@ function StudioContent() {
   const [generationError, setGenerationError] = useState<string | null>(null);
 
   const isBusy = generating || imageLoading || isEnhancing || isGlobalGenerating || isScanningVision;
+  const { setGlobalProcessing } = useDrawer();
+
+  useEffect(() => {
+    setGlobalProcessing(isBusy);
+    return () => setGlobalProcessing(false);
+  }, [isBusy, setGlobalProcessing]);
 
   // Prompt Formula States (Rule 4 DRM: Clean prompt displayed, armed recipe sent to FLUX)
   const [promptRecipe, setPromptRecipe] = useState(

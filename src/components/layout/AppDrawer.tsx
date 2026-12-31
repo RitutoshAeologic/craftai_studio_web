@@ -30,6 +30,7 @@ import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function AppDrawer() {
   const { t } = useLocale();
+  const { isGlobalProcessing } = useDrawer();
   const { profile, user, loading, signOut } = useUser();
   const { colors, appMode } = useTheme();
   const { openTrending, isTrendingOpen } = useDrawer();
@@ -91,6 +92,9 @@ export default function AppDrawer() {
         overflow: "hidden",
         userSelect: "none",
         boxSizing: "border-box",
+        pointerEvents: isGlobalProcessing ? "none" : "auto",
+        opacity: isGlobalProcessing ? 0.45 : 1,
+        transition: "opacity 0.15s ease",
       }}
     >
       {/* ── Top Header / Logo ──────────────────────────────── */}

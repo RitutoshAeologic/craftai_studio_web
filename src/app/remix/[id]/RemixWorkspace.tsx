@@ -17,6 +17,7 @@ import { stripWatermark } from "@/lib/api/generate";
 import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGenerationProgress, uploadReferenceDataUri } from "@/lib/api/backend-client";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useDrawer } from "@/context/DrawerContext";
 import { safeUUID } from "@/lib/utils/uuid";
 import { GuestAuthGateModal, useGuestAuthGate } from "@/components/auth/GuestAuthGate";
 import { toFriendlyErrorMessage } from "@/lib/utils/friendlyError";
@@ -58,6 +59,12 @@ export default function RemixWorkspace({
   );
   const [styleWeight, setStyleWeight] = useState(0.55);
   const [generating, setGenerating] = useState(false);
+  const { setGlobalProcessing } = useDrawer();
+
+  useEffect(() => {
+    setGlobalProcessing(generating);
+    return () => setGlobalProcessing(false);
+  }, [generating, setGlobalProcessing]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [turnCount, setTurnCount] = useState(0);
   const [quickChips, setQuickChips] = useState<string[]>(QUICK_MODS);

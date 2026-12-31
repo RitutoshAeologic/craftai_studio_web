@@ -37,7 +37,7 @@ const MAIN_NAV_ITEMS: NavDockItem[] = [
 export default function BottomNavDock() {
   const pathname = usePathname();
   const { colors, appMode } = useTheme();
-  const { openTrending } = useDrawer();
+  const { openTrending, isGlobalProcessing } = useDrawer();
   const { t } = useLocale();
   const localizedNavItems: NavDockItem[] = [
     { id: 'home', label: t('home'), href: '/', icon: NavHomeIcon },
@@ -79,7 +79,9 @@ export default function BottomNavDock() {
         alignItems: 'center',
         gap: '12px',
         userSelect: 'none',
-        pointerEvents: 'auto',
+        pointerEvents: isGlobalProcessing ? 'none' : 'auto',
+        opacity: isGlobalProcessing ? 0.45 : 1,
+        transition: 'opacity 0.15s ease',
       }}
     >
       {/* ── 1. Main Navigation Container (Home, Explore, Favorites, Tools, History) ── */}

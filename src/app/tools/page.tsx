@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { RelightPresetId } from "@/lib/utils/image-processing";
 import { useUser } from "@/context/UserContext";
+import { useDrawer } from "@/context/DrawerContext";
 import { toolsApi, type ToolHistoryItem, type BaseToolResponse } from "@/lib/api/toolsApi";
 import { ToolHistoryModal } from "@/components/tools/ToolHistoryModal";
 import { MagicObjectEraser } from "@/components/tools/MagicObjectEraser";
@@ -225,6 +226,7 @@ function OpticalLightingOverlay({
 function ToolsContent() {
   const router = useRouter();
   const { colors: S } = useTheme();
+  const { setGlobalProcessing } = useDrawer();
   const searchParams = useSearchParams();
   const queryImage = searchParams.get("image");
   const queryAction = searchParams.get("action");
@@ -341,6 +343,12 @@ function ToolsContent() {
   // Product Pack State (4-Pack Listing Suite)
   const [productPackResult, setProductPackResult] = useState<ProductPackResponse | null>(null);
   const [isGeneratingPack, setIsGeneratingPack] = useState<boolean>(false);
+
+  useEffect(() => {
+    const busy = isProcessing || isGeneratingPack;
+    setGlobalProcessing(busy);
+    return () => setGlobalProcessing(false);
+  }, [isProcessing, isGeneratingPack, setGlobalProcessing]);
 
   // Marketing Poster Extra States
   const [posterSubtext, setPosterSubtext] = useState<string>("");

@@ -21,6 +21,7 @@ import { toolsApi } from '@/lib/api/toolsApi';
 import { saveGeneration } from '@/lib/supabase/db';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDrawer } from '@/context/DrawerContext';
 import { ThemeLoader } from '@/components/ui/ThemeLoader';
 import { toFriendlyErrorMessage } from '@/lib/utils/friendlyError';
 import { GuestAuthGateModal, useGuestAuthGate } from '@/components/auth/GuestAuthGate';
@@ -49,6 +50,12 @@ export function BasicCreateModal({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [overlayText, setOverlayText] = useState<string>(template.default_overlay_text || '');
   const [isProcessing, setIsProcessing] = useState(false);
+  const { setGlobalProcessing } = useDrawer();
+
+  useEffect(() => {
+    setGlobalProcessing(isProcessing);
+    return () => setGlobalProcessing(false);
+  }, [isProcessing, setGlobalProcessing]);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 

@@ -29,13 +29,18 @@ interface TemplatePhotoRemixModalProps {
 export function TemplatePhotoRemixModal({ template, onClose }: TemplatePhotoRemixModalProps) {
   const router = useRouter();
   const { colors: S } = useTheme();
-  const { closeTrending } = useDrawer();
+  const { closeTrending, setGlobalProcessing } = useDrawer();
 
   const [userPhoto, setUserPhoto] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string>('');
   const [isWebcamActive, setIsWebcamActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setGlobalProcessing(isSubmitting);
+    return () => setGlobalProcessing(false);
+  }, [isSubmitting, setGlobalProcessing]);
   const [dragActive, setDragActive] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
