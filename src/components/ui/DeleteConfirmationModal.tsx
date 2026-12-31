@@ -2,6 +2,7 @@
 
 import React from "react";
 import { AlertTriangle, Trash2, X } from "lucide-react";
+import { useTheme } from "@/context/ThemeContext";
 
 export interface DeleteConfirmationModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export function DeleteConfirmationModal({
   description,
   isDeleting = false,
 }: DeleteConfirmationModalProps) {
+  const { colors: S } = useTheme();
   if (!isOpen) return null;
 
   const displaySubtitle =
@@ -31,35 +33,55 @@ export function DeleteConfirmationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#0E0E0E] border border-[#2E2E3E] rounded-2xl p-6 shadow-2xl relative overflow-hidden"
+        className="w-full max-w-md rounded-2xl p-6 shadow-2xl relative overflow-hidden"
+        style={{
+          background: S.surface,
+          border: `1px solid ${S.border}`,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
           disabled={isDeleting}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
+          style={{
+            background: S.surfaceLight,
+            color: S.textMuted,
+            border: `1px solid ${S.border}`,
+          }}
+          className="absolute top-4 right-4 p-1.5 rounded-full transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Header with Warning Icon */}
         <div className="flex items-center gap-3.5 mb-3">
-          <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 shrink-0">
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            style={{
+              background: `${S.accentError}18`,
+              border: `1px solid ${S.accentError}40`,
+              color: S.accentError,
+            }}
+          >
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white m-0">{title}</h3>
-            <p className="text-xs text-red-400/80 font-medium m-0">Permanent destructive action</p>
+            <h3 className="text-base font-bold m-0" style={{ color: S.textPrimary }}>
+              {title}
+            </h3>
+            <p className="text-xs font-medium m-0" style={{ color: S.accentError }}>
+              Permanent destructive action
+            </p>
           </div>
         </div>
 
         {/* Subtitle */}
-        <p className="text-xs text-slate-300 leading-relaxed mb-6 mt-1">
+        <p className="text-xs leading-relaxed mb-6 mt-1" style={{ color: S.textSecondary }}>
           {displaySubtitle}
         </p>
 
@@ -69,7 +91,12 @@ export function DeleteConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-[#2E2E3E] transition-all cursor-pointer"
+            style={{
+              background: S.surfaceLight,
+              color: S.textPrimary,
+              border: `1px solid ${S.border}`,
+            }}
+            className="px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
           >
             Cancel
           </button>
@@ -77,11 +104,16 @@ export function DeleteConfirmationModal({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500 active:bg-red-700 shadow-lg shadow-red-600/30 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            style={{
+              background: S.accentError,
+              color: "#000000",
+              border: "none",
+            }}
+            className="px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             {isDeleting ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                 <span>Deleting...</span>
               </>
             ) : (

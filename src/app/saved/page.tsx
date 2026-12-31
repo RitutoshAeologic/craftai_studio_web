@@ -18,6 +18,7 @@ import {
   type Generation,
 } from "@/lib/supabase/db";
 import { useUser } from "@/context/UserContext";
+import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import { useTheme } from "@/context/ThemeContext";
 import { theme } from "@/lib/theme/themeGuard";
 
@@ -55,17 +56,27 @@ export default function SavedGalleryPage() {
     };
   }, [userKey]);
 
+  const [confirmRemoveItem, setConfirmRemoveItem] = useState<Generation | null>(null);
+  const [isRemovingItem, setIsRemovingItem] = useState(false);
+  const [removedToast, setRemovedToast] = useState<string | null>(null);
+
   const handleRemove = async (item: Generation) => {
     const key = item.id || item.image_url;
     if (!key || removingIdsRef.current.has(key)) return;
     removingIdsRef.current.add(key);
+    setIsRemovingItem(true);
     try {
       await removePrivateArtwork(key, user?.id);
       setSavedItems((prev) => prev.filter((i) => i.id !== item.id && i.image_url !== item.image_url));
+      window.dispatchEvent(new Event("craftai_bookmarks_updated"));
+      setConfirmRemoveItem(null);
+      setRemovedToast("Removed from Saved");
+      setTimeout(() => setRemovedToast(null), 3000);
     } catch (err) {
       console.warn("[Saved] Failed to remove bookmark:", err);
     } finally {
       removingIdsRef.current.delete(key);
+      setIsRemovingItem(false);
     }
   };
 
@@ -307,7 +318,7 @@ export default function SavedGalleryPage() {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleRemove(item);
+                  setConfirmRemoveItem(item);
                 }}
                 title="Remove from Saved Gallery"
                 style={{
@@ -395,6 +406,39 @@ export default function SavedGalleryPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      <DeleteConfirmationModal
+        isOpen={Boolean(confirmRemoveItem)}
+        onClose={() => !isRemovingItem && setConfirmRemoveItem(null)}
+        onConfirm={() => {
+          if (confirmRemoveItem) void handleRemove(confirmRemoveItem);
+        }}
+        title="Remove from Saved?"
+        subtitle="This will remove this artwork from your Saved collection."
+        isDeleting={isRemovingItem}
+      />
+
+      {removedToast && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: "96px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            padding: "10px 18px",
+            borderRadius: "9999px",
+            background: S.surface,
+            border: `1px solid ${S.border}`,
+            color: S.textPrimary,
+            fontSize: "13px",
+            fontWeight: 600,
+            boxShadow: "0 12px 32px rgba(0,0,0,0.4)",
+            zIndex: 80,
+          }}
+        >
+          {removedToast}
         </div>
       )}
     </div>

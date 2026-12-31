@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { saveGeneration } from "@/lib/supabase/db";
 import { stripWatermark } from "@/lib/api/generate";
-import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGenerationProgress } from "@/lib/api/backend-client";
+import { initRemixSession, sendRemixChat, dispatchGeneration, subscribeGenerationProgress, uploadReferenceDataUri } from "@/lib/api/backend-client";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { safeUUID } from "@/lib/utils/uuid";
@@ -242,11 +242,25 @@ export default function RemixWorkspace({
         }
       }
 
+      // Upload user reference photo if it's a data: URI or reuse https URL
+      let uploadedRefUrl: string | null = null;
+      if (currentImgUrl) {
+        if (/^https?:\/\//i.test(currentImgUrl)) {
+          uploadedRefUrl = currentImgUrl;
+        } else if (currentImgUrl.startsWith("data:")) {
+          try {
+            uploadedRefUrl = await uploadReferenceDataUri(currentImgUrl, "remix_reference.jpg");
+          } catch {
+            uploadedRefUrl = null;
+          }
+        }
+      }
+
       // Generate remix artwork via backend (never silently fall back to broken Pollinations URLs)
       let finalUrl = "";
       const dispatchRes = await dispatchGeneration({
         prompt: `${refinedPrompt}, style weight ${styleWeight}`,
-        face_reference_urls: null, // Avoid passing general scene/cyberpunk artworks to face_reference_urls (§8.4)
+        face_reference_urls: uploadedRefUrl ? [uploadedRefUrl] : null,
         remixed_from_prompt_id: remixedFromPromptId || null, // Auto-triggers 1.60 Credit royalty to original author (§8.3)
         model: "auto",
         width: 1024,

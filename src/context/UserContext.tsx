@@ -403,6 +403,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    clearUserScopedStorage();
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel("craftai_auth_sync");
+        ch.postMessage({ type: "SIGNED_OUT" });
+        ch.close();
+      }
+    } catch {}
+    router.replace("/auth/login");
     try {
       const supabase = createClient();
       let token: string | undefined;
@@ -436,15 +445,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     setProfile(DEFAULT_PROFILE);
-    clearUserScopedStorage();
-    try {
-      if (typeof BroadcastChannel !== "undefined") {
-        const ch = new BroadcastChannel("craftai_auth_sync");
-        ch.postMessage({ type: "SIGNED_OUT" });
-        ch.close();
-      }
-    } catch {}
-    router.push("/auth/login");
   };
 
   return (

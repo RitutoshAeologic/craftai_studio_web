@@ -396,11 +396,11 @@ export default function RegisterPage() {
             />
             <label htmlFor="reg-terms" className="text-xs leading-relaxed" style={{ color: colors.textSecondary }}>
               I agree to the{" "}
-              <Link href="/landing" className="underline" style={{ color: colors.primary }}>
+              <Link href="/legal/terms" className="underline" style={{ color: colors.primary }}>
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/landing" className="underline" style={{ color: colors.primary }}>
+              <Link href="/privacy-policy" className="underline" style={{ color: colors.primary }}>
                 Privacy Policy
               </Link>
             </label>

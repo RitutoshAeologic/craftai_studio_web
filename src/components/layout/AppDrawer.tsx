@@ -25,9 +25,11 @@ import {
 } from "@/components/ui/DesignerIcons";
 import { fetchWallet } from "@/lib/supabase/db";
 import { useTheme } from "@/context/ThemeContext";
+import { useLocale } from "@/context/LocaleContext";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 
 export default function AppDrawer() {
+  const { t } = useLocale();
   const { profile, user, loading, signOut } = useUser();
   const { colors, appMode } = useTheme();
   const { openTrending, isTrendingOpen } = useDrawer();
@@ -53,11 +55,11 @@ export default function AppDrawer() {
   }, [userKey]);
 
   const allNavItems = [
-    { href: "/explore", label: "Explore Community", icon: NavExploreIcon },
-    { href: "/library", label: "Library & Saved", icon: NavLibraryIcon },
-    { href: "/tools", label: "Creative Tools", icon: NavToolsIcon },
-    { href: "/wallet", label: `Credits & Wallet (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: NavWalletIcon },
-    { href: "/remix", label: "Remix Lab", icon: NavRemixIcon },
+    { href: "/explore", label: t("exploreCommunity"), icon: NavExploreIcon },
+    { href: "/library", label: t("libraryAndSaved"), icon: NavLibraryIcon },
+    { href: "/tools", label: t("creativeTools"), icon: NavToolsIcon },
+    { href: "/wallet", label: `${t("wallet")} (${walletCredits !== null ? `${walletCredits} Cr` : "—"})`, icon: NavWalletIcon },
+    { href: "/remix", label: t("remixLab"), icon: NavRemixIcon },
   ];
 
   const navItems =

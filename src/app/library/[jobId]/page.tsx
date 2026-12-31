@@ -440,7 +440,7 @@ export default function JobDetailPage() {
                 }}
               >
                 {copied ? <Check size={14} style={{ color: S.success }} /> : <Copy size={14} />}
-                <span>{copied ? "Copied!" : "Copy"}</span>
+                <span>{copied ? "Prompt copied" : "Copy"}</span>
               </button>
             )}
           </div>

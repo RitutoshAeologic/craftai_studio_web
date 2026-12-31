@@ -1,10 +1,9 @@
 'use client'
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogIn, LogOut, CheckCircle2 } from "lucide-react";
-import { NavBellIcon } from "@/components/ui/DesignerIcons";
+import { LogIn, LogOut, ChevronDown, Check } from "lucide-react";
 import { useUser } from "@/context/UserContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useDrawer } from "@/context/DrawerContext";
@@ -18,20 +17,39 @@ export default function TopBar() {
   const { user, profile, loading, signOut } = useUser();
   const { colors, appMode, setAppMode } = useTheme();
   const { closeTrending } = useDrawer();
-  const { locale, setLocale } = useLocale();
-  const [notifOpen, setNotifOpen] = useState(false);
+  const { locale, setLocale, t } = useLocale();
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
 
+  useEffect(() => {
+    if (!langOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLangOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [langOpen]);
+
   const getPageTitle = () => {
-    if (pathname === "/") return "AI Chat Workspace";
-    if (pathname.startsWith("/studio")) return "Creation Studio";
-    if (pathname.startsWith("/explore")) return "Explore Gallery";
-    if (pathname.startsWith("/remix")) return "Remix Lab";
-    if (pathname.startsWith("/library")) return "Cloud Library";
-    if (pathname.startsWith("/saved")) return "Saved Artworks";
-    if (pathname.startsWith("/tools")) return "AI Tools";
-    if (pathname.startsWith("/wallet")) return "Credits & Wallet";
-    if (pathname.startsWith("/profile")) return "Creator Profile";
+    if (pathname === "/") return t("home");
+    if (pathname.startsWith("/studio")) return t("studio");
+    if (pathname.startsWith("/explore")) return t("exploreCommunity");
+    if (pathname.startsWith("/remix")) return t("remixLab");
+    if (pathname.startsWith("/library")) return t("libraryAndSaved");
+    if (pathname.startsWith("/saved")) return t("saved");
+    if (pathname.startsWith("/tools")) return t("creativeTools");
+    if (pathname.startsWith("/wallet")) return t("wallet");
+    if (pathname.startsWith("/profile")) return t("profile");
     if (pathname.startsWith("/landing")) return "CraftAI Studio";
     return "CraftAI Studio";
   };
@@ -77,67 +95,8 @@ export default function TopBar() {
           </div>
         </div>
 
-        {/* Right Section — Bell + Mode + Language + Avatar */}
+        {/* Right Section — Mode + Language + Avatar */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-
-          <div style={{ position: "relative" }}>
-            <button
-              type="button"
-              onClick={() => setNotifOpen((prev) => !prev)}
-              title="Notifications"
-              aria-expanded={notifOpen}
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "14px",
-                background: notifOpen ? colors.surfaceLight : "transparent",
-                border: `1px solid ${notifOpen ? colors.primary : "transparent"}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                color: notifOpen ? colors.primary : colors.textMuted,
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.color = colors.textPrimary;
-                (e.currentTarget as HTMLButtonElement).style.borderColor = colors.border;
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.color = notifOpen ? colors.primary : colors.textMuted;
-                (e.currentTarget as HTMLButtonElement).style.borderColor = notifOpen ? colors.primary : "transparent";
-              }}
-            >
-              <NavBellIcon size={18} />
-            </button>
-            {notifOpen && (
-              <div
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  top: "42px",
-                  width: "250px",
-                  padding: "12px 14px",
-                  borderRadius: "12px",
-                  background: colors.surface,
-                  border: `1px solid ${colors.border}`,
-                  boxShadow: "0 12px 32px rgba(0,0,0,0.25)",
-                  zIndex: 60,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                  <CheckCircle2 size={14} style={{ color: colors.success }} />
-                  <span style={{ fontSize: "12px", fontWeight: 700, color: colors.textPrimary }}>
-                    Notifications
-                  </span>
-                </div>
-                <p style={{ margin: 0, fontSize: "11.5px", color: colors.textSecondary, lineHeight: 1.4 }}>
-                  All caught up! Generation updates appear automatically when tasks finish.
-                </p>
-              </div>
-            )}
-          </div>
-
           <button
             type="button"
             id="topbar-mode-toggle-btn"
@@ -160,31 +119,97 @@ export default function TopBar() {
               cursor: "pointer",
             }}
           >
-            {appMode === "pro" ? "Pro Mode" : "Basic Mode"}
+            {appMode === "pro" ? t("proMode") : t("basicMode")}
           </button>
 
-          <select
-            aria-label="Language"
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as AppLocale)}
-            style={{
-              height: "32px",
-              padding: "0 10px",
-              borderRadius: "9999px",
-              background: colors.surfaceLight,
-              border: `1px solid ${colors.border}`,
-              color: colors.textPrimary,
-              fontSize: "12px",
-              fontWeight: 500,
-              cursor: "pointer",
-            }}
-          >
-            {(Object.keys(LOCALE_LABELS) as AppLocale[]).map((code) => (
-              <option key={code} value={code} style={{ background: "#141418", color: "#fff" }}>
-                {LOCALE_LABELS[code]}
-              </option>
-            ))}
-          </select>
+          <div ref={langRef} style={{ position: "relative" }}>
+            <button
+              type="button"
+              aria-label="Language"
+              aria-expanded={langOpen}
+              onClick={() => setLangOpen((prev) => !prev)}
+              style={{
+                height: "32px",
+                padding: "0 10px 0 12px",
+                borderRadius: "9999px",
+                background: colors.surfaceLight,
+                border: `1px solid ${langOpen ? colors.primary : colors.border}`,
+                color: colors.textPrimary,
+                fontSize: "12px",
+                fontWeight: 600,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <span>{LOCALE_LABELS[locale]}</span>
+              <ChevronDown
+                size={13}
+                style={{
+                  color: colors.textMuted,
+                  transform: langOpen ? "rotate(180deg)" : "none",
+                  transition: "transform 0.15s ease",
+                }}
+              />
+            </button>
+
+            {langOpen && (
+              <div
+                role="listbox"
+                aria-label="Select Language"
+                style={{
+                  position: "absolute",
+                  right: 0,
+                  top: "38px",
+                  minWidth: "130px",
+                  padding: "4px",
+                  borderRadius: "12px",
+                  background: colors.surface,
+                  border: `1px solid ${colors.border}`,
+                  boxShadow: "0 12px 32px rgba(0,0,0,0.35)",
+                  zIndex: 70,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "2px",
+                }}
+              >
+                {(Object.keys(LOCALE_LABELS) as AppLocale[]).map((code) => {
+                  const active = code === locale;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setLocale(code);
+                        setLangOpen(false);
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "7px 10px",
+                        borderRadius: "8px",
+                        border: "none",
+                        background: active ? `${colors.primary}22` : "transparent",
+                        color: active ? colors.primary : colors.textPrimary,
+                        fontSize: "12px",
+                        fontWeight: active ? 600 : 500,
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        textAlign: "left",
+                      }}
+                    >
+                      <span>{LOCALE_LABELS[code]}</span>
+                      {active && <Check size={13} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {user ? (
             <>
@@ -262,7 +287,7 @@ export default function TopBar() {
                 }}
               >
                 <LogOut size={14} />
-                <span className="topbar-signout-label">Sign Out</span>
+                <span className="topbar-signout-label">{t("signOut")}</span>
               </button>
             </>
           ) : !loading ? (
@@ -286,7 +311,7 @@ export default function TopBar() {
               }}
             >
               <LogIn size={14} />
-              <span>Sign In</span>
+              <span>{t("signIn")}</span>
             </Link>
           ) : null}
         </div>

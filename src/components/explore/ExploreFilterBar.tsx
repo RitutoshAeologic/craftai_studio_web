@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Search, X, ChevronDown } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Search, X, ChevronDown, Check } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 
 export interface ExploreFilterBarProps {
@@ -59,7 +59,7 @@ export function ExploreFilterBar({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search prompts, artists, styles..."
           style={{ color: colors.textPrimary }}
-          className="w-full bg-transparent text-sm placeholder:opacity-60 focus:outline-none"
+          className="w-full bg-transparent text-sm placeholder:text-[#94a3b8] placeholder:opacity-100 focus:outline-none"
         />
         {searchQuery.trim().length > 0 && (
           <button
@@ -103,90 +103,151 @@ export function ExploreFilterBar({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        {/* Dropdown 1: Categories */}
-        <div className="relative">
-          <select
-            value={selectedCategory}
-            onChange={(e) => onSelectCategory(e.target.value)}
-            style={{
-              background: colors.surfaceLight,
-              borderColor: selectedCategory && selectedCategory.toLowerCase() !== "all" ? colors.primary : colors.borderLight,
-              color: selectedCategory && selectedCategory.toLowerCase() !== "all" ? colors.primary : colors.textSecondary,
-            }}
-            className="w-full h-10 pl-3.5 pr-8 text-xs font-semibold rounded-full border transition-all appearance-none cursor-pointer"
-          >
-            {categories.map((cat) => (
-              <option
-                key={cat}
-                value={cat}
-                style={{
-                  background: colors.surface,
-                  color: colors.textPrimary,
-                }}
-              >
-                {cat.toLowerCase() === "all" ? "Categories (All)" : cat}
-              </option>
-            ))}
-          </select>
-          <ChevronDown style={{ color: colors.textMuted }} className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
-
-        {/* Dropdown 2: Models */}
-        <div className="relative">
-          <select
-            value={selectedModel}
-            onChange={(e) => onSelectModel(e.target.value)}
-            style={{
-              background: colors.surfaceLight,
-              borderColor: selectedModel && selectedModel !== "All Models" ? colors.primary : colors.borderLight,
-              color: selectedModel && selectedModel !== "All Models" ? colors.primary : colors.textSecondary,
-            }}
-            className="w-full h-10 pl-3.5 pr-8 text-xs font-semibold rounded-full border transition-all appearance-none cursor-pointer"
-          >
-            {models.map((mod) => (
-              <option
-                key={mod}
-                value={mod}
-                style={{
-                  background: colors.surface,
-                  color: colors.textPrimary,
-                }}
-              >
-                {mod === "All Models" ? "Models (All)" : mod}
-              </option>
-            ))}
-          </select>
-          <ChevronDown style={{ color: colors.textMuted }} className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
-
-        {/* Dropdown 3: Aspect Ratio */}
-        <div className="relative">
-          <select
-            value={selectedAspectRatio}
-            onChange={(e) => onSelectAspectRatio(e.target.value)}
-            style={{
-              background: colors.surfaceLight,
-              borderColor: selectedAspectRatio && selectedAspectRatio !== "All" && selectedAspectRatio !== "All Ratios" ? colors.primary : colors.borderLight,
-              color: selectedAspectRatio && selectedAspectRatio !== "All" && selectedAspectRatio !== "All Ratios" ? colors.primary : colors.textSecondary,
-            }}
-            className="w-full h-10 pl-3.5 pr-8 text-xs font-semibold rounded-full border transition-all appearance-none cursor-pointer"
-          >
-            {aspectRatios.map((ratio) => (
-              <option
-                key={ratio}
-                value={ratio}
-                style={{
-                  background: colors.surface,
-                  color: colors.textPrimary,
-                }}
-              >
-                {ratio === "All" || ratio === "All Ratios" ? "Aspect Ratio (All)" : ratio}
-              </option>
-            ))}
-          </select>
-          <ChevronDown style={{ color: colors.textMuted }} className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
+        <FilterSelect
+          options={categories.map((cat) => ({
+            value: cat,
+            label: cat.toLowerCase() === "all" ? "Categories (All)" : cat,
+          }))}
+          value={selectedCategory}
+          isActive={Boolean(selectedCategory && selectedCategory.toLowerCase() !== "all")}
+          onChange={onSelectCategory}
+          colors={colors}
+        />
+        <FilterSelect
+          options={models.map((mod) => ({
+            value: mod,
+            label: mod === "All Models" ? "Models (All)" : mod,
+          }))}
+          value={selectedModel}
+          isActive={Boolean(selectedModel && selectedModel !== "All Models")}
+          onChange={onSelectModel}
+          colors={colors}
+        />
+        <FilterSelect
+          options={aspectRatios.map((ratio) => ({
+            value: ratio,
+            label: ratio === "All" || ratio === "All Ratios" ? "Aspect Ratio (All)" : ratio,
+          }))}
+          value={selectedAspectRatio}
+          isActive={Boolean(selectedAspectRatio && selectedAspectRatio !== "All" && selectedAspectRatio !== "All Ratios")}
+          onChange={onSelectAspectRatio}
+          colors={colors}
+        />
       </div>
+    </div>
+  );
+}
+
+function FilterSelect({
+  options,
+  value,
+  isActive,
+  onChange,
+  colors,
+}: {
+  options: Array<{ value: string; label: string }>;
+  value: string;
+  isActive: boolean;
+  onChange: (val: string) => void;
+  colors: ReturnType<typeof useTheme>["colors"];
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [open]);
+
+  const currentLabel = options.find((o) => o.value === value)?.label ?? value;
+
+  return (
+    <div ref={ref} className="relative w-full">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        style={{
+          background: colors.surfaceLight,
+          borderColor: open || isActive ? colors.primary : colors.borderLight,
+          color: isActive ? colors.primary : colors.textSecondary,
+        }}
+        className="w-full h-10 pl-3.5 pr-3 text-xs font-semibold rounded-full border transition-all flex items-center justify-between cursor-pointer"
+      >
+        <span className="truncate">{currentLabel}</span>
+        <ChevronDown
+          style={{
+            color: colors.textMuted,
+            transform: open ? "rotate(180deg)" : "none",
+            transition: "transform 0.15s ease",
+          }}
+          className="w-3.5 h-3.5 shrink-0 ml-2"
+        />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: "calc(100% + 6px)",
+            maxHeight: "240px",
+            overflowY: "auto",
+            background: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: "12px",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.35)",
+            padding: "4px",
+            zIndex: 60,
+          }}
+        >
+          {options.map((opt) => {
+            const selected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "8px 10px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: selected ? `${colors.primary}22` : "transparent",
+                  color: selected ? colors.primary : colors.textPrimary,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  textAlign: "left",
+                }}
+              >
+                <span className="truncate">{opt.label}</span>
+                {selected && <Check className="w-3.5 h-3.5 shrink-0 ml-2" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

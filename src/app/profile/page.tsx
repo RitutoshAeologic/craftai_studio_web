@@ -166,7 +166,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div style={{ minHeight: "100%", background: S.background, paddingBottom: "60px" }}>
+    <div style={{ minHeight: "100%", background: S.background, paddingBottom: "110px" }}>
       {/* ── Top Cover Banner ────────────────────────────────── */}
       <div
         style={{
@@ -811,10 +811,10 @@ export default function ProfilePage() {
                   gap: "8px",
                   width: "100%",
                   padding: "12px",
-                  borderRadius: "10px",
-                  background: "rgba(239, 68, 68, 0.12)",
-                  border: "1px solid rgba(239, 68, 68, 0.35)",
-                  color: "#f87171",
+                  borderRadius: "9999px",
+                  background: S.surfaceLight,
+                  border: `1px solid ${S.border}`,
+                  color: S.textPrimary,
                   fontSize: "13px",
                   fontWeight: 700,
                   cursor: "pointer",
@@ -837,11 +837,11 @@ export default function ProfilePage() {
                   gap: "8px",
                   width: "100%",
                   marginTop: "10px",
-                  padding: "10px",
-                  borderRadius: "10px",
-                  background: "transparent",
-                  border: "1px solid rgba(239, 68, 68, 0.25)",
-                  color: "#fca5a5",
+                  padding: "11px",
+                  borderRadius: "9999px",
+                  background: `${S.accentError}14`,
+                  border: `1px solid ${S.accentError}45`,
+                  color: S.accentError,
                   fontSize: "12px",
                   fontWeight: 600,
                   cursor: "pointer",

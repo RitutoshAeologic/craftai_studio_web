@@ -335,6 +335,7 @@ export default function LibraryPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search creations..."
+            className="placeholder:text-[#94a3b8] placeholder:opacity-100"
             style={{
               width: "100%",
               padding: "7px 12px 7px 34px",

@@ -1327,6 +1327,7 @@ export default function ExplorePage() {
                 value={basicSearch}
                 onChange={(e) => setBasicSearch(e.target.value)}
                 placeholder="Search theme or idea..."
+                className="placeholder:text-[#94a3b8] placeholder:opacity-100"
                 style={{
                   background: "transparent",
                   border: "none",

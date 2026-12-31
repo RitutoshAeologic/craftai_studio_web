@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/DesignerIcons';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrawer } from '@/context/DrawerContext';
+import { useLocale } from '@/context/LocaleContext';
 
 interface NavDockItem {
   id: string;
@@ -37,10 +38,17 @@ export default function BottomNavDock() {
   const pathname = usePathname();
   const { colors, appMode } = useTheme();
   const { openTrending } = useDrawer();
+  const { t } = useLocale();
+  const localizedNavItems: NavDockItem[] = [
+    { id: 'home', label: t('home'), href: '/', icon: NavHomeIcon },
+    { id: 'explore', label: t('exploreCommunity'), href: '/explore', icon: NavExploreIcon },
+    { id: 'tools', label: t('creativeTools'), href: '/tools', icon: NavToolsIcon },
+    { id: 'history', label: t('libraryAndSaved'), href: '/library', icon: NavHistoryIcon },
+  ];
   const visibleNavItems =
     appMode === 'basic'
-      ? MAIN_NAV_ITEMS.filter((item) => item.id === 'explore' || item.id === 'history')
-      : MAIN_NAV_ITEMS;
+      ? localizedNavItems.filter((item) => item.id === 'explore' || item.id === 'history')
+      : localizedNavItems;
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [generateHovered, setGenerateHovered] = useState(false);
   const [trendingHovered, setTrendingHovered] = useState(false);
@@ -203,15 +211,15 @@ export default function BottomNavDock() {
               bottom: 'calc(100% + 10px)',
               left: '50%',
               transform: 'translateX(-50%)',
-              background: '#ef4444',
+              background: colors.isDark ? '#090d16' : '#0f172a',
               color: '#ffffff',
               padding: '5px 12px',
               borderRadius: '8px',
               fontSize: '11.5px',
               fontWeight: 700,
               whiteSpace: 'nowrap',
-              boxShadow: '0 6px 20px rgba(239, 68, 68, 0.4)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
+              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.35)',
+              border: `1px solid ${colors.border}`,
               pointerEvents: 'none',
               zIndex: 60,
             }}
@@ -227,7 +235,7 @@ export default function BottomNavDock() {
                 height: 0,
                 borderLeft: '5px solid transparent',
                 borderRight: '5px solid transparent',
-                borderTop: '5px solid #ef4444',
+                borderTop: `5px solid ${colors.isDark ? '#090d16' : '#0f172a'}`,
               }}
             />
           </div>
@@ -341,7 +349,7 @@ export default function BottomNavDock() {
           }}
         >
           <CraftSparkleIcon size={18} />
-          <span className="bottom-dock-generate-label">Generate</span>
+          <span className="bottom-dock-generate-label">{t('generate')}</span>
         </Link>
       </div>
       )}

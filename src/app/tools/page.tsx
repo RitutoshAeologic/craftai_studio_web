@@ -808,7 +808,7 @@ function ToolsContent() {
               }}
             >
               <Wand2 size={24} style={{ color: S.cyan }} />
-              Creative AI Tools Suite
+              Creative Tools
             </h1>
             <p style={{ margin: "6px 0 0", fontSize: "13px", color: S.textSecondary }}>
               Zero-token CPU cutout, contextual backdrops, generative canvas outpaint &amp; e-commerce generators.
@@ -1844,11 +1844,17 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
                     padding: "14px 20px",
                     borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: isProcessing ? "#ffffff" : "#000000",
+                    fontWeight: 700,
+                    cursor: isProcessing ? "not-allowed" : "pointer",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Scissors size={16} />}
@@ -2083,11 +2089,17 @@ function ToolsContent() {
                   onClick={!sourceImage ? () => fileInputRef.current?.click() : handleExecuteActiveTool}
                   disabled={isProcessing}
                   style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
                     padding: "14px 20px",
                     borderRadius: "9999px",
                     background: isProcessing ? "#1C1C1C" : "var(--grad-ai-cosmic, linear-gradient(90deg, #946DF0 0%, #E87DB3 53.6%, #F3B178 100%))",
                     border: "none",
                     color: isProcessing ? "#ffffff" : "#000000",
+                    fontWeight: 700,
+                    cursor: isProcessing ? "not-allowed" : "pointer",
                   }}
                 >
                   {!sourceImage ? <Upload size={16} /> : <Sparkles size={16} />}

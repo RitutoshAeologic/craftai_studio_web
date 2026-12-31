@@ -158,9 +158,9 @@ export function TrendingTemplatesDrawer() {
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '9999px',
-                    background: 'rgba(239, 68, 68, 0.15)',
-                    color: '#ef4444',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    background: `${S.primary}20`,
+                    color: S.primary,
+                    border: `1px solid ${S.primary}45`,
                   }}
                 >
                   🔥 Popular

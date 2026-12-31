@@ -38,14 +38,18 @@ export default function LoginPage() {
     try {
       if (!supabase) {
         setError("Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local");
+        setLoading(false);
         return;
       }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError(error.message);
-      else router.push("/");
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      } else {
+        router.replace("/");
+      }
     } catch {
       setError("An unexpected error occurred. Please try again.");
-    } finally {
       setLoading(false);
     }
   }
@@ -236,18 +240,9 @@ export default function LoginPage() {
 
           {/* Password */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="login-password" className="block text-xs font-medium" style={{ color: colors.textSecondary }}>
-                Password
-              </label>
-              <Link
-                href="/auth/forgot-password"
-                className="text-xs transition-colors duration-150"
-                style={{ color: colors.cyan }}
-              >
-                Forgot password?
-              </Link>
-            </div>
+            <label htmlFor="login-password" className="block text-xs font-medium mb-1.5" style={{ color: colors.textSecondary }}>
+              Password
+            </label>
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: colors.textMuted }} />
               <input
@@ -268,6 +263,15 @@ export default function LoginPage() {
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
+            </div>
+            <div className="flex justify-end mt-1.5">
+              <Link
+                href="/auth/forgot-password"
+                className="text-xs transition-colors duration-150"
+                style={{ color: colors.cyan }}
+              >
+                Forgot password?
+              </Link>
             </div>
           </div>
 
